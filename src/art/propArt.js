@@ -30,10 +30,23 @@ function drawDoorV(pc, frame, frameColor) {
 }
 
 const drop = (pc, base, dark, light) => {
-  pc.ellipse(3, 3.5, 2.6, 2.6, base);
-  pc.set(4, 4, dark).set(4, 5, dark).set(2, 2, light);
+  pc.ellipse(5, 5, 3.8, 3.8, base);
+  pc.ellipse(5.6, 5.6, 2.4, 2.4, dark, (x, y) => x + y >= 11);
+  pc.rect(3, 3, 2, 2, light).set(4, 4, pal.white);
   pc.outline(pal.ink);
 };
+
+function drawFlash(pc, frame) {
+  const r = frame === 0 ? 4.5 : 3;
+  pc.ellipse(6, 6, r, r * 0.8, frame === 0 ? pal.yellow : pal.orange);
+  pc.ellipse(6, 6, r * 0.55, r * 0.45, pal.white);
+  if (frame === 0) pc.line(6, 0, 6, 11, pal.yellow).line(0, 6, 11, 6, pal.yellow);
+}
+
+function drawRing(pc, frame) {
+  const r = 2 + frame * 2.2;
+  for (let a = 0; a < Math.PI * 2; a += 0.12) pc.set(7 + Math.cos(a) * r, 7 + Math.sin(a) * r, frame < 2 ? pal.white : pal.cream);
+}
 
 function drawCloset(pc, frame) {
   pc.rect(2, 2, 28, 28, pal.brown);
@@ -64,16 +77,16 @@ function drawStairs(pc) {
 }
 
 function drawSwing(pc, frame) {
-  const r = 13 + frame * 1.5;
-  const span = 0.9 + frame * 0.35;
-  for (let a = -span; a <= span; a += 0.04) {
-    for (let k = 0; k < 3; k += 1) {
-      const rr = r - k;
-      pc.set(16 + Math.cos(a) * rr, 16 + Math.sin(a) * rr, k === 0 ? pal.white : pal.yellow);
+  // Media luna de "golpe": se abre en 3 cuadros, del blanco al amarillo.
+  const span = 0.8 + frame * 0.38;
+  const outer = 13 + frame;
+  for (let a = -span; a <= span; a += 0.03) {
+    const thick = Math.round(4 * Math.cos((a / span) * (Math.PI / 2))) + 1;
+    for (let k = 0; k < thick; k += 1) {
+      const r = outer - k;
+      pc.set(16 + Math.cos(a) * r, 16 + Math.sin(a) * r, k < 2 && frame < 2 ? pal.white : pal.yellow);
     }
   }
-  pc.ellipse(16 + Math.cos(0) * r, 16, 4.5, 4.5, pal.steelDark);
-  pc.ellipse(16 + r, 16, 3.2, 3.2, pal.ink);
 }
 
 function drawPoof(pc, frame) {
@@ -88,12 +101,14 @@ export const propArt = {
   doorV: { width: 16, height: 48, frames: 2, draw: (pc, f) => drawDoorV(pc, f, pal.wallTrim) },
   doorHBoss: { width: 32, height: 16, frames: 2, draw: (pc, f) => drawDoorH(pc, f, pal.yellow) },
   doorVBoss: { width: 16, height: 48, frames: 2, draw: (pc, f) => drawDoorV(pc, f, pal.yellow) },
-  oilDrop: { width: 7, height: 8, frames: 1, draw: (pc) => drop(pc, pal.orange, pal.orangeDark, pal.yellow) },
-  pepper: { width: 5, height: 5, frames: 1, draw: (pc) => pc.rect(1, 1, 3, 3, pal.inkSoft).set(1, 1, pal.steel).outline(pal.ink) },
-  meatShot: { width: 10, height: 10, frames: 1, draw: (pc) => pc.ball(5, 5, 3.6, 3.6, { base: pal.brown, dark: pal.brownDark, light: pal.brownLight }).outline(pal.ink) },
-  whisk: { width: 5, height: 5, frames: 1, draw: (pc) => pc.rect(1, 1, 3, 3, pal.cream).set(1, 1, pal.white).outline(pal.ink) },
-  tear: { width: 7, height: 8, frames: 1, draw: (pc) => drop(pc, pal.blueLight, pal.blue, pal.white) },
-  seed: { width: 7, height: 7, frames: 1, draw: (pc) => pc.ellipse(3.5, 3.5, 2.4, 2, pal.yellow).set(2, 2, pal.white).outline(pal.redDark) },
+  oilDrop: { width: 10, height: 10, frames: 1, draw: (pc) => drop(pc, pal.orange, pal.orangeDark, pal.yellow) },
+  pepper: { width: 7, height: 7, frames: 1, draw: (pc) => pc.rect(2, 2, 3, 3, pal.inkSoft).rect(2, 2, 1, 1, pal.steel).rect(1, 3, 5, 1, pal.inkSoft).outline(pal.white) },
+  meatShot: { width: 12, height: 12, frames: 1, draw: (pc) => pc.ball(6, 6, 4.6, 4.6, { base: pal.brown, dark: pal.brownDark, light: pal.brownLight }).outline(pal.ink) },
+  whisk: { width: 7, height: 7, frames: 1, draw: (pc) => pc.ellipse(3.5, 3.5, 2.6, 2.6, pal.cream).set(2, 2, pal.white).outline(pal.ink) },
+  tear: { width: 10, height: 10, frames: 1, draw: (pc) => drop(pc, pal.blueLight, pal.blue, pal.white) },
+  seed: { width: 9, height: 9, frames: 1, draw: (pc) => pc.ellipse(4.5, 4.5, 3.2, 2.8, pal.yellow).rect(3, 3, 2, 1, pal.white).outline(pal.redDark) },
+  flash: { width: 12, height: 12, frames: 2, draw: drawFlash },
+  ring: { width: 14, height: 14, frames: 3, draw: drawRing },
   coin: { width: 10, height: 10, frames: 2, draw: (pc, f) => {
     pc.ellipse(5, 5, f ? 2 : 3.6, 3.6, pal.yellow);
     if (!f) pc.rect(4, 3, 2, 4, pal.yellowDark);
@@ -128,4 +143,6 @@ export const propAnims = [
   { key: 'coinSpin', texture: 'coin', frames: [0, 0, 1], rate: 6, repeat: -1 },
   { key: 'swingAnim', texture: 'swing', frames: [0, 1, 2], rate: 30, repeat: 0 },
   { key: 'poofAnim', texture: 'poof', frames: [0, 1, 2], rate: 14, repeat: 0 },
+  { key: 'flashAnim', texture: 'flash', frames: [0, 1], rate: 30, repeat: 0 },
+  { key: 'ringAnim', texture: 'ring', frames: [0, 1, 2], rate: 24, repeat: 0 },
 ];

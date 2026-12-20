@@ -70,6 +70,31 @@ export class Effects {
     this.scene.tweens.add({ targets: ghost, alpha: 0, duration: 180, onComplete: () => ghost.destroy() });
   }
 
+  muzzle(x, y, angle) {
+    const flash = this.scene.add.sprite(x, y, 'flash').setRotation(angle).setDepth(depths.effects);
+    flash.play('flashAnim');
+    flash.once('animationcomplete', () => flash.destroy());
+  }
+
+  impact(x, y) {
+    const ring = this.scene.add.sprite(x, y, 'ring').setDepth(depths.effects);
+    ring.play('ringAnim');
+    ring.once('animationcomplete', () => ring.destroy());
+  }
+
+  trail(x, y, color) {
+    const dot = this.scene.add.image(x, y, 'dust').setTint(color).setAlpha(0.6).setDepth(depths.bullets - 1);
+    this.scene.tweens.add({ targets: dot, alpha: 0, scale: 0.3, duration: 160, onComplete: () => dot.destroy() });
+  }
+
+  // Micro pausa al matar: el golpe "pesa" mas.
+  hitStop(ms = 40) {
+    const world = this.scene.physics.world;
+    if (world.isPaused) return;
+    world.pause();
+    this.scene.time.delayedCall(ms, () => world.resume());
+  }
+
   swing(x, y, angle) {
     const arc = this.scene.add.sprite(x, y, 'swing').setRotation(angle).setDepth(depths.effects);
     arc.play('swingAnim');

@@ -1,10 +1,12 @@
-// Interfaz: barra superior (vida, propinas, arma, dash, piso), minimapa, barra del jefe,
-// avisos de items, carteles y controles tactiles.
-import { gameWidth, gameHeight, hudHeight, fontFamily } from '../config/constants.js';
+// Interfaz sobre el juego, anclada a las esquinas de la pantalla para aprovecharla entera:
+// arriba a la izquierda vida, propinas y piso; arriba a la derecha arma, opciones y minimapa.
+// Los costados que sobran al lado del cuarto se tapan con "cortinas" donde van los pulgares.
+import { roomWidth, fontFamily, colors } from '../config/constants.js';
 import { TouchControls } from '../systems/touchControls.js';
 import { MiniMap } from './miniMap.js';
 
 const textStyle = (size, color = '#fff6e8') => ({ fontFamily, fontSize: `${size}px`, color, stroke: '#2b1d2e', strokeThickness: 3 });
+const margin = 5;
 
 export class UIScene extends Phaser.Scene {
   constructor() {
@@ -16,19 +18,11 @@ export class UIScene extends Phaser.Scene {
     this.gameScene = game;
     this.hearts = [];
     this.lastMaxHp = 0;
-    this.add.rectangle(0, 0, gameWidth, hudHeight, 0x2b1d2e).setOrigin(0, 0);
-    this.add.rectangle(0, hudHeight - 2, gameWidth, 2, 0xc2344a).setOrigin(0, 0);
-    this.coinIcon = this.add.image(112, 11, 'coin', 0);
-    this.coinText = this.add.text(121, 11, '0', textStyle(8, '#ffd23f')).setOrigin(0, 0.5);
-    this.weaponIcon = this.add.image(150, 11, 'iconSarten');
-    this.weaponText = this.add.text(161, 11, '', textStyle(8)).setOrigin(0, 0.5);
-    this.dashIcon = this.add.image(gameWidth - 104, 11, 'btnDash').setScale(0.75);
-    this.floorText = this.add.text(gameWidth - 6, 11, '', textStyle(8, '#ff9f1c')).setOrigin(1, 0.5);
-    this.soundIcon = this.add.image(gameWidth - 84, 11, 'speakerOn').setInteractive({ useHandCursor: true });
-    this.soundIcon.on('pointerdown', () => this.toggleSound());
-    this.input.keyboard.on('keydown-M', () => this.toggleSound());
-    this.miniMap = new MiniMap(this, gameWidth - 4, hudHeight + 4);
+    this.curtains = [0, 1].map(() => this.add.rectangle(0, 0, 1, 1, colors.curtain).setOrigin(0, 0));
+    this.createTopLeft();
+    this.createTopRight();
     this.createBossBar();
+    this.damageFlash = this.add.rectangle(0, 0, 1, 1, 0xe63946, 0).setOrigin(0, 0);
     this.touch = new TouchControls(this);
     this.createPortraitHint();
     bus.on('map:update', ({ rooms, current }) => this.miniMap.draw(rooms, current));
@@ -37,24 +31,85 @@ export class UIScene extends Phaser.Scene {
     bus.on('hud:toast', (toast) => this.showToast(toast));
     bus.on('hud:banner', (banner) => this.showBanner(banner));
     bus.on('player:hurt', () => this.flashDamage());
-    this.damageFlash = this.add.rectangle(0, 0, gameWidth, gameHeight, 0xe63946, 0).setOrigin(0, 0);
+    this.input.keyboard.on('keydown-M', () => this.gameScene.sfx.toggle());
+    this.input.keyboard.on('keydown-F', () => this.toggleFullscreen());
+    const onResize = () => this.layout();
+    this.scale.on('resize', onResize);
+    this.events.once('shutdown', () => this.scale.off('resize', onResize));
+    this.layout();
     if (game.director.current) this.miniMap.draw(game.world.rooms, game.director.current);
   }
 
-  toggleSound() {
-    this.gameScene.sfx.toggle();
+  createTopLeft() {
+    this.leftPanel = this.add.rectangle(0, 0, 1, 1, 0x2b1d2e, 0.55).setOrigin(0, 0);
+    this.coinIcon = this.add.image(0, 0, 'coin', 0);
+    this.coinText = this.add.text(0, 0, '0', textStyle(8, '#ffd23f')).setOrigin(0, 0.5);
+    this.floorText = this.add.text(0, 0, '', textStyle(8, '#ff9f1c')).setOrigin(0, 0.5);
+    this.dashIcon = this.add.image(0, 0, 'btnDash').setScale(0.75);
+    this.swingIcon = this.add.image(0, 0, 'btnPan').setScale(0.75);
+  }
+
+  createTopRight() {
+    this.rightPanel = this.add.rectangle(0, 0, 1, 1, 0x2b1d2e, 0.55).setOrigin(1, 0);
+    this.weaponIcon = this.add.image(0, 0, 'iconSarten');
+    this.weaponText = this.add.text(0, 0, '', textStyle(8)).setOrigin(1, 0.5);
+    this.soundIcon = this.add.image(0, 0, 'speakerOn').setInteractive({ useHandCursor: true });
+    this.soundIcon.on('pointerdown', () => this.gameScene.sfx.toggle());
+    this.fullIcon = this.add.image(0, 0, 'fullscreenOn').setInteractive({ useHandCursor: true });
+    this.fullIcon.on('pointerup', () => this.toggleFullscreen());
+    this.miniMap = new MiniMap(this, 0, 0);
+  }
+
+  toggleFullscreen() {
+    if (this.scale.isFullscreen) this.scale.stopFullscreen();
+    else this.scale.startFullscreen();
+  }
+
+  layout() {
+    const { width, height } = this.scale;
+    const side = Math.max(0, Math.round((width - roomWidth) / 2));
+    this.curtains[0].setPosition(0, 0).setSize(side, height);
+    this.curtains[1].setPosition(width - side, 0).setSize(side, height);
+    this.damageFlash.setSize(width, height);
+    this.rightPanel.setPosition(width - margin + 2, margin - 2);
+    this.weaponText.setPosition(width - margin - 18, margin + 7);
+    this.weaponIcon.setPosition(width - margin - 8, margin + 7);
+    this.fullIcon.setPosition(width - margin - 6, margin + 22);
+    this.soundIcon.setPosition(width - margin - 22, margin + 22);
+    this.miniMap.moveTo(width - margin, margin + 32);
+    this.bossBar.setPosition(width / 2, height - 10);
+    this.portrait.setPosition(width / 2, height / 2);
+    this.portraitBack.setSize(width, height);
+    this.touch.layout(width, height);
+    this.layoutHearts();
+  }
+
+  layoutHearts() {
+    const x0 = margin + 5;
+    this.hearts.forEach((heart, i) => heart.setPosition(x0 + i * 11, margin + 6));
+    const rowY = margin + 19;
+    this.coinIcon.setPosition(x0, rowY);
+    this.coinText.setPosition(x0 + 8, rowY);
+    this.floorText.setPosition(x0 + Math.max(3, this.hearts.length) * 11 + 4, margin + 6);
+    this.dashIcon.setPosition(x0 + 2, margin + 32);
+    this.swingIcon.setPosition(x0 + 18, margin + 32);
+    const touch = this.touch.visible;
+    this.dashIcon.setVisible(!touch);
+    this.swingIcon.setVisible(!touch);
+    const panelW = Math.max(3, this.hearts.length) * 11 + 76;
+    this.leftPanel.setPosition(margin - 2, margin - 2).setSize(panelW, touch ? 30 : 44);
   }
 
   rebuildHearts(maxHp) {
     this.hearts.forEach((h) => h.destroy());
     this.hearts = [];
-    for (let i = 0; i < Math.ceil(maxHp / 2); i += 1) this.hearts.push(this.add.image(10 + i * 11, 11, 'heartFull'));
+    for (let i = 0; i < Math.ceil(maxHp / 2); i += 1) this.hearts.push(this.add.image(0, 0, 'heartFull'));
     this.lastMaxHp = maxHp;
+    this.layoutHearts();
   }
 
   createBossBar() {
-    const y = gameHeight - 14;
-    this.bossBar = this.add.container(gameWidth / 2, y).setVisible(false);
+    this.bossBar = this.add.container(0, 0).setVisible(false);
     const back = this.add.rectangle(0, 0, 164, 8, 0x2b1d2e).setStrokeStyle(2, 0xfff6e8);
     this.bossFill = this.add.rectangle(-80, 0, 160, 4, 0xe63946).setOrigin(0, 0.5);
     this.bossName = this.add.text(0, -10, '', textStyle(8, '#ffd23f')).setOrigin(0.5);
@@ -69,8 +124,8 @@ export class UIScene extends Phaser.Scene {
 
   showToast({ title, desc, icon }) {
     if (this.toast) this.toast.destroy();
-    const y = hudHeight + 22;
-    const box = this.add.container(gameWidth / 2, y - 40);
+    const y = 58;
+    const box = this.add.container(this.scale.width / 2, y - 40);
     const width = Math.max(title.length, desc.length) * 8 + 40;
     box.add(this.add.rectangle(0, 0, width, 30, 0x2b1d2e, 0.92).setStrokeStyle(2, 0xffd23f));
     box.add(this.add.image(-width / 2 + 14, 0, icon));
@@ -82,9 +137,10 @@ export class UIScene extends Phaser.Scene {
   }
 
   showBanner({ title, subtitle, danger = false }) {
-    const y = hudHeight + 60;
-    const titleText = this.add.text(gameWidth / 2, y, title, textStyle(16, danger ? '#ff4d4d' : '#ffd23f')).setOrigin(0.5);
-    const subText = this.add.text(gameWidth / 2, y + 18, subtitle, textStyle(8)).setOrigin(0.5);
+    const cx = this.scale.width / 2;
+    const y = 74;
+    const titleText = this.add.text(cx, y, title, textStyle(16, danger ? '#ff4d4d' : '#ffd23f')).setOrigin(0.5);
+    const subText = this.add.text(cx, y + 18, subtitle, textStyle(8)).setOrigin(0.5);
     [titleText, subText].forEach((t) => {
       t.setScale(0.3).setAlpha(0);
       this.tweens.add({ targets: t, scale: 1, alpha: 1, duration: 260, ease: 'Back.Out' });
@@ -98,8 +154,9 @@ export class UIScene extends Phaser.Scene {
   }
 
   createPortraitHint() {
-    this.portrait = this.add.container(gameWidth / 2, gameHeight / 2).setVisible(false).setDepth(100);
-    this.portrait.add(this.add.rectangle(0, 0, gameWidth, gameHeight, 0x2b1d2e, 0.92));
+    this.portrait = this.add.container(0, 0).setVisible(false).setDepth(100);
+    this.portraitBack = this.add.rectangle(0, 0, 1, 1, 0x2b1d2e, 0.94);
+    this.portrait.add(this.portraitBack);
     this.portrait.add(this.add.text(0, 0, 'Girá el celular\npara jugar acostado', { ...textStyle(8), align: 'center', lineSpacing: 6 }).setOrigin(0.5));
   }
 
@@ -110,15 +167,20 @@ export class UIScene extends Phaser.Scene {
       const value = state.hp - i * 2;
       heart.setTexture(value >= 2 ? 'heartFull' : value === 1 ? 'heartHalf' : 'heartEmpty');
     });
-    this.coinIcon.x = 14 + this.hearts.length * 11 + 6;
-    this.coinText.x = this.coinIcon.x + 8;
     this.coinText.setText(`${state.coins}`);
+    this.floorText.setText(`PISO ${state.floor}/8`);
     this.weaponIcon.setTexture(state.weapon.icon);
     this.weaponText.setText(state.weapon.name);
-    this.dashIcon.setAlpha(state.dashPct >= 1 ? 1 : 0.25 + state.dashPct * 0.35);
-    this.floorText.setText(`PISO ${state.floor}/8`);
+    this.rightPanel.setSize(this.weaponText.width + 30, 30);
+    this.dashIcon.setAlpha(state.dashPct >= 1 ? 1 : 0.2 + state.dashPct * 0.4);
+    this.swingIcon.setAlpha(state.swingPct >= 1 ? 1 : 0.2 + state.swingPct * 0.4);
     this.soundIcon.setTexture(state.sound ? 'speakerOn' : 'speakerOff');
-    const portrait = this.touch.visible && window.innerHeight > window.innerWidth;
-    this.portrait.setVisible(portrait);
+    this.fullIcon.setTexture(this.scale.isFullscreen ? 'fullscreenOff' : 'fullscreenOn');
+    this.touch.setCooldowns(state.dashPct, state.swingPct);
+    if (this.touch.visible !== this.lastTouchVisible) {
+      this.lastTouchVisible = this.touch.visible;
+      this.layoutHearts();
+    }
+    this.portrait.setVisible(this.touch.visible && window.innerHeight > window.innerWidth);
   }
 }

@@ -40,14 +40,20 @@ export class InputController {
     this.prevRight = rightDown;
   }
 
-  aimAngle(fromX, fromY, previous) {
+  // Punto del mundo al que se apunta: el mouse, o el dedo que toca la mitad derecha (como un mouse).
+  aimPoint() {
     if (this.usingTouch) {
-      if (touchState.aiming) return Math.atan2(touchState.aim.y, touchState.aim.x);
-      if (this.move.x || this.move.y) return Math.atan2(this.move.y, this.move.x);
-      return previous;
+      if (!touchState.aiming) return null;
+      return this.scene.cameras.main.getWorldPoint(touchState.aimScreen.x, touchState.aimScreen.y);
     }
     const pointer = this.scene.input.activePointer;
-    const world = this.scene.cameras.main.getWorldPoint(pointer.x, pointer.y);
-    return Math.atan2(world.y - fromY, world.x - fromX);
+    return this.scene.cameras.main.getWorldPoint(pointer.x, pointer.y);
+  }
+
+  aimAngle(fromX, fromY, previous) {
+    const point = this.aimPoint();
+    if (point) return Math.atan2(point.y - fromY, point.x - fromX);
+    if (this.move.x || this.move.y) return Math.atan2(this.move.y, this.move.x);
+    return previous;
   }
 }

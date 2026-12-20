@@ -1,4 +1,4 @@
-import { gameWidth, gameHeight, colors, isDebug } from './config/constants.js';
+import { computeGameWidth, gameHeight, colors, isDebug } from './config/constants.js';
 import { BootScene } from './scenes/bootScene.js';
 import { TitleScene } from './scenes/titleScene.js';
 import { GameScene } from './scenes/gameScene.js';
@@ -15,7 +15,7 @@ async function startGame() {
   const game = new Phaser.Game({
     type: Phaser.AUTO,
     parent: 'game',
-    width: gameWidth,
+    width: computeGameWidth(),
     height: gameHeight,
     backgroundColor: colors.background,
     pixelArt: true,
@@ -26,6 +26,13 @@ async function startGame() {
     scene: [BootScene, TitleScene, GameScene, UIScene, EndScene],
   });
   window.game = game; // util para depurar desde la consola
+
+  // Al rotar el celular o entrar en pantalla completa, el ancho logico se adapta (sin barras negras).
+  let resizeTimer = null;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => game.scale.setGameSize(computeGameWidth(), gameHeight), 150);
+  });
 }
 
 startGame();

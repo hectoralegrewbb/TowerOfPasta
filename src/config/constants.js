@@ -1,19 +1,27 @@
 // Medidas, tiempos y valores de ajuste del juego. Todo lo "tuneable" vive aca.
 
 export const tileSize = 16;
-export const roomCols = 28; // incluye paredes
-export const roomRows = 15;
-export const roomWidth = roomCols * tileSize; // 448
-export const roomHeight = roomRows * tileSize; // 240
-export const hudHeight = 22;
-export const gameWidth = roomWidth;
-export const gameHeight = roomHeight + hudHeight; // 262
+export const roomCols = 22; // incluye paredes
+export const roomRows = 13;
+export const roomWidth = roomCols * tileSize; // 352
+export const roomHeight = roomRows * tileSize; // 208
+
+// La pantalla tiene siempre el alto de un cuarto; el ancho se estira segun el dispositivo
+// para ocupar toda la pantalla (celulares apaisados ~2:1). Los costados quedan para los pulgares.
+export const gameHeight = roomHeight;
+export const minGameWidth = roomWidth;
+export const maxGameWidth = 480;
+export function computeGameWidth() {
+  const aspect = window.innerWidth / Math.max(1, window.innerHeight);
+  const width = Math.round((gameHeight * aspect) / 2) * 2;
+  return Math.min(maxGameWidth, Math.max(minGameWidth, width));
+}
 
 export const fontFamily = '"Press Start 2P", monospace';
 
 // Huecos de puerta (en tiles locales del cuarto)
-export const doorCols = [13, 14]; // puertas de arriba/abajo
-export const doorRows = [6, 7, 8]; // puertas de izquierda/derecha
+export const doorCols = [10, 11]; // puertas de arriba/abajo
+export const doorRows = [5, 6, 7]; // puertas de izquierda/derecha
 
 // Indices del tileset generado (ver art/tileArt.js)
 export const tiles = {
@@ -62,7 +70,7 @@ export const playerTuning = {
 
 export const roomTuning = {
   lockMargin: 22, // px desde la pared para considerar que entraste al cuarto
-  spawnMinDistance: 90,
+  spawnMinDistance: 80,
   clearDropChance: 0.45,
   cameraPanMs: 260,
 };
@@ -75,7 +83,7 @@ export const dropTuning = {
 
 export const colors = {
   background: '#1a1220',
-  hudBack: 0x1a1220,
+  curtain: 0x1a1220,
 };
 
 export const isDebug = () => new URLSearchParams(window.location.search).has('debug');

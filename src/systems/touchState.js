@@ -2,7 +2,7 @@
 export const touchState = {
   active: false,
   move: { x: 0, y: 0 },
-  aim: { x: 0, y: 0 },
+  aimScreen: { x: 0, y: 0 }, // donde esta el dedo que apunta (coordenadas de pantalla del juego)
   aiming: false,
   dashQueued: false,
   swingQueued: false,
@@ -15,7 +15,6 @@ export const touchState = {
 
   reset() {
     this.move = { x: 0, y: 0 };
-    this.aim = { x: 0, y: 0 };
     this.aiming = false;
     this.dashQueued = false;
     this.swingQueued = false;

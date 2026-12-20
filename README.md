@@ -28,11 +28,12 @@ Parámetros de URL:
 
 | Acción | PC | Celular |
 |---|---|---|
-| Mover | WASD o flechas | Stick izquierdo |
-| Apuntar y disparar | Mouse + click izquierdo | Stick derecho |
+| Mover | WASD o flechas | Stick izquierdo (aparece donde apoyás el pulgar) |
+| Apuntar y disparar | Mouse + click izquierdo | Tocá y mantené en la mitad derecha (el dedo es la mira) |
 | Dash | Espacio o Shift | Botón de dash |
 | Sartenazo (devuelve balas) | Click derecho, Q o E | Botón de sartén |
 | Sonido | M o el parlante | El parlante |
+| Pantalla completa | F o el ícono | Al tocar el título, o el ícono |
 
 ## Estructura
 

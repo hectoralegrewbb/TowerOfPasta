@@ -36,10 +36,11 @@ Sos el cocinero del **Fetuchinni Mamma Mia**, el gran restaurante de pasta que o
 | Acción | PC | Celular |
 |---|---|---|
 | Mover | WASD o flechas | Stick izquierdo (aparece donde apoyás el dedo) |
-| Apuntar y disparar | Mouse + click izquierdo | Stick derecho (dispara mientras lo inclinás) |
+| Apuntar y disparar | Mouse + click izquierdo | Tocá y mantené en la mitad derecha: el dedo es la mira, como un mouse |
 | Dash (esquiva balas, cruza pozos) | Espacio o Shift | Botón de dash |
 | Sartenazo (golpe que devuelve balas) | Click derecho, Q o E | Botón de sartén |
 | Sonido | M o el parlante de arriba | Parlante de arriba |
+| Pantalla completa | F o el ícono de arriba | Se activa al tocar el título (Android) o con el ícono |
 
 El dash te hace invulnerable mientras dura y te deja cruzar pozos (pisos rotos). Si terminás encima de uno, volvés al último lugar firme.
 
@@ -90,6 +91,7 @@ El dash te hace invulnerable mientras dura y te deja cruzar pozos (pisos rotos).
 - Paleta única cálida y saturada, contorno ciruela (nunca negro puro). Referencias de color y expresividad: Leap Day y Super Crate Box (como inspiración, no para copiar).
 - Personajes redondos con ojos grandes; enemigos con cara y pose de "comida enojada".
 - Hoy el arte se dibuja por código (`src/art/`) con un pintor de píxeles y contorno automático: así iteramos rápido. Más adelante se puede pasar a hojas de sprites hechas con Pixelwright o MagicPixel sin tocar la lógica.
+- Disparo: el arma se ve en la mano del cocinero y gira hacia la mira, con retroceso, fogonazo, estela de la bala y anillo de impacto; micro pausa al matar.
 - Jugo: destellos al golpear, partículas, manchas de salsa que quedan en el piso, sacudón de cámara, estelas del dash, textos "¡PAF!" y vibración en Android.
 
 ## Audio
@@ -99,7 +101,7 @@ Efectos sintéticos chiptune con WebAudio (sin archivos). Pendiente: música por
 ## Técnica
 
 - Phaser 3.90 vendorizado, ES modules, sin build. 100% estático: corre en GitHub Pages o cualquier hosting de archivos.
-- Resolución lógica 448×262 (cuarto de 28×15 tiles de 16 px + barra de 22 px), escalado entero con `pixelArt`.
+- El alto lógico es siempre un cuarto (22×13 tiles de 16 px = 352×208); el ancho se estira hasta 480 según la pantalla, así no quedan barras negras. Los costados que sobran se tapan y ahí van los pulgares y la interfaz, anclada a las esquinas.
 - Un solo tilemap por piso con 3 capas (piso, pozos, sólidos); la cámara se desliza de cuarto en cuarto.
 - Estructura modular: `art/` (dibujo), `data/` (armas, enemigos, ítems), `world/` (generación y director de cuartos), `entities/` (jugador, enemigos y sus comportamientos), `systems/` (combate, ítems, efectos, input), `scenes/`.
 - Agregar un enemigo = datos en `data/enemies.js` + un comportamiento en `entities/enemyBehaviors.js`. Agregar un ítem = una entrada en `data/items.js`.

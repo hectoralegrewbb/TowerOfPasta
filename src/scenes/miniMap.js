@@ -17,9 +17,17 @@ export class MiniMap {
     this.rightX = rightX;
     this.topY = topY;
     this.graphics = scene.add.graphics();
+    this.last = null;
+  }
+
+  moveTo(rightX, topY) {
+    this.rightX = rightX;
+    this.topY = topY;
+    if (this.last) this.draw(this.last.rooms, this.last.current);
   }
 
   draw(rooms, current) {
+    this.last = { rooms, current };
     const g = this.graphics;
     g.clear();
     const size = span * 2 + 1;

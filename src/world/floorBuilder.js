@@ -4,11 +4,12 @@ import { tileSize, roomCols, roomRows, roomWidth, roomHeight, depths, tiles } fr
 import { buildRoomLayout } from './roomLayout.js';
 import { roomTypes } from './floorGenerator.js';
 
+// Centro de cada puerta: entre las columnas 10-11 y en la fila 6 (ver doorCols/doorRows).
 const doorPlacement = {
-  up: { texture: 'doorH', x: 14 * tileSize, y: tileSize / 2, flipX: false, flipY: false },
-  down: { texture: 'doorH', x: 14 * tileSize, y: roomHeight - tileSize / 2, flipX: false, flipY: true },
-  left: { texture: 'doorV', x: tileSize / 2, y: 7.5 * tileSize, flipX: false, flipY: false },
-  right: { texture: 'doorV', x: roomWidth - tileSize / 2, y: 7.5 * tileSize, flipX: true, flipY: false },
+  up: { texture: 'doorH', x: 11 * tileSize, y: tileSize / 2, flipX: false, flipY: false },
+  down: { texture: 'doorH', x: 11 * tileSize, y: roomHeight - tileSize / 2, flipX: false, flipY: true },
+  left: { texture: 'doorV', x: tileSize / 2, y: 6.5 * tileSize, flipX: false, flipY: false },
+  right: { texture: 'doorV', x: roomWidth - tileSize / 2, y: 6.5 * tileSize, flipX: true, flipY: false },
 };
 
 const neighborOffset = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };

@@ -58,8 +58,9 @@ export class Combat {
 
   firePlayer(player, angle) {
     const w = player.weapon;
-    const ox = player.centerX + Math.cos(angle) * 8;
-    const oy = player.centerY - 4 + Math.sin(angle) * 8;
+    const { x: ox, y: oy } = player.held.muzzle();
+    player.held.kick(w.kick || 2);
+    this.effects.muzzle(ox, oy, angle);
     for (let i = 0; i < w.count; i += 1) {
       const t = w.count > 1 ? i / (w.count - 1) - 0.5 : 0;
       const a = angle + t * w.spread + (Math.random() - 0.5) * (w.count > 1 ? 0.08 : w.spread);
@@ -70,13 +71,17 @@ export class Combat {
       bullet.knockback = w.knockback;
       bullet.pierce = Boolean(w.pierce);
       bullet.hitSet = new Set();
+      bullet.trail = w.trailColor;
     }
     this.sfx.play(w.sfx);
+    if (w.kick) this.effects.shake(0.003, 60);
   }
 
   fireEnemy(x, y, angle, speed, texture) {
     const bullet = this.spawnBullet(this.enemyBullets, x, y, texture, angle, speed, 4000);
-    if (bullet) bullet.damage = 1;
+    if (!bullet) return;
+    bullet.damage = 1;
+    bullet.trail = false;
   }
 
   bulletHitsEnemy(bullet, enemy) {
@@ -89,7 +94,10 @@ export class Combat {
 
   killBullet(bullet, splash) {
     if (!bullet.active) return;
-    if (splash) this.effects.splat(bullet.x, bullet.y, 0xfff6e8, 2);
+    if (splash) {
+      this.effects.splat(bullet.x, bullet.y, 0xfff6e8, 3);
+      this.effects.impact(bullet.x, bullet.y);
+    }
     bullet.setActive(false).setVisible(false);
     bullet.body.enable = false;
     bullet.body.setVelocity(0, 0);
@@ -124,6 +132,7 @@ export class Combat {
       back.knockback = 90;
       back.pierce = false;
       back.hitSet = new Set();
+      back.trail = 0xffd23f;
       landed = true;
       this.sfx.play('deflect');
     });
@@ -135,9 +144,13 @@ export class Combat {
   }
 
   update(time) {
+    const leaveTrail = time - (this.lastTrailAt || 0) > 34;
+    if (leaveTrail) this.lastTrailAt = time;
     [this.playerBullets, this.enemyBullets].forEach((group) => {
       group.getChildren().forEach((bullet) => {
-        if (bullet.active && time > bullet.expiresAt) this.killBullet(bullet, true);
+        if (!bullet.active) return;
+        if (time > bullet.expiresAt) this.killBullet(bullet, true);
+        else if (leaveTrail && bullet.trail) this.effects.trail(bullet.x, bullet.y, bullet.trail);
       });
     });
   }

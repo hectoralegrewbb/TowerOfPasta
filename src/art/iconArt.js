@@ -97,6 +97,42 @@ export const iconArt = {
     pc.rect(1, 3, 2, 4, pal.steelDark).rect(3, 2, 1, 6, pal.steelDark).rect(4, 1, 1, 8, pal.steelDark);
     pc.line(7, 3, 10, 6, pal.red).line(10, 3, 7, 6, pal.red);
   } },
+  heldSarten: { width: 20, height: 12, frames: 1, draw: (pc) => {
+    pc.rect(1, 5, 8, 2, pal.brownDark).rect(1, 5, 7, 1, pal.brown);
+    pc.ellipse(13.5, 6, 5.5, 4.6, pal.inkSoft);
+    pc.ellipse(13.5, 6, 4, 3.2, pal.steelDark);
+    pc.ellipse(13, 5.5, 2, 1.4, pal.orange).set(12, 5, pal.yellow);
+    pc.outline(pal.ink);
+  } },
+  heldPimentero: { width: 16, height: 10, frames: 1, draw: (pc) => {
+    pc.rect(2, 2, 9, 6, pal.steel).rect(2, 2, 9, 1, pal.white).rect(2, 7, 9, 1, pal.steelMid);
+    pc.rect(11, 3, 3, 4, pal.steelDark).set(13, 4, pal.ink).set(13, 6, pal.ink);
+    pc.rect(4, 4, 4, 2, pal.inkSoft);
+    pc.outline(pal.ink);
+  } },
+  heldAlbondigas: { width: 20, height: 12, frames: 1, draw: (pc) => {
+    pc.rect(1, 5, 10, 2, pal.steelMid).rect(1, 5, 10, 1, pal.steel);
+    pc.ellipse(14.5, 6, 4.5, 4, pal.steelDark);
+    pc.ball(14.5, 5.5, 3, 2.8, { base: pal.brown, dark: pal.brownDark, light: pal.brownLight });
+    pc.outline(pal.ink);
+  } },
+  heldBatidor: { width: 20, height: 12, frames: 1, draw: (pc) => {
+    pc.rect(1, 4, 7, 4, pal.red).rect(1, 4, 7, 1, pal.tomatoLight);
+    pc.ellipse(13, 6, 5.5, 4, pal.steel);
+    pc.ellipse(13, 6, 4, 2.6, clearColor);
+    pc.line(8, 6, 18, 6, pal.steelMid);
+    pc.outline(pal.ink);
+  } },
+  fullscreenOn: { width: 12, height: 12, frames: 1, draw: (pc) => {
+    [[1, 1, 1, 1], [10, 1, -1, 1], [1, 10, 1, -1], [10, 10, -1, -1]].forEach(([x, y, dx, dy]) => {
+      pc.rect(Math.min(x, x + dx * 3), y, 4, 1, pal.steel).rect(x, Math.min(y, y + dy * 3), 1, 4, pal.steel);
+    });
+  } },
+  fullscreenOff: { width: 12, height: 12, frames: 1, draw: (pc) => {
+    [[4, 4, -1, -1], [7, 4, 1, -1], [4, 7, -1, 1], [7, 7, 1, 1]].forEach(([x, y, dx, dy]) => {
+      pc.rect(Math.min(x, x + dx * 3), y, 4, 1, pal.steel).rect(x, Math.min(y, y + dy * 3), 1, 4, pal.steel);
+    });
+  } },
   btnDash: { width: 16, height: 16, frames: 1, draw: (pc) => {
     pc.line(2, 8, 10, 8, pal.white).line(4, 5, 9, 5, pal.white).line(4, 11, 9, 11, pal.white);
     pc.line(10, 4, 14, 8, pal.white).line(14, 8, 10, 12, pal.white);

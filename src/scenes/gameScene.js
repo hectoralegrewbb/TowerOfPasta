@@ -1,5 +1,5 @@
 // Escena de juego: arma el piso, conecta sistemas y corre el loop. Cada sistema hace una sola cosa.
-import { hudHeight, roomWidth, roomHeight, colors, depths } from '../config/constants.js';
+import { roomWidth, roomHeight, colors, depths } from '../config/constants.js';
 import { Random, makeSeed } from '../core/random.js';
 import { generateFloor } from '../world/floorGenerator.js';
 import { FloorBuilder } from '../world/floorBuilder.js';
@@ -26,8 +26,7 @@ export class GameScene extends Phaser.Scene {
     this.ended = false;
     this.startedAt = this.time.now;
 
-    const cam = this.cameras.main;
-    cam.setViewport(0, hudHeight, roomWidth, roomHeight).setBackgroundColor(colors.background).setRoundPixels(true);
+    this.cameras.main.setBackgroundColor(colors.background).setRoundPixels(true);
 
     this.effects = new Effects(this);
     this.sfx = new Sfx(this);
@@ -50,6 +49,12 @@ export class GameScene extends Phaser.Scene {
     this.inputController = new InputController(this);
     this.createCrosshair();
     this.bus.on('player:dead', () => this.onPlayerDead());
+    const onResize = (size) => {
+      this.cameras.main.setSize(size.width, size.height);
+      this.director.recenter();
+    };
+    this.scale.on('resize', onResize);
+    this.events.once('shutdown', () => this.scale.off('resize', onResize));
     this.scene.launch('ui', { bus: this.bus, game: this });
     this.director.start();
     this.cameras.main.fadeIn(300, 26, 18, 32);
@@ -58,7 +63,7 @@ export class GameScene extends Phaser.Scene {
   createActors() {
     const start = this.world.rooms.find((r) => r.type === 'start');
     const x = start.originX + roomWidth / 2;
-    const y = start.originY + roomHeight / 2 + 34;
+    const y = start.originY + roomHeight / 2 + 26;
     this.combat = new Combat(this, { effects: this.effects, sfx: this.sfx, haptics, events: this.bus });
     this.player = new Player(this, x, y, {
       combat: this.combat,
@@ -158,6 +163,7 @@ export class GameScene extends Phaser.Scene {
       coins: p.coins,
       weapon: p.weapon,
       dashPct: p.dashCooldownPct(this.time.now),
+      swingPct: p.swingCooldownPct(this.time.now),
       floor: this.floorNumber,
       sound: this.sfx.enabled,
     };
@@ -169,12 +175,8 @@ export class GameScene extends Phaser.Scene {
     this.director.update(time, delta);
     this.combat.update(time);
     this.pickups.update();
-    const pointer = this.input.activePointer;
-    const showCross = !this.inputController.usingTouch && !this.player.isDead;
-    this.crosshair.setVisible(showCross);
-    if (showCross) {
-      const world = this.cameras.main.getWorldPoint(pointer.x, pointer.y);
-      this.crosshair.setPosition(Math.round(world.x), Math.round(world.y));
-    }
+    const aim = this.player.isDead ? null : this.inputController.aimPoint();
+    this.crosshair.setVisible(Boolean(aim));
+    if (aim) this.crosshair.setPosition(Math.round(aim.x), Math.round(aim.y));
   }
 }

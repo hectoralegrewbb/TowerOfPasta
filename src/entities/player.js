@@ -2,6 +2,7 @@
 import { Actor } from './actor.js';
 import { playerTuning as tune } from '../config/constants.js';
 import { weapons } from '../data/weapons.js';
+import { HeldWeapon } from './heldWeapon.js';
 
 export class Player extends Actor {
   constructor(scene, x, y, services) {
@@ -31,6 +32,7 @@ export class Player extends Actor {
     this.lastGhostAt = 0;
     this.body.setCollideWorldBounds(true);
     this.play('chefIdle');
+    this.held = new HeldWeapon(scene, this);
   }
 
   get weapon() {
@@ -40,6 +42,11 @@ export class Player extends Actor {
   dashCooldownPct(time) {
     const total = tune.dashCooldownMs * this.stats.cooldownMul;
     return Phaser.Math.Clamp(1 - (this.dashReadyAt - time) / total, 0, 1);
+  }
+
+  swingCooldownPct(time) {
+    const total = tune.swingCooldownMs * this.stats.cooldownMul;
+    return Phaser.Math.Clamp(1 - (this.swingReadyAt - time) / total, 0, 1);
   }
 
   overPit() {
@@ -65,6 +72,7 @@ export class Player extends Actor {
     }
     this.setFlipX(Math.cos(this.aimAngle) < 0);
     this.updateBlink(time);
+    this.held.update();
   }
 
   updateWalk(input) {
@@ -111,6 +119,11 @@ export class Player extends Actor {
     }
   }
 
+  destroy(fromScene) {
+    if (this.held) this.held.destroy();
+    super.destroy(fromScene);
+  }
+
   updateBlink(time) {
     const invulnerable = time < this.invulnUntil;
     this.setAlpha(invulnerable && Math.floor(time / 70) % 2 ? 0.35 : 1);
@@ -147,6 +160,7 @@ export class Player extends Actor {
 
   die() {
     this.isDead = true;
+    this.held.update();
     this.body.setVelocity(0, 0);
     this.anims.stop();
     this.setFrame(4);

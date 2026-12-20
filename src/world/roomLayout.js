@@ -1,4 +1,4 @@
-// Arma el contenido de un cuarto en tiles locales (28x15): piso, paredes, obstaculos y pozos.
+// Arma el contenido de un cuarto en tiles locales (22x13): piso, paredes, obstaculos y pozos.
 // Los cuartos de enemigos combinan "rasgos" espejados por cuadrante, asi ninguno queda igual.
 import { tiles, roomCols, roomRows, doorCols, doorRows } from '../config/constants.js';
 import { roomTypes } from './floorGenerator.js';
@@ -39,7 +39,8 @@ function baseRoom(rng, room) {
   return { floor, solid, pit, doorCells };
 }
 
-const quadrant = { x0: 2, x1: 10, y0: 2, y1: 4 };
+// Cuadrante superior izquierdo; el resto se espeja. Deja libre la cruz de pasillos (x 8-13, y 4-8).
+const quadrant = { x0: 2, x1: 7, y0: 2, y1: 3 };
 
 function featureCells(rng, kind) {
   const cells = [];
@@ -48,7 +49,7 @@ function featureCells(rng, kind) {
     y: rng.int(quadrant.y0, quadrant.y1 - h + 1),
   });
   if (kind === 'island' || kind === 'pits') {
-    const w = rng.int(2, 4);
+    const w = rng.int(2, 3);
     const h = rng.int(1, 2);
     const { x, y } = at(w, h);
     const tile = kind === 'island' ? tiles.counter : 'pit';
@@ -82,33 +83,33 @@ function addEnemyFeatures(rng, layout) {
     applyCell(layout, roomCols - 1 - x, roomRows - 1 - y, t);
   });
   const center = rng.pick(['none', 'none', 'table', 'centerPit', 'pillars']);
-  if (center === 'table') [12, 13, 14, 15].forEach((x) => applyCell(layout, x, 7, tiles.counter));
+  if (center === 'table') [9, 10, 11, 12].forEach((x) => applyCell(layout, x, 6, tiles.counter));
   if (center === 'centerPit') {
-    for (let y = 6; y <= 8; y += 1) for (let x = 12; x <= 15; x += 1) applyCell(layout, x, y, 'pit');
+    for (let y = 5; y <= 7; y += 1) for (let x = 9; x <= 12; x += 1) applyCell(layout, x, y, 'pit');
   }
-  if (center === 'pillars') [[11, 5], [16, 5], [11, 9], [16, 9]].forEach(([x, y]) => applyCell(layout, x, y, tiles.pot));
+  if (center === 'pillars') [[8, 4], [13, 4], [8, 8], [13, 8]].forEach(([x, y]) => applyCell(layout, x, y, tiles.pot));
 }
 
 function addFixedFeatures(layout, room) {
   const corners = [[1, 1], [roomCols - 2, 1], [1, roomRows - 2], [roomCols - 2, roomRows - 2]];
   if (room.type === roomTypes.start) {
     corners.forEach(([x, y]) => applyCell(layout, x, y, tiles.pot));
-    for (let y = 6; y <= 8; y += 1) for (let x = 12; x <= 15; x += 1) layout.floor[y][x] = tiles.rug;
+    for (let y = 5; y <= 7; y += 1) for (let x = 9; x <= 12; x += 1) layout.floor[y][x] = tiles.rug;
   }
   if (room.type === roomTypes.boss) corners.forEach(([x, y]) => applyCell(layout, x, y, tiles.pot));
   if (room.type === roomTypes.shop) {
-    [[3, 2], [4, 2], [23, 2], [24, 2]].forEach(([x, y]) => applyCell(layout, x, y, tiles.counter));
-    [[1, 13], [26, 13]].forEach(([x, y]) => applyCell(layout, x, y, tiles.crate));
+    [[3, 2], [4, 2], [17, 2], [18, 2]].forEach(([x, y]) => applyCell(layout, x, y, tiles.counter));
+    [[1, roomRows - 2], [roomCols - 2, roomRows - 2]].forEach(([x, y]) => applyCell(layout, x, y, tiles.crate));
   }
   if (room.type === roomTypes.closet) {
-    [[1, 1], [2, 1], [25, 1], [26, 1]].forEach(([x, y]) => applyCell(layout, x, y, tiles.crate));
+    [[1, 1], [2, 1], [roomCols - 3, 1], [roomCols - 2, 1]].forEach(([x, y]) => applyCell(layout, x, y, tiles.crate));
   }
 }
 
 const walkable = (layout, x, y) => layout.solid[y][x] === empty && !layout.pit[y][x];
 
 function reachableCells(layout) {
-  const [sx, sy] = layout.doorCells[0] || [13, 7];
+  const [sx, sy] = layout.doorCells[0] || [10, 6];
   const seen = new Set([`${sx},${sy}`]);
   const queue = [[sx, sy]];
   while (queue.length) {

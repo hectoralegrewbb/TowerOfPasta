@@ -38,6 +38,9 @@ export class Enemy extends Actor {
     this.hp -= amount;
     this.flash();
     if (!this.def.isBoss) this.knock(angle, force);
+    if (!this.def.isBoss && !this.scene.tweens.isTweening(this)) {
+      this.scene.tweens.add({ targets: this, scaleX: 1.25, scaleY: 0.8, duration: 60, yoyo: true });
+    }
     this.ctx.effects.splat(this.centerX, this.centerY, this.def.color, 3);
     this.ctx.sfx.play('hit');
     if (this.def.isBoss) this.ctx.events.emit('boss:hp', { name: this.def.name, pct: Math.max(0, this.hp / this.maxHp) });
@@ -52,6 +55,7 @@ export class Enemy extends Actor {
     this.ctx.effects.burst(this.centerX, this.centerY, this.def.color, this.def.isBoss ? 40 : 12);
     this.ctx.effects.decal(this.x, this.y - 3, this.def.color, this.def.isBoss ? 3 : 1.4);
     this.ctx.sfx.play(this.def.isBoss ? 'bossDie' : 'enemyDie');
+    this.ctx.effects.hitStop(this.def.isBoss ? 160 : 45);
     this.scene.tweens.add({
       targets: this,
       scaleX: 1.5,

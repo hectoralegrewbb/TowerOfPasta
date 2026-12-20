@@ -1,5 +1,5 @@
 // Fin de la partida: despedido (muerte) o piso superado (prototipo termina en el piso 1).
-import { gameWidth, gameHeight, fontFamily } from '../config/constants.js';
+import { fontFamily } from '../config/constants.js';
 import { pal } from '../art/palette.js';
 
 const style = (size, color, stroke = 3) => ({ fontFamily, fontSize: `${size}px`, color, stroke: '#2b1d2e', strokeThickness: stroke, align: 'center' });
@@ -18,15 +18,16 @@ export class EndScene extends Phaser.Scene {
 
   create(summary) {
     this.cameras.main.setBackgroundColor(pal.ink).fadeIn(300, 26, 18, 32);
-    const cx = gameWidth / 2;
+    const cx = this.scale.width / 2;
+    const gameHeight = this.scale.height;
     const title = summary.win ? '¡PISO 1 SUPERADO!' : '¡DESPEDIDO!';
-    const titleText = this.add.text(cx, 40, title, style(16, summary.win ? pal.yellow : pal.tomato, 5)).setOrigin(0.5);
+    const titleText = this.add.text(cx, 26, title, style(16, summary.win ? pal.yellow : pal.tomato, 5)).setOrigin(0.5);
     titleText.setScale(0.3);
     this.tweens.add({ targets: titleText, scale: 1, duration: 400, ease: 'Back.Out' });
     const line = summary.win
       ? 'El piso 2 todavía está en obra.\n¡Pronto se sube más!'
       : deathLines[summary.seed % deathLines.length];
-    this.add.text(cx, 70, line, { ...style(8, pal.cream), lineSpacing: 5 }).setOrigin(0.5);
+    this.add.text(cx, 52, line, { ...style(8, pal.cream), lineSpacing: 5 }).setOrigin(0.5);
     const mins = Math.floor(summary.seconds / 60);
     const secs = `${summary.seconds % 60}`.padStart(2, '0');
     const rows = [
@@ -37,13 +38,13 @@ export class EndScene extends Phaser.Scene {
       ['Semilla', summary.seed],
     ];
     rows.forEach(([label, value], i) => {
-      this.add.text(cx - 110, 104 + i * 16, label, style(8, pal.steelMid)).setOrigin(0, 0.5);
-      this.add.text(cx + 110, 104 + i * 16, `${value}`, style(8, pal.white)).setOrigin(1, 0.5);
+      this.add.text(cx - 110, 82 + i * 15, label, style(8, pal.steelMid)).setOrigin(0, 0.5);
+      this.add.text(cx + 110, 82 + i * 15, `${value}`, style(8, pal.white)).setOrigin(1, 0.5);
     });
     if (summary.items.length) {
-      this.add.text(cx, 192, `Items: ${summary.items.join(', ')}`, { ...style(8, pal.greenLight), wordWrap: { width: 400 } }).setOrigin(0.5);
+      this.add.text(cx, 164, `Items: ${summary.items.join(', ')}`, { ...style(8, pal.greenLight), wordWrap: { width: 340 } }).setOrigin(0.5);
     }
-    const prompt = this.add.text(cx, gameHeight - 26, 'CLICK O TOCÁ PARA OTRA PARTIDA', style(8, pal.white)).setOrigin(0.5);
+    const prompt = this.add.text(cx, gameHeight - 18, 'CLICK O TOCÁ PARA OTRA PARTIDA', style(8, pal.white)).setOrigin(0.5);
     this.tweens.add({ targets: prompt, alpha: 0.2, duration: 520, yoyo: true, repeat: -1 });
     this.time.delayedCall(700, () => {
       this.input.once('pointerdown', () => this.restart());

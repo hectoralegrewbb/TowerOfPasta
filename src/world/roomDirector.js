@@ -68,9 +68,10 @@ export class RoomDirector {
   enterRoom(room, instant) {
     this.current = room;
     const cam = this.scene.cameras.main;
+    const { x, y } = this.cameraTarget(room);
     this.scene.tweens.killTweensOf(cam);
-    if (instant) cam.setScroll(room.originX, room.originY);
-    else this.scene.tweens.add({ targets: cam, scrollX: room.originX, scrollY: room.originY, duration: roomTuning.cameraPanMs, ease: 'Sine.Out' });
+    if (instant) cam.setScroll(x, y);
+    else this.scene.tweens.add({ targets: cam, scrollX: x, scrollY: y, duration: roomTuning.cameraPanMs, ease: 'Sine.Out' });
     room.visited = true;
     room.neighbors.forEach((n) => {
       n.seen = true;
@@ -79,12 +80,25 @@ export class RoomDirector {
     this.s.events.emit('map:update', { rooms: this.world.rooms, current: room });
   }
 
+  // El cuarto va centrado; si la pantalla es mas ancha, los costados los tapa la interfaz.
+  cameraTarget(room) {
+    const cam = this.scene.cameras.main;
+    return { x: room.originX - Math.round((cam.width - roomWidth) / 2), y: room.originY - Math.round((cam.height - roomHeight) / 2) };
+  }
+
+  recenter() {
+    if (!this.current) return;
+    const { x, y } = this.cameraTarget(this.current);
+    this.scene.tweens.killTweensOf(this.scene.cameras.main);
+    this.scene.cameras.main.setScroll(x, y);
+  }
+
   populate(room) {
     room.populated = true;
     const cx = room.originX + roomWidth / 2;
     if (room.type === roomTypes.start) this.populateStart(room, cx);
     if (room.type === roomTypes.shop) this.populateShop(room, cx);
-    if (room.type === roomTypes.closet) this.s.pickups.spawnCloset(cx, room.originY + 3 * tileSize + 4);
+    if (room.type === roomTypes.closet) this.s.pickups.spawnCloset(cx, room.originY + 2.5 * tileSize + 4);
     if (room.type !== roomTypes.enemy && room.type !== roomTypes.boss) room.cleared = true;
     if (room.type === roomTypes.boss) {
       this.s.events.emit('hud:banner', { title: 'POMODORO FURIOSO', subtitle: 'Jefe del piso', danger: true });
@@ -100,26 +114,24 @@ export class RoomDirector {
 
   populateStart(room, cx) {
     this.scene.add
-      .text(room.originX + 7 * tileSize, room.originY + 9, 'FETUCHINNI MAMMA MIA', { fontFamily, fontSize: '8px', color: '#ffd23f', stroke: '#2b1d2e', strokeThickness: 3 })
+      .text(cx, room.originY + 1.9 * tileSize, 'FETUCHINNI MAMMA MIA', { fontFamily, fontSize: '8px', color: '#ffd23f', stroke: '#2b1d2e', strokeThickness: 3 })
       .setOrigin(0.5)
-      .setDepth(depths.solid + 2);
-    const hint = this.s.usingTouch()
-      ? 'Stick izq: mover   Stick der: apuntar y tirar'
-      : 'WASD/flechas: mover   Mouse: apuntar y tirar';
-    const hint2 = this.s.usingTouch() ? 'Botones: dash y sartenazo' : 'Espacio: dash   Click der./Q: sartenazo';
-    this.floorText(cx, room.originY + 11.2 * tileSize, hint);
-    this.floorText(cx, room.originY + 12.2 * tileSize, hint2);
+      .setDepth(depths.decals);
+    const hint = this.s.usingTouch() ? 'Izq: mover · Der: tocá donde tirar' : 'WASD: mover   Mouse: apuntar y tirar';
+    const hint2 = this.s.usingTouch() ? 'Botones: dash y sartenazo' : 'Espacio: dash · Click der: sartenazo';
+    this.floorText(cx, room.originY + 9.6 * tileSize, hint);
+    this.floorText(cx, room.originY + 10.6 * tileSize, hint2);
     this.floorText(cx, room.originY + 3.6 * tileSize, 'CERRADO SIN AVISO.\nATTE: DON MARTINO', '#c2344a');
   }
 
   populateShop(room, cx) {
-    const nonna = this.scene.add.sprite(cx, room.originY + 3.4 * tileSize, 'nonna').setOrigin(0.5, 1).play('nonnaIdle');
+    const nonna = this.scene.add.sprite(cx, room.originY + 3.2 * tileSize, 'nonna').setOrigin(0.5, 1).play('nonnaIdle');
     nonna.setDepth(depths.actorsBase + nonna.y);
     this.scene.add.image(cx, nonna.y, 'shadow').setDepth(depths.shadows);
     this.s.effects.floatText(cx, nonna.y - 26, '¡Mangia! ¿Qué llevás?', '#fff6e8', 8);
-    const y = room.originY + 8 * tileSize;
+    const y = room.originY + 7 * tileSize;
     const offers = [this.s.pickups.drawItem(), this.s.pickups.drawItem(), 'fideos'];
-    offers.forEach((id, i) => this.s.pickups.spawnItem(id, cx + (i - 1) * 5 * tileSize, y, items[id].price));
+    offers.forEach((id, i) => this.s.pickups.spawnItem(id, cx + (i - 1) * 4 * tileSize, y, items[id].price));
   }
 
   lock(room) {
