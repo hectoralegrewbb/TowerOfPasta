@@ -1,0 +1,221 @@
+// Director de cuartos: detecta en que cuarto estas, mueve la camara, traba puertas,
+// hace aparecer enemigos, abre todo al limpiar y reparte premios. Tambien arma tienda y armario.
+import { roomWidth, roomHeight, tileSize, roomTuning, dropTuning, depths, fontFamily } from '../config/constants.js';
+import { roomTypes } from './floorGenerator.js';
+import { setDoorsClosed } from './floorBuilder.js';
+import { enemies as enemyDefs, roomBudget } from '../data/enemies.js';
+import { Enemy } from '../entities/enemy.js';
+import { items } from '../data/items.js';
+
+export class RoomDirector {
+  constructor(scene, world, services) {
+    this.scene = scene;
+    this.world = world;
+    this.s = services;
+    this.current = null;
+    this.locked = false;
+    this.stats = { roomsCleared: 0, kills: 0 };
+    this.enemyCtx = {
+      player: services.player,
+      combat: services.combat,
+      effects: services.effects,
+      sfx: services.sfx,
+      events: services.events,
+      spawnMinion: (id, x, y) => this.spawnEnemy(enemyDefs[id], x, y, 150),
+      countMinions: () => this.aliveEnemies().filter((e) => !e.def.isBoss).length,
+      killMinions: () => this.aliveEnemies().filter((e) => !e.def.isBoss).forEach((e) => e.die()),
+    };
+    services.events.on('enemy:killed', (enemy) => this.onEnemyKilled(enemy));
+  }
+
+  get startRoom() {
+    return this.world.rooms.find((r) => r.type === roomTypes.start);
+  }
+
+  aliveEnemies() {
+    return this.current && this.current.enemies ? this.current.enemies.filter((e) => !e.isDead) : [];
+  }
+
+  roomUnderPlayer() {
+    const p = this.s.player;
+    return this.world.roomAt(Math.floor(p.centerX / roomWidth), Math.floor(p.centerY / roomHeight));
+  }
+
+  start() {
+    this.enterRoom(this.startRoom, true);
+    this.s.events.emit('hud:banner', { title: `PISO ${this.world.plan.floorNumber}`, subtitle: 'El Salón' });
+  }
+
+  update(time, delta) {
+    const room = this.roomUnderPlayer();
+    if (room && room !== this.current) this.enterRoom(room, false);
+    const r = this.current;
+    if (!r) return;
+    const combatRoom = r.type === roomTypes.enemy || r.type === roomTypes.boss;
+    if (combatRoom && !r.cleared && !this.locked && this.playerInside(r)) this.lock(r);
+    if (r.enemies) r.enemies.forEach((e) => e.update(time, delta));
+    if (this.locked && r.spawned && this.aliveEnemies().length === 0) this.clear(r);
+  }
+
+  playerInside(room) {
+    const p = this.s.player;
+    const m = roomTuning.lockMargin;
+    const lx = p.centerX - room.originX;
+    const ly = p.centerY - room.originY;
+    return lx > m && ly > m && lx < roomWidth - m && ly < roomHeight - m;
+  }
+
+  enterRoom(room, instant) {
+    this.current = room;
+    const cam = this.scene.cameras.main;
+    this.scene.tweens.killTweensOf(cam);
+    if (instant) cam.setScroll(room.originX, room.originY);
+    else this.scene.tweens.add({ targets: cam, scrollX: room.originX, scrollY: room.originY, duration: roomTuning.cameraPanMs, ease: 'Sine.Out' });
+    room.visited = true;
+    room.neighbors.forEach((n) => {
+      n.seen = true;
+    });
+    if (!room.populated) this.populate(room);
+    this.s.events.emit('map:update', { rooms: this.world.rooms, current: room });
+  }
+
+  populate(room) {
+    room.populated = true;
+    const cx = room.originX + roomWidth / 2;
+    if (room.type === roomTypes.start) this.populateStart(room, cx);
+    if (room.type === roomTypes.shop) this.populateShop(room, cx);
+    if (room.type === roomTypes.closet) this.s.pickups.spawnCloset(cx, room.originY + 3 * tileSize + 4);
+    if (room.type !== roomTypes.enemy && room.type !== roomTypes.boss) room.cleared = true;
+    if (room.type === roomTypes.boss) {
+      this.s.events.emit('hud:banner', { title: 'POMODORO FURIOSO', subtitle: 'Jefe del piso', danger: true });
+    }
+  }
+
+  floorText(x, y, text, color = '#a85a4a', size = 8) {
+    return this.scene.add
+      .text(x, y, text, { fontFamily, fontSize: `${size}px`, color, align: 'center', lineSpacing: 4 })
+      .setOrigin(0.5)
+      .setDepth(depths.decals);
+  }
+
+  populateStart(room, cx) {
+    this.scene.add
+      .text(room.originX + 7 * tileSize, room.originY + 9, 'FETUCHINNI MAMMA MIA', { fontFamily, fontSize: '8px', color: '#ffd23f', stroke: '#2b1d2e', strokeThickness: 3 })
+      .setOrigin(0.5)
+      .setDepth(depths.solid + 2);
+    const hint = this.s.usingTouch()
+      ? 'Stick izq: mover   Stick der: apuntar y tirar'
+      : 'WASD/flechas: mover   Mouse: apuntar y tirar';
+    const hint2 = this.s.usingTouch() ? 'Botones: dash y sartenazo' : 'Espacio: dash   Click der./Q: sartenazo';
+    this.floorText(cx, room.originY + 11.2 * tileSize, hint);
+    this.floorText(cx, room.originY + 12.2 * tileSize, hint2);
+    this.floorText(cx, room.originY + 3.6 * tileSize, 'CERRADO SIN AVISO.\nATTE: DON MARTINO', '#c2344a');
+  }
+
+  populateShop(room, cx) {
+    const nonna = this.scene.add.sprite(cx, room.originY + 3.4 * tileSize, 'nonna').setOrigin(0.5, 1).play('nonnaIdle');
+    nonna.setDepth(depths.actorsBase + nonna.y);
+    this.scene.add.image(cx, nonna.y, 'shadow').setDepth(depths.shadows);
+    this.s.effects.floatText(cx, nonna.y - 26, '¡Mangia! ¿Qué llevás?', '#fff6e8', 8);
+    const y = room.originY + 8 * tileSize;
+    const offers = [this.s.pickups.drawItem(), this.s.pickups.drawItem(), 'fideos'];
+    offers.forEach((id, i) => this.s.pickups.spawnItem(id, cx + (i - 1) * 5 * tileSize, y, items[id].price));
+  }
+
+  lock(room) {
+    this.locked = true;
+    setDoorsClosed(room, true);
+    this.s.sfx.play('doorClose');
+    this.s.haptics.play('doorClose');
+    this.s.effects.shake(0.004, 120);
+    this.spawnWave(room);
+  }
+
+  spawnWave(room) {
+    room.enemies = [];
+    const cx = room.originX + roomWidth / 2;
+    const cy = room.originY + roomHeight / 2;
+    if (room.type === roomTypes.boss) {
+      const boss = this.spawnEnemy(enemyDefs.pomodoro, cx, cy - 10, 700);
+      this.s.sfx.play('bossRoar');
+      this.s.events.emit('boss:hp', { name: boss.def.name, pct: 1 });
+    } else {
+      const picks = this.chooseEnemies();
+      const spots = this.spawnSpots(room, picks.length);
+      picks.forEach((id, i) => this.spawnEnemy(enemyDefs[id], spots[i][0], spots[i][1]));
+    }
+    room.spawned = true;
+  }
+
+  chooseEnemies() {
+    const rng = this.s.rng;
+    const budget = roomBudget(this.world.plan.floorNumber);
+    let points = rng.int(budget.min, budget.max);
+    const pool = Object.keys(enemyDefs).filter((id) => enemyDefs[id].cost > 0);
+    const picks = [];
+    while (points > 0 && picks.length < budget.maxCount) {
+      const options = pool.filter((id) => enemyDefs[id].cost <= points);
+      if (!options.length) break;
+      const id = rng.pick(options);
+      picks.push(id);
+      points -= enemyDefs[id].cost;
+    }
+    return picks;
+  }
+
+  spawnSpots(room, count) {
+    const p = this.s.player;
+    const rng = this.s.rng;
+    const cells = room.layout.openCells
+      .map(([x, y]) => [room.originX + (x + 0.5) * tileSize, room.originY + (y + 1) * tileSize])
+      .filter(([x, y]) => Phaser.Math.Distance.Between(x, y, p.centerX, p.centerY) >= roomTuning.spawnMinDistance);
+    return rng.shuffle(cells).slice(0, count);
+  }
+
+  spawnEnemy(def, x, y, delay = 0) {
+    const room = this.current;
+    const enemy = new Enemy(this.scene, x, y, def, this.enemyCtx);
+    enemy.awakeAt += delay;
+    this.s.effects.poof(x, y - 6);
+    room.enemies = room.enemies || [];
+    room.enemies.push(enemy);
+    return enemy;
+  }
+
+  onEnemyKilled(enemy) {
+    this.stats.kills += 1;
+    if (enemy.def.isBoss) return;
+    const rng = this.s.rng;
+    const roll = rng.next();
+    let kind = null;
+    if (roll < dropTuning.billChance) kind = 'bill';
+    else if (roll < dropTuning.billChance + dropTuning.heartChance) kind = 'heart';
+    else if (roll < dropTuning.billChance + dropTuning.heartChance + dropTuning.coinChance) kind = 'coin';
+    if (kind) this.s.pickups.spawnLoot(kind, enemy.x, enemy.y - 4);
+  }
+
+  clear(room) {
+    this.locked = false;
+    room.cleared = true;
+    this.stats.roomsCleared += 1;
+    setDoorsClosed(room, false);
+    this.s.combat.clearEnemyBullets();
+    this.s.sfx.play('clear');
+    this.s.haptics.play('clear');
+    const cx = room.originX + roomWidth / 2;
+    const cy = room.originY + roomHeight / 2;
+    if (room.type === roomTypes.boss) {
+      this.s.events.emit('boss:hide');
+      this.s.haptics.play('bossDie');
+      this.s.effects.shake(0.015, 400);
+      for (let i = 0; i < 3; i += 1) this.s.pickups.spawnLoot('bill', cx - 20 + i * 20, cy + 30, cx, cy);
+      this.s.spawnStairs(cx, cy);
+    } else {
+      this.s.effects.floatText(cx, cy - 20, '¡LIMPIO!', '#a6f08f', 16);
+      if (this.s.rng.chance(roomTuning.clearDropChance)) {
+        this.s.pickups.spawnLoot(this.s.rng.chance(0.25) ? 'heart' : 'coin', cx, cy, cx, cy);
+      }
+    }
+    this.s.events.emit('map:update', { rooms: this.world.rooms, current: room });
+  }
+}

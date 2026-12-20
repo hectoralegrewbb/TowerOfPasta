@@ -1,0 +1,64 @@
+// Enemigo generico: vida, dano, muerte. El "como se mueve y ataca" lo decide su comportamiento.
+import { Actor } from './actor.js';
+import { behaviors } from './enemyBehaviors.js';
+
+export class Enemy extends Actor {
+  constructor(scene, x, y, def, ctx) {
+    super(scene, x, y, def.texture, { body: def.body, shadow: def.isBoss ? 'shadowBig' : 'shadow' });
+    this.def = def;
+    this.ctx = ctx;
+    this.hp = def.hp;
+    this.maxHp = def.hp;
+    this.isDead = false;
+    this.awakeAt = scene.time.now + 450; // ventana para que el jugador lo vea aparecer
+    this.contactDamage = def.contactDamage;
+    this.play(def.anim);
+    ctx.combat.enemies.add(this); // antes del comportamiento: el grupo pisa rebote y velocidad
+    this.behavior = behaviors[def.behavior](this, ctx);
+    this.setScale(0.2);
+    scene.tweens.add({ targets: this, scale: 1, duration: 260, ease: 'Back.Out' });
+  }
+
+  isAwake(time) {
+    return time >= this.awakeAt;
+  }
+
+  update(time, delta) {
+    if (this.isDead) return;
+    if (!this.isAwake(time)) {
+      this.body.setVelocity(0, 0);
+      return;
+    }
+    this.behavior.update(time, delta);
+    if (this.body.velocity.x !== 0) this.setFlipX(this.body.velocity.x < 0);
+  }
+
+  takeDamage(amount, angle, force) {
+    if (this.isDead) return;
+    this.hp -= amount;
+    this.flash();
+    if (!this.def.isBoss) this.knock(angle, force);
+    this.ctx.effects.splat(this.centerX, this.centerY, this.def.color, 3);
+    this.ctx.sfx.play('hit');
+    if (this.def.isBoss) this.ctx.events.emit('boss:hp', { name: this.def.name, pct: Math.max(0, this.hp / this.maxHp) });
+    if (this.hp <= 0) this.die();
+  }
+
+  die() {
+    this.isDead = true;
+    this.body.enable = false;
+    if (this.behavior.onDeath) this.behavior.onDeath();
+    this.ctx.events.emit('enemy:killed', this);
+    this.ctx.effects.burst(this.centerX, this.centerY, this.def.color, this.def.isBoss ? 40 : 12);
+    this.ctx.effects.decal(this.x, this.y - 3, this.def.color, this.def.isBoss ? 3 : 1.4);
+    this.ctx.sfx.play(this.def.isBoss ? 'bossDie' : 'enemyDie');
+    this.scene.tweens.add({
+      targets: this,
+      scaleX: 1.5,
+      scaleY: 0.3,
+      alpha: 0,
+      duration: this.def.isBoss ? 600 : 180,
+      onComplete: () => this.destroy(),
+    });
+  }
+}

@@ -1,0 +1,148 @@
+// Cosas para agarrar: propinas, billetes, medialunas (curan), items en pedestal (gratis o a la venta)
+// y la alacena del cuarto armario.
+import { depths, fontFamily } from '../config/constants.js';
+import { items, itemPool } from '../data/items.js';
+
+export class Pickups {
+  constructor(scene, { player, effects, sfx, haptics, events, rng }) {
+    this.scene = scene;
+    this.player = player;
+    this.effects = effects;
+    this.sfx = sfx;
+    this.haptics = haptics;
+    this.events = events;
+    this.rng = rng;
+    this.group = scene.physics.add.group();
+    this.closets = scene.physics.add.staticGroup();
+    this.usedItems = new Set();
+    this.nextDeniedAt = 0;
+    scene.physics.add.overlap(player, this.group, (p, pickup) => this.collect(pickup));
+    scene.physics.add.collider(player, this.closets, (p, closet) => this.openCloset(closet));
+  }
+
+  drawItem() {
+    const free = itemPool.filter((id) => !this.usedItems.has(id));
+    const id = free.length ? this.rng.pick(free) : 'fideos';
+    if (id !== 'fideos') this.usedItems.add(id);
+    return id;
+  }
+
+  pop(sprite, fromX, fromY) {
+    const tx = sprite.x;
+    const ty = sprite.y;
+    sprite.setPosition(fromX, fromY);
+    this.scene.tweens.add({ targets: sprite, x: tx, duration: 380, ease: 'Quad.Out' });
+    this.scene.tweens.add({ targets: sprite, y: ty - 18, duration: 190, ease: 'Quad.Out', yoyo: false, onComplete: () => {
+      this.scene.tweens.add({ targets: sprite, y: ty, duration: 190, ease: 'Bounce.Out' });
+    } });
+  }
+
+  spawnLoot(kind, x, y, fromX = x, fromY = y) {
+    const texture = { coin: 'coin', bill: 'bill', heart: 'croissant' }[kind];
+    const sprite = this.group.create(x, y, texture);
+    sprite.kind = kind;
+    sprite.readyAt = this.scene.time.now + 350;
+    sprite.setDepth(depths.actorsBase + y);
+    sprite.body.setSize(sprite.width + 4, sprite.height + 4);
+    if (kind === 'coin') sprite.play('coinSpin');
+    this.pop(sprite, fromX, fromY);
+    return sprite;
+  }
+
+  spawnItem(itemId, x, y, price = 0) {
+    const item = items[itemId];
+    this.scene.add.image(x, y + 8, 'pedestal').setDepth(depths.actorsBase + y);
+    const sprite = this.group.create(x, y, item.icon);
+    sprite.kind = 'item';
+    sprite.itemId = itemId;
+    sprite.price = price;
+    sprite.readyAt = this.scene.time.now + 400;
+    sprite.setDepth(depths.actorsBase + y + 1);
+    this.scene.tweens.add({ targets: sprite, y: y - 3, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+    if (price > 0) {
+      sprite.priceLabel = this.scene.add
+        .text(x, y + 16, `${price}`, { fontFamily, fontSize: '8px', color: '#ffd23f', stroke: '#2b1d2e', strokeThickness: 3 })
+        .setOrigin(0.5)
+        .setDepth(depths.overlay);
+    }
+    return sprite;
+  }
+
+  spawnCloset(x, y) {
+    const closet = this.closets.create(x, y, 'closet', 0);
+    closet.setDepth(depths.actorsBase + y + 16);
+    closet.opened = false;
+    return closet;
+  }
+
+  openCloset(closet) {
+    if (closet.opened) return;
+    closet.opened = true;
+    closet.setFrame(1);
+    this.scene.tweens.add({ targets: closet, scaleX: { from: 1.15, to: 1 }, scaleY: { from: 0.9, to: 1 }, duration: 260, ease: 'Back.Out' });
+    this.sfx.play('doorOpen');
+    this.haptics.play('item');
+    const bx = closet.x;
+    const by = closet.y + 34;
+    this.spawnItem(this.drawItem(), bx, by);
+    const coins = this.rng.int(2, 4);
+    for (let i = 0; i < coins; i += 1) this.spawnLoot('coin', bx - 30 + i * 18, by + 18, bx, closet.y);
+    this.effects.floatText(bx, closet.y - 20, '¡La alacena!', '#ffd23f');
+  }
+
+  collect(pickup) {
+    if (!pickup.active || this.scene.time.now < pickup.readyAt || this.player.isDead) return;
+    if (pickup.kind === 'coin' || pickup.kind === 'bill') {
+      const value = pickup.kind === 'coin' ? 1 : 5;
+      this.player.coins += value;
+      this.sfx.play('coin');
+      this.haptics.play('coin');
+      this.effects.floatText(pickup.x, pickup.y - 8, `+${value}`, '#ffd23f', 8);
+      pickup.destroy();
+    } else if (pickup.kind === 'heart') {
+      if (!this.player.heal(1)) return;
+      this.sfx.play('heal');
+      this.effects.floatText(pickup.x, pickup.y - 8, '¡Rico!', '#ff7eb6', 8);
+      pickup.destroy();
+    } else if (pickup.kind === 'item') {
+      this.collectItem(pickup);
+    }
+  }
+
+  collectItem(pickup) {
+    const item = items[pickup.itemId];
+    if (item.kind === 'heal' && this.player.stats.hp >= this.player.stats.maxHp) return;
+    if (pickup.price > 0) {
+      if (this.player.coins < pickup.price) {
+        if (this.scene.time.now > this.nextDeniedAt) {
+          this.nextDeniedAt = this.scene.time.now + 1400;
+          this.sfx.play('denied');
+          this.effects.floatText(pickup.x, pickup.y - 14, `Faltan ${pickup.price - this.player.coins} propinas`, '#ff9a8a', 8);
+        }
+        return;
+      }
+      this.player.coins -= pickup.price;
+    }
+    this.player.applyItem(item);
+    this.sfx.play(item.kind === 'heal' ? 'heal' : 'item');
+    this.haptics.play('item');
+    this.events.emit('hud:toast', { title: item.name, desc: item.desc, icon: item.icon });
+    if (pickup.priceLabel) pickup.priceLabel.destroy();
+    this.effects.burst(pickup.x, pickup.y, 0xffd23f, 10);
+    pickup.destroy();
+  }
+
+  // Las propinas se acercan solas cuando estas cerca (menos caminata, mas accion).
+  update() {
+    const p = this.player;
+    this.group.getChildren().forEach((pickup) => {
+      if (pickup.kind !== 'coin' && pickup.kind !== 'bill') return;
+      if (this.scene.time.now < pickup.readyAt) return;
+      const dist = Phaser.Math.Distance.Between(pickup.x, pickup.y, p.centerX, p.centerY);
+      if (dist < 34) {
+        pickup.x += ((p.centerX - pickup.x) / dist) * 2.4;
+        pickup.y += ((p.centerY - pickup.y) / dist) * 2.4;
+      }
+    });
+  }
+}

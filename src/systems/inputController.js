@@ -1,0 +1,53 @@
+// Une teclado + mouse y los sticks tactiles en una sola lectura de "intenciones".
+// El jugador no sabe de donde viene la orden: solo pregunta move, aim, fire, dash, swing.
+import { touchState } from './touchState.js';
+
+export class InputController {
+  constructor(scene) {
+    this.scene = scene;
+    const kb = scene.input.keyboard;
+    this.keys = kb.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,SPACE,SHIFT,Q,E');
+    scene.input.mouse.disableContextMenu();
+    this.move = { x: 0, y: 0 };
+    this.fireHeld = false;
+    this.dashPressed = false;
+    this.swingPressed = false;
+    this.prevRight = false;
+  }
+
+  get usingTouch() {
+    return touchState.active;
+  }
+
+  update() {
+    const k = this.keys;
+    const JustDown = Phaser.Input.Keyboard.JustDown;
+    let mx = (k.D.isDown || k.RIGHT.isDown ? 1 : 0) - (k.A.isDown || k.LEFT.isDown ? 1 : 0);
+    let my = (k.S.isDown || k.DOWN.isDown ? 1 : 0) - (k.W.isDown || k.UP.isDown ? 1 : 0);
+    if (mx === 0 && my === 0 && this.usingTouch) {
+      mx = touchState.move.x;
+      my = touchState.move.y;
+    }
+    const len = Math.hypot(mx, my);
+    this.move = len > 1 ? { x: mx / len, y: my / len } : { x: mx, y: my };
+
+    const pointer = this.scene.input.activePointer;
+    const mouse = !this.usingTouch && pointer.pointerType !== 'touch';
+    const rightDown = mouse && pointer.rightButtonDown();
+    this.fireHeld = (mouse && pointer.leftButtonDown()) || (this.usingTouch && touchState.aiming);
+    this.dashPressed = JustDown(k.SPACE) || JustDown(k.SHIFT) || touchState.consume('dashQueued');
+    this.swingPressed = JustDown(k.Q) || JustDown(k.E) || (rightDown && !this.prevRight) || touchState.consume('swingQueued');
+    this.prevRight = rightDown;
+  }
+
+  aimAngle(fromX, fromY, previous) {
+    if (this.usingTouch) {
+      if (touchState.aiming) return Math.atan2(touchState.aim.y, touchState.aim.x);
+      if (this.move.x || this.move.y) return Math.atan2(this.move.y, this.move.x);
+      return previous;
+    }
+    const pointer = this.scene.input.activePointer;
+    const world = this.scene.cameras.main.getWorldPoint(pointer.x, pointer.y);
+    return Math.atan2(world.y - fromY, world.x - fromX);
+  }
+}

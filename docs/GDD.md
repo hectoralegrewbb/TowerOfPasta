@@ -1,0 +1,113 @@
+# Tower of Pasta · Diseño base (v0.1)
+
+## Concepto
+
+Sos el cocinero del **Fetuchinni Mamma Mia**, el gran restaurante de pasta que ocupa una torre entera. Don Martino cerró sin avisar y no te pagó el mes. Vas a reclamarle, pero adentro la comida cobró vida. Con tu sartén en la mano subís piso por piso para descubrir qué pasó.
+
+- **Género:** roguelike de acción top-down (twin-stick), por cuartos. No es plataformas, aunque la descripción del repo todavía lo diga.
+- **Partida:** 8 pisos. Sin revivir: si morís, se termina y empezás de cero.
+- **Tono:** simpático, fresco, con humor argentino suave. Colores saturados, personajes redondos y expresivos.
+
+## Loop de una partida
+
+1. Entrás por la **entrada** (siempre la misma: el cartel del restaurante y la nota de Don Martino).
+2. Recorrés el piso: cuartos generados al azar, ninguno igual.
+3. En los **cuartos de enemigos** las puertas se traban hasta que no quede nadie.
+4. Juntás **propinas** (la moneda), comprás en la **tienda** y abrís la **alacena** (armario de ítems).
+5. Vencés al **jefe** del piso y aparece la **escalera**. Al subir no se vuelve a bajar.
+6. Mientras estás en un piso, podés moverte libre por todo lo ya desbloqueado.
+
+## Estructura de un piso
+
+| Cuarto | Qué tiene | Regla |
+|---|---|---|
+| Entrada | Cartel, nota, ayuda de controles | Siempre igual |
+| Enemigos | Obstáculos y pozos al azar, 2 a 6 enemigos | Puertas trabadas hasta limpiar |
+| Tienda | La Nonna, 2 ítems + plato de fideos | Se paga con propinas |
+| Armario (alacena) | Se abre al tocarla: 1 ítem + propinas | Una vez por piso |
+| Jefe | Arena abierta | Al vencerlo aparece la escalera |
+
+**Generación:** grilla de 9×9, expansión desde la entrada que evita bloques compactos (salen pasillos y puntas). El jefe va en la punta más lejana; tienda y armario en otras puntas. Piso 1: 9 a 11 cuartos; sube con el número de piso. Cada piso usa una semilla (`?seed=1234` en la URL repite el mismo piso, útil para reportar bugs).
+
+**Cuartos de enemigos:** se combinan "rasgos" por cuadrante (mesadas, pozos, cajones, ollas) espejados, más un rasgo central opcional. Siempre se valida que todas las puertas queden conectadas.
+
+## Controles
+
+| Acción | PC | Celular |
+|---|---|---|
+| Mover | WASD o flechas | Stick izquierdo (aparece donde apoyás el dedo) |
+| Apuntar y disparar | Mouse + click izquierdo | Stick derecho (dispara mientras lo inclinás) |
+| Dash (esquiva balas, cruza pozos) | Espacio o Shift | Botón de dash |
+| Sartenazo (golpe que devuelve balas) | Click derecho, Q o E | Botón de sartén |
+| Sonido | M o el parlante de arriba | Parlante de arriba |
+
+El dash te hace invulnerable mientras dura y te deja cruzar pozos (pisos rotos). Si terminás encima de uno, volvés al último lugar firme.
+
+## Armas e ítems (utensilios de cocina)
+
+**Armas a distancia** (una a la vez; la nueva reemplaza a la anterior):
+
+| Arma | Estilo |
+|---|---|
+| Sartén (inicial) | Gotas de aceite hirviendo, alcance corto |
+| Pimentero | Escopeta de pimienta, 4 granos en abanico |
+| Lanza-albóndigas | Lenta y pesada, atraviesa enemigos |
+| Batidor eléctrico | Ráfaga rapidísima de poco daño |
+
+**Sartenazo:** siempre disponible, aparte del arma. Golpe en arco que pega fuerte y **devuelve las balas enemigas**.
+
+**Pasivos:** Delantal reforzado (+1 corazón), Café cortado (cadencia), Guante de horno (recarga de dash y sartenazo), Zuecos antideslizantes (velocidad), Sal gruesa (daño). **Curas:** medialuna (½ corazón, la sueltan enemigos), plato de fideos (1 corazón, en la tienda).
+
+**Economía:** propina = 1, billete = 5. Precios del piso 1: de 3 a 11.
+
+## Enemigos
+
+| Enemigo | Comportamiento |
+|---|---|
+| Banana Loca | Persigue; de cerca se agacha y se tira encima (avisa antes) |
+| Cebolla Llorona | Mantiene distancia y llora 3 lágrimas en abanico |
+| Albóndiga Rebotona | Rebota en diagonal contra las paredes |
+| Tomatito | Chiquito y rápido, lo llama el jefe |
+
+**Jefe del piso 1, Pomodoro Furioso:** ráfagas de semillas en anillo, embestida que lo deja mareado al chocar la pared, y con menos de media vida llama tomatitos. Todos los ataques se telegrafían.
+
+## Los 8 pisos (propuesta)
+
+| Piso | Lugar | Enemigos nuevos (ideas) | Jefe (idea) |
+|---|---|---|---|
+| 1 | El Salón | Banana, cebolla, albóndiga | Pomodoro Furioso |
+| 2 | La Cocina | Ajíes que explotan, ñoquis en enjambre | La Olla a Presión |
+| 3 | Cámara frigorífica | Helados que congelan, langostinos | El Pollo Congelado |
+| 4 | Panadería y horno | Medialunas voladoras, baguettes | La Pizza de Muzzarella Gigante |
+| 5 | Bodega | Corchos que rebotan, uvas en racimo | El Barril |
+| 6 | Despensa | Fideos secos, latas | La Lasaña de 8 Capas |
+| 7 | Terraza | Palomas glotonas, parrilla | El Chori Supremo |
+| 8 | Oficina de Don Martino | La verdad de la pasta | Don Martino (¿y la máquina de pasta?) |
+
+## Dirección de arte
+
+- Pixel art en todo, sin excepciones (también tipografía e interfaz). Fuente: Press Start 2P.
+- Paleta única cálida y saturada, contorno ciruela (nunca negro puro). Referencias de color y expresividad: Leap Day y Super Crate Box (como inspiración, no para copiar).
+- Personajes redondos con ojos grandes; enemigos con cara y pose de "comida enojada".
+- Hoy el arte se dibuja por código (`src/art/`) con un pintor de píxeles y contorno automático: así iteramos rápido. Más adelante se puede pasar a hojas de sprites hechas con Pixelwright o MagicPixel sin tocar la lógica.
+- Jugo: destellos al golpear, partículas, manchas de salsa que quedan en el piso, sacudón de cámara, estelas del dash, textos "¡PAF!" y vibración en Android.
+
+## Audio
+
+Efectos sintéticos chiptune con WebAudio (sin archivos). Pendiente: música por piso (SunoBoard u 8-bits-music) y efectos con más personalidad.
+
+## Técnica
+
+- Phaser 3.90 vendorizado, ES modules, sin build. 100% estático: corre en GitHub Pages o cualquier hosting de archivos.
+- Resolución lógica 448×262 (cuarto de 28×15 tiles de 16 px + barra de 22 px), escalado entero con `pixelArt`.
+- Un solo tilemap por piso con 3 capas (piso, pozos, sólidos); la cámara se desliza de cuarto en cuarto.
+- Estructura modular: `art/` (dibujo), `data/` (armas, enemigos, ítems), `world/` (generación y director de cuartos), `entities/` (jugador, enemigos y sus comportamientos), `systems/` (combate, ítems, efectos, input), `scenes/`.
+- Agregar un enemigo = datos en `data/enemies.js` + un comportamiento en `entities/enemyBehaviors.js`. Agregar un ítem = una entrada en `data/items.js`.
+
+## Próximos pasos
+
+1. Que pruebes el piso 1 y ajustemos sensación: velocidad, cadencia, dificultad.
+2. Pisos 2 a 8 con su tileset, enemigos y jefe.
+3. Música y más sonido.
+4. Cuartos especiales (secretos, desafíos), ítems activos y sinergias.
+5. Historia: escenas cortas con Don Martino entre pisos.
