@@ -111,15 +111,20 @@ export class UIScene extends Phaser.Scene {
   createBossBar() {
     this.bossBar = this.add.container(0, 0).setVisible(false);
     const back = this.add.rectangle(0, 0, 164, 8, 0x2b1d2e).setStrokeStyle(2, 0xfff6e8);
+    this.bossGhost = this.add.rectangle(-80, 0, 160, 4, 0xffd23f).setOrigin(0, 0.5);
     this.bossFill = this.add.rectangle(-80, 0, 160, 4, 0xe63946).setOrigin(0, 0.5);
     this.bossName = this.add.text(0, -10, '', textStyle(8, '#ffd23f')).setOrigin(0.5);
-    this.bossBar.add([back, this.bossFill, this.bossName]);
+    this.bossBar.add([back, this.bossGhost, this.bossFill, this.bossName]);
   }
 
   showBoss(name, pct) {
     this.bossBar.setVisible(true);
     this.bossName.setText(name);
-    this.tweens.add({ targets: this.bossFill, width: 160 * pct, duration: 120 });
+    // la vida baja al toque, la franja amarilla marca lo perdido y se vacia con demora
+    this.bossFill.setScale(pct, 1).setFillStyle(0xfff6e8);
+    this.time.delayedCall(70, () => this.bossFill.setFillStyle(0xe63946));
+    this.tweens.killTweensOf(this.bossGhost);
+    this.tweens.add({ targets: this.bossGhost, scaleX: pct, delay: 380, duration: 300, ease: 'Quad.In' });
   }
 
   showToast({ title, desc, icon }) {

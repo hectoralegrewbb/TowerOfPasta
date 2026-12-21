@@ -110,8 +110,8 @@ export class Effects {
       targets: label,
       y: y - 14,
       alpha: { from: 1, to: 0 },
-      duration: 650,
-      ease: 'Cubic.Out',
+      duration: 1100,
+      ease: 'Quad.In',
       onComplete: () => label.destroy(),
     });
   }

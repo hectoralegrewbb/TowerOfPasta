@@ -36,7 +36,8 @@ Sos el cocinero del **Fetuchinni Mamma Mia**, el gran restaurante de pasta que o
 | Acción | PC | Celular |
 |---|---|---|
 | Mover | WASD o flechas | Stick izquierdo (aparece donde apoyás el dedo) |
-| Apuntar y disparar | Mouse + click izquierdo | Tocá y mantené en la mitad derecha: el dedo es la mira, como un mouse |
+| Apuntar y disparar | Mouse + click izquierdo | Botón de disparo: apunta solo al enemigo marcado o al más cercano. También podés tocar y mantener en la mitad derecha (el dedo es la mira) |
+| Marcar blanco | — | Tocá un enemigo: queda con recuadro rojo hasta que muere |
 | Dash (esquiva balas, cruza pozos) | Espacio o Shift | Botón de dash |
 | Sartenazo (golpe que devuelve balas) | Click derecho, Q o E | Botón de sartén |
 | Sonido | M o el parlante de arriba | Parlante de arriba |
@@ -92,6 +93,9 @@ El dash te hace invulnerable mientras dura y te deja cruzar pozos (pisos rotos).
 - Personajes redondos con ojos grandes; enemigos con cara y pose de "comida enojada".
 - Hoy el arte se dibuja por código (`src/art/`) con un pintor de píxeles y contorno automático: así iteramos rápido. Más adelante se puede pasar a hojas de sprites hechas con Pixelwright o MagicPixel sin tocar la lógica.
 - Disparo: el arma se ve en la mano del cocinero y gira hacia la mira, con retroceso, fogonazo, estela de la bala y anillo de impacto; micro pausa al matar.
+- Retroceso: el cocinero sale despedido al recibir un golpe y retrocede un poco con el sartenazo y el lanza-albóndigas; los enemigos vuelan hacia atrás al recibir impactos y rebotan si te tocan.
+- Vida de los enemigos: mini barra que aparece con el primer golpe, destella y deja marcada en amarillo la parte perdida antes de bajar. El jefe usa la barra grande con el mismo efecto.
+- Ítems: al acercarte aparece un cartel fijo con nombre, descripción y precio (en rojo si te faltan propinas).
 - Jugo: destellos al golpear, partículas, manchas de salsa que quedan en el piso, sacudón de cámara, estelas del dash, textos "¡PAF!" y vibración en Android.
 
 ## Audio

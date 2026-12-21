@@ -117,7 +117,7 @@ export class Pickups {
         if (this.scene.time.now > this.nextDeniedAt) {
           this.nextDeniedAt = this.scene.time.now + 1400;
           this.sfx.play('denied');
-          this.effects.floatText(pickup.x, pickup.y - 14, `Faltan ${pickup.price - this.player.coins} propinas`, '#ff9a8a', 8);
+          if (this.label) this.scene.tweens.add({ targets: this.label, x: this.label.x + 3, duration: 50, yoyo: true, repeat: 2 });
         }
         return;
       }
@@ -132,8 +132,63 @@ export class Pickups {
     pickup.destroy();
   }
 
+  // Cartel con nombre, descripcion y precio del item mas cercano. Queda fijo mientras estes cerca,
+  // asi se lee tranquilo antes de agarrarlo.
+  updateLabel() {
+    const p = this.player;
+    let nearest = null;
+    let best = 50;
+    this.group.getChildren().forEach((pickup) => {
+      if (pickup.kind !== 'item' || !pickup.active) return;
+      const dist = Phaser.Math.Distance.Between(pickup.x, pickup.y, p.centerX, p.centerY);
+      if (dist < best) {
+        best = dist;
+        nearest = pickup;
+      }
+    });
+    if (nearest === this.labelFor) {
+      if (nearest && nearest.price > 0) this.paintPrice(nearest);
+      return;
+    }
+    if (this.label) {
+      const old = this.label;
+      this.scene.tweens.add({ targets: old, alpha: 0, duration: 120, onComplete: () => old.destroy() });
+      this.label = null;
+    }
+    this.labelFor = nearest;
+    if (nearest) this.label = this.buildLabel(nearest);
+  }
+
+  buildLabel(pickup) {
+    const item = items[pickup.itemId];
+    const style = (color) => ({ fontFamily, fontSize: '8px', color, stroke: '#2b1d2e', strokeThickness: 3 });
+    const lines = [this.scene.add.text(0, 0, item.name, style('#ffd23f')).setOrigin(0.5, 0)];
+    lines.push(this.scene.add.text(0, 11, item.desc, style('#fff6e8')).setOrigin(0.5, 0));
+    if (pickup.price > 0) {
+      this.priceText = this.scene.add.text(0, 22, '', style('#ffd23f')).setOrigin(0.5, 0);
+      lines.push(this.priceText);
+    }
+    const width = Math.max(...lines.map((l) => l.width)) + 10;
+    const height = lines.length * 11 + 5;
+    const box = this.scene.add.container(pickup.x, pickup.y - 18 - height);
+    box.add(this.scene.add.rectangle(0, -3, width, height, 0x2b1d2e, 0.88).setOrigin(0.5, 0).setStrokeStyle(1, 0xffd23f));
+    box.add(lines);
+    box.setDepth(depths.overlay).setAlpha(0);
+    this.scene.tweens.add({ targets: box, alpha: 1, y: box.y - 3, duration: 140 });
+    if (pickup.price > 0) this.paintPrice(pickup);
+    return box;
+  }
+
+  paintPrice(pickup) {
+    if (!this.priceText || !this.priceText.active) return;
+    const enough = this.player.coins >= pickup.price;
+    this.priceText.setText(enough ? `${pickup.price} propinas` : `${pickup.price} propinas (te faltan ${pickup.price - this.player.coins})`);
+    this.priceText.setColor(enough ? '#a6f08f' : '#ff9a8a');
+  }
+
   // Las propinas se acercan solas cuando estas cerca (menos caminata, mas accion).
   update() {
+    this.updateLabel();
     const p = this.player;
     this.group.getChildren().forEach((pickup) => {
       if (pickup.kind !== 'coin' && pickup.kind !== 'bill') return;

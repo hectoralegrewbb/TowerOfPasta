@@ -117,8 +117,8 @@ export class RoomDirector {
       .text(cx, room.originY + 1.9 * tileSize, 'FETUCHINNI MAMMA MIA', { fontFamily, fontSize: '8px', color: '#ffd23f', stroke: '#2b1d2e', strokeThickness: 3 })
       .setOrigin(0.5)
       .setDepth(depths.decals);
-    const hint = this.s.usingTouch() ? 'Izq: mover · Der: tocá donde tirar' : 'WASD: mover   Mouse: apuntar y tirar';
-    const hint2 = this.s.usingTouch() ? 'Botones: dash y sartenazo' : 'Espacio: dash · Click der: sartenazo';
+    const hint = this.s.usingTouch() ? 'Tocá un enemigo para marcarlo' : 'WASD: mover   Mouse: apuntar y tirar';
+    const hint2 = this.s.usingTouch() ? 'Botón grande: dispara al más cercano' : 'Espacio: dash · Click der: sartenazo';
     this.floorText(cx, room.originY + 9.6 * tileSize, hint);
     this.floorText(cx, room.originY + 10.6 * tileSize, hint2);
     this.floorText(cx, room.originY + 3.6 * tileSize, 'CERRADO SIN AVISO.\nATTE: DON MARTINO', '#c2344a');

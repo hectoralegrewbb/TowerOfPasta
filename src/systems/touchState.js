@@ -4,6 +4,8 @@ export const touchState = {
   move: { x: 0, y: 0 },
   aimScreen: { x: 0, y: 0 }, // donde esta el dedo que apunta (coordenadas de pantalla del juego)
   aiming: false,
+  fireHeld: false, // boton de disparo (auto apuntado)
+  lockTap: null, // toque en la zona de apuntar: si cae sobre un enemigo, lo marca
   dashQueued: false,
   swingQueued: false,
 
@@ -16,6 +18,8 @@ export const touchState = {
   reset() {
     this.move = { x: 0, y: 0 };
     this.aiming = false;
+    this.fireHeld = false;
+    this.lockTap = null;
     this.dashQueued = false;
     this.swingQueued = false;
   },

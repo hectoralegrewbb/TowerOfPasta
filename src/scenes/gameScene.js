@@ -12,6 +12,7 @@ import { Sfx } from '../systems/sfx.js';
 import { haptics } from '../systems/haptics.js';
 import { InputController } from '../systems/inputController.js';
 import { touchState } from '../systems/touchState.js';
+import { Targeting } from '../systems/targeting.js';
 
 export class GameScene extends Phaser.Scene {
   constructor() {
@@ -47,6 +48,8 @@ export class GameScene extends Phaser.Scene {
       spawnStairs: (x, y) => this.spawnStairs(x, y),
     });
     this.inputController = new InputController(this);
+    this.targeting = new Targeting(this, this.director, this.player);
+    this.inputController.targeting = this.targeting;
     this.createCrosshair();
     this.bus.on('player:dead', () => this.onPlayerDead());
     const onResize = (size) => {
@@ -175,6 +178,7 @@ export class GameScene extends Phaser.Scene {
     this.director.update(time, delta);
     this.combat.update(time);
     this.pickups.update();
+    this.targeting.update(this.inputController.autoFiring);
     const aim = this.player.isDead ? null : this.inputController.aimPoint();
     this.crosshair.setVisible(Boolean(aim));
     if (aim) this.crosshair.setPosition(Math.round(aim.x), Math.round(aim.y));

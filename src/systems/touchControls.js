@@ -1,6 +1,7 @@
 // Controles de celular. Lado izquierdo: stick flotante para moverse (aparece donde apoyas el pulgar).
 // Lado derecho: el dedo funciona como un mouse, apuntas tocando el lugar y disparas mientras lo mantenes.
-// Abajo a la derecha: DASH y SARTENAZO, con la recarga dibujada alrededor del boton.
+// Tocar un enemigo lo marca como blanco. Abajo a la derecha: DISPARO (auto apunta al marcado o al mas
+// cercano), DASH y SARTENAZO, con la recarga dibujada alrededor del boton.
 import { touchState } from './touchState.js';
 import { haptics } from './haptics.js';
 
@@ -15,7 +16,11 @@ export class TouchControls {
     this.visible = false;
     if (scene.input.manager.pointers.length < 4) scene.input.addPointer(4 - scene.input.manager.pointers.length);
     this.stick = this.createStick();
-    this.buttons = [this.createButton('dash', 'btnDash', 21), this.createButton('swing', 'btnPan', 17)];
+    this.buttons = [
+      this.createButton('fire', 'btnFire', 25),
+      this.createButton('dash', 'btnDash', 17),
+      this.createButton('swing', 'btnPan', 15),
+    ];
     this.bind();
     const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
     if (coarse) touchState.active = true;
@@ -41,9 +46,10 @@ export class TouchControls {
     s.homeX = 44;
     s.homeY = height - 42;
     if (!this.owners.size) this.resetStick();
-    const [dash, swing] = this.buttons;
-    Object.assign(dash, { x: width - 30, y: height - 30 });
-    Object.assign(swing, { x: width - 72, y: height - 22 });
+    const [fire, dash, swing] = this.buttons;
+    Object.assign(fire, { x: width - 36, y: height - 40 });
+    Object.assign(dash, { x: width - 88, y: height - 22 });
+    Object.assign(swing, { x: width - 30, y: height - 100 });
     this.buttons.forEach((b) => {
       b.circle.setPosition(b.x, b.y);
       b.icon.setPosition(b.x, b.y);
@@ -58,7 +64,7 @@ export class TouchControls {
   }
 
   setCooldowns(dashPct, swingPct) {
-    const [dash, swing] = this.buttons;
+    const [, dash, swing] = this.buttons;
     [[dash, dashPct], [swing, swingPct]].forEach(([b, pct]) => {
       if (Math.abs(b.pct - pct) < 0.01) return;
       const wasReady = b.pct >= 1;
@@ -89,7 +95,12 @@ export class TouchControls {
       }
       const button = this.buttons.find((b) => Phaser.Math.Distance.Between(pointer.x, pointer.y, b.x, b.y) <= b.hitRadius);
       if (button) {
-        touchState[`${button.key}Queued`] = true;
+        if (button.key === 'fire') {
+          this.owners.set(pointer.id, 'fire');
+          touchState.fireHeld = true;
+        } else {
+          touchState[`${button.key}Queued`] = true;
+        }
         haptics.play('tap');
         this.scene.tweens.add({ targets: [button.circle, button.icon], scale: { from: 0.82, to: 1 }, duration: 120 });
         return;
@@ -101,6 +112,8 @@ export class TouchControls {
         this.stick.x = pointer.x;
         this.stick.y = pointer.y;
         this.stick.base.setPosition(pointer.x, pointer.y);
+      } else {
+        touchState.lockTap = { x: pointer.x, y: pointer.y };
       }
       this.track(role, pointer);
     };
@@ -134,6 +147,7 @@ export class TouchControls {
   }
 
   track(role, pointer) {
+    if (role === 'fire') return;
     if (role === 'aim') {
       touchState.aimScreen = { x: pointer.x, y: pointer.y };
       touchState.aiming = true;
@@ -159,6 +173,7 @@ export class TouchControls {
 
   release(role) {
     if (role === 'aim') touchState.aiming = false;
+    else if (role === 'fire') touchState.fireHeld = false;
     else this.resetStick();
   }
 

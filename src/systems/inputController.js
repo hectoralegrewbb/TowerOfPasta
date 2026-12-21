@@ -13,10 +13,15 @@ export class InputController {
     this.dashPressed = false;
     this.swingPressed = false;
     this.prevRight = false;
+    this.targeting = null; // lo asigna la escena cuando existe el director
   }
 
   get usingTouch() {
     return touchState.active;
+  }
+
+  get autoFiring() {
+    return this.usingTouch && touchState.fireHeld && !touchState.aiming;
   }
 
   update() {
@@ -34,7 +39,12 @@ export class InputController {
     const pointer = this.scene.input.activePointer;
     const mouse = !this.usingTouch && pointer.pointerType !== 'touch';
     const rightDown = mouse && pointer.rightButtonDown();
-    this.fireHeld = (mouse && pointer.leftButtonDown()) || (this.usingTouch && touchState.aiming);
+    this.fireHeld = (mouse && pointer.leftButtonDown()) || (this.usingTouch && (touchState.aiming || touchState.fireHeld));
+    const tap = touchState.consume('lockTap');
+    if (tap && this.targeting) {
+      const world = this.scene.cameras.main.getWorldPoint(tap.x, tap.y);
+      this.targeting.tryLock(world.x, world.y);
+    }
     this.dashPressed = JustDown(k.SPACE) || JustDown(k.SHIFT) || touchState.consume('dashQueued');
     this.swingPressed = JustDown(k.Q) || JustDown(k.E) || (rightDown && !this.prevRight) || touchState.consume('swingQueued');
     this.prevRight = rightDown;
@@ -43,8 +53,12 @@ export class InputController {
   // Punto del mundo al que se apunta: el mouse, o el dedo que toca la mitad derecha (como un mouse).
   aimPoint() {
     if (this.usingTouch) {
-      if (!touchState.aiming) return null;
-      return this.scene.cameras.main.getWorldPoint(touchState.aimScreen.x, touchState.aimScreen.y);
+      if (touchState.aiming) return this.scene.cameras.main.getWorldPoint(touchState.aimScreen.x, touchState.aimScreen.y);
+      if (touchState.fireHeld && this.targeting) {
+        const target = this.targeting.target();
+        if (target) return { x: target.centerX, y: target.centerY };
+      }
+      return null;
     }
     const pointer = this.scene.input.activePointer;
     return this.scene.cameras.main.getWorldPoint(pointer.x, pointer.y);

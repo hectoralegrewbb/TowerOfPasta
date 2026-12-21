@@ -29,7 +29,8 @@ Parámetros de URL:
 | Acción | PC | Celular |
 |---|---|---|
 | Mover | WASD o flechas | Stick izquierdo (aparece donde apoyás el pulgar) |
-| Apuntar y disparar | Mouse + click izquierdo | Tocá y mantené en la mitad derecha (el dedo es la mira) |
+| Apuntar y disparar | Mouse + click izquierdo | Botón de disparo (auto apunta), o tocá y mantené en la mitad derecha |
+| Marcar blanco | — | Tocá un enemigo |
 | Dash | Espacio o Shift | Botón de dash |
 | Sartenazo (devuelve balas) | Click derecho, Q o E | Botón de sartén |
 | Sonido | M o el parlante | El parlante |

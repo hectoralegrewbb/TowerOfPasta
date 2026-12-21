@@ -138,11 +138,17 @@ export class Player extends Actor {
     if (this.isInvulnerable(time)) return false;
     this.stats.hp = Math.max(0, this.stats.hp - amount);
     this.invulnUntil = time + tune.hurtInvulnMs;
-    this.knock(Phaser.Math.Angle.Between(fromX, fromY, this.centerX, this.centerY), 170, 120);
+    this.knock(Phaser.Math.Angle.Between(fromX, fromY, this.centerX, this.centerY), 260, 170);
     this.flash(90);
     this.services.events.emit('player:hurt', this.stats.hp);
     if (this.stats.hp <= 0) this.die();
     return true;
+  }
+
+  // Empujon hacia atras al pegar fuerte (sartenazo, armas pesadas). No pisa un dash.
+  recoil(angle, force) {
+    if (this.isDashing || this.isDead) return;
+    this.knock(angle + Math.PI, force, 80);
   }
 
   heal(amount) {

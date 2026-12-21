@@ -133,6 +133,19 @@ export const iconArt = {
       pc.rect(Math.min(x, x + dx * 3), y, 4, 1, pal.steel).rect(x, Math.min(y, y + dy * 3), 1, 4, pal.steel);
     });
   } },
+  lockMark: { width: 24, height: 24, frames: 2, draw: (pc, f) => {
+    const color = f ? pal.yellow : pal.red;
+    [[1, 1, 1, 1], [22, 1, -1, 1], [1, 22, 1, -1], [22, 22, -1, -1]].forEach(([x, y, dx, dy]) => {
+      for (let i = 0; i < 5; i += 1) pc.set(x + dx * i, y, color).set(x, y + dy * i, color);
+    });
+    pc.outline(pal.ink);
+  } },
+  btnFire: { width: 16, height: 16, frames: 1, draw: (pc) => {
+    pc.ellipse(8, 8, 6, 6, pal.white);
+    pc.ellipse(8, 8, 4, 4, clearColor);
+    pc.rect(7, 0, 2, 5, pal.white).rect(7, 11, 2, 5, pal.white).rect(0, 7, 5, 2, pal.white).rect(11, 7, 5, 2, pal.white);
+    pc.rect(7, 7, 2, 2, pal.yellow);
+  } },
   btnDash: { width: 16, height: 16, frames: 1, draw: (pc) => {
     pc.line(2, 8, 10, 8, pal.white).line(4, 5, 9, 5, pal.white).line(4, 11, 9, 11, pal.white);
     pc.line(10, 4, 14, 8, pal.white).line(14, 8, 10, 12, pal.white);

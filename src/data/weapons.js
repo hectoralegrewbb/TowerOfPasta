@@ -14,7 +14,7 @@ export const weapons = {
     lifeMs: 620,
     count: 1,
     spread: 0.04,
-    knockback: 60,
+    knockback: 130,
     sfx: 'shoot',
   },
   pimentero: {
@@ -29,7 +29,7 @@ export const weapons = {
     lifeMs: 330,
     count: 4,
     spread: 0.42,
-    knockback: 50,
+    knockback: 85,
     sfx: 'shootSpread',
   },
   albondigas: {
@@ -44,7 +44,8 @@ export const weapons = {
     lifeMs: 900,
     count: 1,
     spread: 0,
-    knockback: 180,
+    knockback: 260,
+    recoil: 110,
     pierce: true,
     kick: 4,
     sfx: 'shootHeavy',
@@ -61,7 +62,7 @@ export const weapons = {
     lifeMs: 480,
     count: 1,
     spread: 0.16,
-    knockback: 20,
+    knockback: 45,
     sfx: 'shootRapid',
   },
 };

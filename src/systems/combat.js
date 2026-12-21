@@ -31,6 +31,8 @@ export class Combat {
     physics.add.overlap(player, this.enemies, (p, enemy) => {
       if (!enemy.isDead && enemy.isAwake(this.scene.time.now) && player.hurt(enemy.contactDamage, enemy.centerX, enemy.centerY)) {
         this.onPlayerHurt();
+        // el enemigo tambien rebota, asi no se queda pegado encima
+        if (!enemy.def.isBoss) enemy.knock(Phaser.Math.Angle.Between(player.centerX, player.centerY, enemy.centerX, enemy.centerY), 200, 220);
       }
     });
   }
@@ -75,6 +77,7 @@ export class Combat {
     }
     this.sfx.play(w.sfx);
     if (w.kick) this.effects.shake(0.003, 60);
+    if (w.recoil) player.recoil(angle, w.recoil);
   }
 
   fireEnemy(x, y, angle, speed, texture) {
@@ -117,7 +120,7 @@ export class Combat {
     let landed = false;
     this.enemies.getChildren().forEach((enemy) => {
       if (enemy.isDead || !inArc(enemy.centerX, enemy.centerY, enemy.body.width / 2)) return;
-      enemy.takeDamage(tune.swingDamage * player.stats.damageMul, angle, 230);
+      enemy.takeDamage(tune.swingDamage * player.stats.damageMul, angle, 330);
       landed = true;
     });
     this.enemyBullets.getChildren().forEach((bullet) => {
@@ -137,6 +140,7 @@ export class Combat {
       this.sfx.play('deflect');
     });
     if (landed) {
+      player.recoil(angle, 120);
       this.effects.floatText(cx + Math.cos(angle) * 22, cy + Math.sin(angle) * 22 - 6, '¡PAF!', '#ffd23f');
       this.effects.shake(0.006, 90);
       this.haptics.play('swing');

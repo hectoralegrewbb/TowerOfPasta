@@ -1,6 +1,7 @@
 // Enemigo generico: vida, dano, muerte. El "como se mueve y ataca" lo decide su comportamiento.
 import { Actor } from './actor.js';
 import { behaviors } from './enemyBehaviors.js';
+import { EnemyHealthBar } from './enemyHealthBar.js';
 
 export class Enemy extends Actor {
   constructor(scene, x, y, def, ctx) {
@@ -15,8 +16,19 @@ export class Enemy extends Actor {
     this.play(def.anim);
     ctx.combat.enemies.add(this); // antes del comportamiento: el grupo pisa rebote y velocidad
     this.behavior = behaviors[def.behavior](this, ctx);
+    this.healthBar = def.isBoss ? null : new EnemyHealthBar(scene);
     this.setScale(0.2);
     scene.tweens.add({ targets: this, scale: 1, duration: 260, ease: 'Back.Out' });
+  }
+
+  preUpdate(time, delta) {
+    super.preUpdate(time, delta);
+    if (this.healthBar) this.healthBar.follow(this.x, this.y - this.height - 3);
+  }
+
+  destroy(fromScene) {
+    if (this.healthBar) this.healthBar.destroy();
+    super.destroy(fromScene);
   }
 
   isAwake(time) {
@@ -37,7 +49,8 @@ export class Enemy extends Actor {
     if (this.isDead) return;
     this.hp -= amount;
     this.flash();
-    if (!this.def.isBoss) this.knock(angle, force);
+    if (this.healthBar) this.healthBar.hit(this.hp / this.maxHp);
+    if (!this.def.isBoss) this.knock(angle, force, 180);
     if (!this.def.isBoss && !this.scene.tweens.isTweening(this)) {
       this.scene.tweens.add({ targets: this, scaleX: 1.25, scaleY: 0.8, duration: 60, yoyo: true });
     }
@@ -50,6 +63,8 @@ export class Enemy extends Actor {
   die() {
     this.isDead = true;
     this.body.enable = false;
+    if (this.healthBar) this.healthBar.destroy();
+    this.healthBar = null;
     if (this.behavior.onDeath) this.behavior.onDeath();
     this.ctx.events.emit('enemy:killed', this);
     this.ctx.effects.burst(this.centerX, this.centerY, this.def.color, this.def.isBoss ? 40 : 12);
