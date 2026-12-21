@@ -140,7 +140,7 @@ Efectos sintéticos chiptune con WebAudio (sin archivos). Pendiente: música por
 - Las balas enemigas aceptan trayectorias (`curve`, `accel`, `boomerang`, `spin`), rebotes y un efecto al terminar (ej. el charco de yema).
 - `?piso=N` arranca directo en ese piso para probarlo (hoy hasta el 3).
 - Los carteles en mayúscula van sin tilde: Press Start 2P dibuja las mayúsculas acentuadas achicadas y se leen como minúsculas (`core/pixelText.js`).
-- Con la vida llena, la comida que cura queda en el piso para después y avisa "Vida llena" al tocarla.
+- Con la vida llena, la medialuna se agarra igual y vale 1 propina; los fideos de la tienda avisan "Vida llena" y no se compran.
 
 ## Próximos pasos
 
