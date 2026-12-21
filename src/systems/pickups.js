@@ -122,7 +122,8 @@ export class Pickups {
   collect(pickup) {
     if (!pickup.active || this.scene.time.now < pickup.readyAt || this.player.isDead) return;
     if (pickup.kind === 'coin' || pickup.kind === 'bill') {
-      const value = pickup.kind === 'coin' ? 1 : 5;
+      let value = pickup.kind === 'coin' ? 1 : 5;
+      if (this.player.stats.coinDouble && Math.random() < this.player.stats.coinDouble) value *= 2;
       this.player.coins += value;
       this.sfx.play('coin');
       this.haptics.play('coin');
@@ -163,6 +164,7 @@ export class Pickups {
       this.player.coins -= pickup.price;
     }
     this.player.applyItem(item);
+    this.events.emit('item:taken', item);
     this.sfx.play(item.kind === 'heal' ? 'heal' : 'item');
     this.haptics.play('item');
     this.events.emit('hud:toast', { title: item.name, desc: item.desc, icon: item.icon });
@@ -239,10 +241,11 @@ export class Pickups {
     this.updateLabel();
     const p = this.player;
     this.group.getChildren().forEach((pickup) => {
-      if (pickup.kind !== 'coin' && pickup.kind !== 'bill') return;
+      const magnet = p.stats.magnet || 0; // el iman tambien trae medialunas y llega mas lejos
+      if (pickup.kind !== 'coin' && pickup.kind !== 'bill' && !(magnet && pickup.kind === 'heart')) return;
       if (this.scene.time.now < pickup.readyAt) return;
       const dist = Phaser.Math.Distance.Between(pickup.x, pickup.y, p.centerX, p.centerY);
-      if (dist < 34) {
+      if (dist > 1 && dist < 34 + magnet) {
         pickup.x += ((p.centerX - pickup.x) / dist) * 2.4;
         pickup.y += ((p.centerY - pickup.y) / dist) * 2.4;
       }

@@ -62,6 +62,40 @@ El dash te hace invulnerable mientras dura y te deja cruzar pozos (pisos rotos).
 
 **Economía:** propina = 1, billete = 5. Precios del piso 1: de 3 a 11.
 
+### Ítems nuevos (efectos en `src/systems/perks.js`)
+
+| Ítem | Efecto |
+|---|---|
+| Diente de ajo | Los tiros atraviesan |
+| Aceite de oliva | Los tiros rebotan en las paredes |
+| Ají de cayena | 25% de prender fuego (4 toques de daño) |
+| Hielo seco | 30% de enfriar: el enemigo va a la mitad un rato |
+| Colador | +2 tiros más chicos (cada tiro pega 70%) |
+| Tenedor imantado | Los tiros doblan hacia el enemigo más cercano |
+| Cuchillo de chef | 15% de crítico ×2,5 |
+| Tabla de picar | Frena el primer golpe de cada cuarto |
+| Mate | 35% de curar medio corazón al limpiar un cuarto |
+| Alcancía chanchito | +5 propinas al agarrarla y los enemigos sueltan más |
+| Imán de heladera | Atrae propinas y medialunas desde más lejos |
+| Levadura | Los tiros crecen de a escalones y pegan más |
+| Encendedor | El dash deja fuego que quema |
+| Palo de amasar | Sartenazo más grande y fuerte |
+| Ravioli mascota | Te gira alrededor, frena balas y muerde |
+
+### Sinergias (cartel "¡SINERGIA!" al juntar las dos)
+
+| Sinergia | Ítems | Bonus |
+|---|---|---|
+| Bruschetta | Ajo + Aceite | +2 rebotes y +20% daño |
+| Asado completo | Cayena + Encendedor | 60% de quemar y fuego doble |
+| Granizado | Hielo seco + Colador | +60% daño a enfriados |
+| Mate con café | Café + Mate | Más cadencia y velocidad |
+| Caja registradora | Imán + Alcancía | 35% de propinas dobles |
+| Mise en place | Cuchillo + Tabla | +15% de crítico |
+| Ñoqui del 29 | Tenedor + Levadura | Buscan y crecen más |
+| Puño de la Nonna | Guante + Palo de amasar | Sartenazo enorme, devuelve doble |
+| Familia unida | Ravioli mascota + Delantal | Un segundo ravioli |
+
 ## Enemigos
 
 Cada enemigo tiene un ataque propio que se reconoce de lejos (estilo bullet hell, siempre con aviso antes de atacar).

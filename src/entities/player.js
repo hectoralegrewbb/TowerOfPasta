@@ -15,7 +15,31 @@ export class Player extends Actor {
       fireRateMul: 1,
       damageMul: 1,
       cooldownMul: 1,
+      // efectos de items (los usa systems/perks.js)
+      pierce: false,
+      bounces: 0,
+      extraShots: 0,
+      seek: 0,
+      grow: 0,
+      critChance: 0,
+      critMul: 2.5,
+      burnChance: 0,
+      burnDamage: 0.7,
+      chillChance: 0,
+      chillBonus: 0,
+      roomShield: false,
+      clearHeal: 0,
+      coinLuck: 0,
+      coinDouble: 0,
+      magnet: 0,
+      dashFire: false,
+      swingMul: 1,
+      swingRadiusMul: 1,
+      deflectMul: 1,
+      pets: 0,
+      synergies: [],
     };
+    this.shieldCharges = 0;
     this.coins = 0;
     this.weaponId = 'sarten';
     this.inventory = [];
@@ -215,6 +239,14 @@ export class Player extends Actor {
   hurt(amount, fromX, fromY) {
     const time = this.scene.time.now;
     if (this.isInvulnerable(time)) return false;
+    if (this.shieldCharges > 0) {
+      // la tabla de picar frena el golpe (una vez por cuarto)
+      this.shieldCharges -= 1;
+      this.invulnUntil = time + tune.hurtInvulnMs;
+      this.flash(90);
+      this.services.events.emit('player:blocked');
+      return false;
+    }
     this.stats.hp = Math.max(0, this.stats.hp - amount);
     this.invulnUntil = time + tune.hurtInvulnMs;
     if (this.isFrozen(time)) this.thaw(); // el golpe rompe el hielo
@@ -239,7 +271,7 @@ export class Player extends Actor {
 
   applyItem(item) {
     if (item.kind === 'weapon') this.weaponId = item.weaponId;
-    if (item.kind === 'passive') item.apply(this.stats);
+    if (item.kind === 'passive') item.apply(this.stats, this);
     if (item.kind === 'heal') this.heal(item.heal);
     if (item.kind !== 'heal') this.inventory.push(item);
   }

@@ -101,23 +101,29 @@ export class Combat {
     player.held.kick(w.kick || 2);
     this.effects.muzzle(ox, oy, angle);
     const close = this.pointBlank(player, ox, oy);
-    for (let i = 0; i < w.count; i += 1) {
-      const t = w.count > 1 ? i / (w.count - 1) - 0.5 : 0;
-      const a = angle + t * w.spread + (Math.random() - 0.5) * (w.count > 1 ? 0.08 : w.spread);
-      const speed = w.speed * (w.count > 1 ? 0.9 + Math.random() * 0.2 : 1);
+    const extra = player.stats.extraShots || 0; // el colador suma tiros mas chicos
+    const count = w.count + extra;
+    const spread = w.spread + extra * 0.14;
+    const shotDamage = w.damage * player.stats.damageMul * (extra ? 0.7 : 1);
+    for (let i = 0; i < count; i += 1) {
+      const t = count > 1 ? i / (count - 1) - 0.5 : 0;
+      const a = angle + t * spread + (Math.random() - 0.5) * (count > 1 ? 0.08 : w.spread);
+      const speed = w.speed * (count > 1 ? 0.9 + Math.random() * 0.2 : 1);
       if (close) {
         // A quemarropa: el enemigo esta entre la mano y la boca del arma, el tiro pega directo.
-        close.takeDamage(w.damage * player.stats.damageMul, a, w.knockback);
+        close.takeDamage(shotDamage, a, w.knockback);
         this.effects.impact(close.centerX, close.centerY);
         continue;
       }
       const bullet = this.spawnBullet(this.playerBullets, ox, oy, w.bullet, a, speed, w.lifeMs);
       if (!bullet) continue;
-      bullet.damage = w.damage * player.stats.damageMul;
+      bullet.damage = shotDamage;
       bullet.knockback = w.knockback;
       bullet.pierce = Boolean(w.pierce);
       bullet.hitSet = new Set();
       bullet.trail = w.trailColor;
+      bullet.born = this.scene.time.now;
+      if (this.perks) this.perks.decorateBullet(bullet);
     }
     this.sfx.play(w.sfx);
     if (w.kick) this.effects.shake(0.003, 60);
@@ -209,6 +215,31 @@ export class Combat {
       const want = Phaser.Math.Angle.Between(bullet.x, bullet.y, this.player.centerX, this.player.centerY);
       v.setToPolar(Phaser.Math.Angle.RotateTo(now, want, m.home * dt), v.length());
     }
+    if (m.seek) {
+      // tenedor imantado: el tiro del cocinero dobla hacia el enemigo mas cercano
+      let best = null;
+      let bestD = 140;
+      this.enemies.getChildren().forEach((e) => {
+        if (e.isDead || bullet.hitSet.has(e)) return;
+        const d = Phaser.Math.Distance.Between(bullet.x, bullet.y, e.centerX, e.centerY);
+        if (d < bestD) {
+          best = e;
+          bestD = d;
+        }
+      });
+      if (best) {
+        const now = Math.atan2(v.y, v.x);
+        const want = Phaser.Math.Angle.Between(bullet.x, bullet.y, best.centerX, best.centerY);
+        v.setToPolar(Phaser.Math.Angle.RotateTo(now, want, m.seek * dt), v.length());
+      }
+    }
+    if (m.grow && time - bullet.born > 90) {
+      // levadura: el tiro crece de a escalones enteros de 0.25 y pega mas
+      const age = (time - bullet.born) / 1000;
+      const scale = Math.min(2.25, 1 + Math.floor(age * m.grow * 4) / 4);
+      bullet.setScale(scale);
+      bullet.damage = m.baseDamage * scale;
+    }
     if (m.spin) bullet.rotation += m.spin * dt;
   }
 
@@ -223,7 +254,8 @@ export class Combat {
       this.killBullet(bullet, false, false);
       return;
     }
-    enemy.takeDamage(bullet.damage, angle, bullet.knockback);
+    const damage = this.perks ? this.perks.hitDamage(bullet, enemy) : bullet.damage;
+    enemy.takeDamage(damage, angle, bullet.knockback);
     if (!bullet.pierce) this.killBullet(bullet, true);
   }
 
@@ -253,12 +285,12 @@ export class Combat {
     const inArc = (x, y, extra = 0) => {
       const dist = Phaser.Math.Distance.Between(cx, cy, x, y);
       const diff = Math.abs(Phaser.Math.Angle.Wrap(Phaser.Math.Angle.Between(cx, cy, x, y) - angle));
-      return dist <= tune.swingRadius + extra && (diff <= tune.swingArc / 2 || dist < 10);
+      return dist <= tune.swingRadius * player.stats.swingRadiusMul + extra && (diff <= tune.swingArc / 2 || dist < 10);
     };
     let landed = false;
     this.enemies.getChildren().forEach((enemy) => {
       if (enemy.isDead || !inArc(enemy.centerX, enemy.centerY, enemy.body.width / 2)) return;
-      enemy.takeDamage(tune.swingDamage * player.stats.damageMul, angle, 330, 'swing');
+      enemy.takeDamage(tune.swingDamage * player.stats.damageMul * player.stats.swingMul, angle, 330, 'swing');
       landed = true;
     });
     this.enemyBullets.getChildren().forEach((bullet) => {
@@ -269,7 +301,7 @@ export class Combat {
       const back = this.spawnBullet(this.playerBullets, x, y, 'oilDrop', angle, 270, 700);
       if (!back) return;
       back.setTint(0xffd23f);
-      back.damage = 2 * player.stats.damageMul;
+      back.damage = 2 * player.stats.damageMul * player.stats.deflectMul;
       back.knockback = 90;
       back.pierce = false;
       back.hitSet = new Set();

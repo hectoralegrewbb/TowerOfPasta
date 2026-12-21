@@ -172,6 +172,7 @@ export class RoomDirector {
     this.s.haptics.play('doorClose');
     this.s.effects.shake(0.004, 120);
     this.spawnWave(room);
+    this.s.events.emit('room:locked', room);
   }
 
   spawnWave(room) {
@@ -255,6 +256,7 @@ export class RoomDirector {
     this.stamps.reset();
     this.s.sfx.play('clear');
     this.s.haptics.play('clear');
+    this.s.events.emit('room:cleared', room);
     const cx = room.originX + roomWidth / 2;
     const cy = room.originY + roomHeight / 2;
     if (room.type === roomTypes.boss) {

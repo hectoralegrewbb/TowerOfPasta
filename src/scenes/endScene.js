@@ -37,15 +37,22 @@ export class EndScene extends Phaser.Scene {
       ['Cuartos limpiados', summary.rooms],
       ['Comida vencida', summary.kills],
       ['Propinas', summary.coins],
+      ['Sinergias', summary.synergies || 0],
       ['Semilla', summary.seed],
     ];
     rows.forEach(([label, value], i) => {
-      this.add.text(cx - 110, 78 + i * 13, label, style(8, pal.steelMid)).setOrigin(0, 0.5);
-      this.add.text(cx + 110, 78 + i * 13, `${value}`, style(8, pal.white)).setOrigin(1, 0.5);
+      this.add.text(cx - 110, 72 + i * 12, label, style(8, pal.steelMid)).setOrigin(0, 0.5);
+      this.add.text(cx + 110, 72 + i * 12, `${value}`, style(8, pal.white)).setOrigin(1, 0.5);
     });
-    if (summary.items.length) {
-      this.add.text(cx, 164, `Items: ${summary.items.join(', ')}`, { ...style(8, pal.greenLight), wordWrap: { width: 340 } }).setOrigin(0.5);
-    }
+    // items de la partida como iconos (hasta 2 filas de 16)
+    const icons = summary.icons || [];
+    const perRow = 16;
+    icons.slice(0, perRow * 2).forEach((key, i) => {
+      const row = Math.floor(i / perRow);
+      const inRow = Math.min(perRow, icons.length - row * perRow);
+      const x = Math.round(cx - ((inRow - 1) * 18) / 2 + (i % perRow) * 18);
+      this.add.image(x, 160 + row * 17, key);
+    });
     const prompt = this.add.text(cx, gameHeight - 18, 'CLICK O TOCA PARA OTRA PARTIDA', style(8, pal.white)).setOrigin(0.5);
     this.tweens.add({ targets: prompt, alpha: 0.2, duration: 520, yoyo: true, repeat: -1 });
     this.time.delayedCall(700, () => {

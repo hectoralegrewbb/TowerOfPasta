@@ -42,6 +42,7 @@ export class Enemy extends Actor {
       return;
     }
     this.behavior.update(time, delta);
+    if (this.chillUntil > time) this.body.velocity.scale(0.5); // enfriado (hielo seco): va a la mitad
     if (this.body.velocity.x !== 0) this.setFlipX(this.body.velocity.x < 0);
   }
 

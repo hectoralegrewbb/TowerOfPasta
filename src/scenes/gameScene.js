@@ -17,6 +17,7 @@ import { floors, lastFloor } from '../data/floors.js';
 import { items } from '../data/items.js';
 import { Targeting } from '../systems/targeting.js';
 import { Telegraphs } from '../systems/telegraphs.js';
+import { Perks } from '../systems/perks.js';
 
 export class GameScene extends Phaser.Scene {
   constructor() {
@@ -44,6 +45,7 @@ export class GameScene extends Phaser.Scene {
     this.createActors();
     this.placeFloorIce();
     if (carry) this.applyCarry(carry);
+    this.perks = new Perks(this, { player: this.player, combat: this.combat, effects: this.effects, sfx: this.sfx, events: this.bus, pickups: this.pickups });
     this.createColliders();
     this.director = new RoomDirector(this, this.world, {
       player: this.player,
@@ -222,6 +224,8 @@ export class GameScene extends Phaser.Scene {
       kills: this.director.stats.kills,
       coins: this.player.coins,
       items: this.player.inventory.map((item) => item.name),
+      icons: this.player.inventory.map((item) => item.icon),
+      synergies: (this.player.stats.synergies || []).length,
     };
     this.cameras.main.fadeOut(350, 26, 18, 32);
     this.time.delayedCall(380, () => {
@@ -250,6 +254,7 @@ export class GameScene extends Phaser.Scene {
     this.director.update(time, delta);
     this.combat.update(time, delta);
     this.pickups.update();
+    this.perks.update(time, delta);
     this.hazards.update(time);
     this.targeting.update(this.inputController.autoFiring);
     const aim = this.player.isDead ? null : this.inputController.aimPoint();
