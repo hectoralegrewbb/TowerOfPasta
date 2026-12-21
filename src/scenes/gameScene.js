@@ -141,6 +141,15 @@ export class GameScene extends Phaser.Scene {
   }
 
   spawnStairs(x, y) {
+    if (this.theme.finalFloor) {
+      // ultimo piso: no hay escalera, se termina el juego con el final
+      this.effects.floatText(x, y - 28, '¡GANASTE!', '#ffd23f', 16);
+      this.ended = true;
+      this.player.body.setVelocity(0, 0);
+      this.player.isDead = true; // congela controles mientras festeja
+      this.time.delayedCall(2200, () => this.finish(true, 'finale'));
+      return;
+    }
     const stairs = this.stairs.create(x, y, 'stairs');
     stairs.body.setSize(18, 18, true); // el cuerpo estatico se calcula antes de animar la escala
     stairs.setDepth(depths.decals + 1).setScale(0);
@@ -203,7 +212,7 @@ export class GameScene extends Phaser.Scene {
     this.time.delayedCall(1300, () => this.finish(false));
   }
 
-  finish(win) {
+  finish(win, sceneKey = 'end') {
     const summary = {
       win,
       floor: this.floorNumber,
@@ -217,7 +226,7 @@ export class GameScene extends Phaser.Scene {
     this.cameras.main.fadeOut(350, 26, 18, 32);
     this.time.delayedCall(380, () => {
       this.scene.stop('ui');
-      this.scene.start('end', summary);
+      this.scene.start(sceneKey, summary);
     });
   }
 

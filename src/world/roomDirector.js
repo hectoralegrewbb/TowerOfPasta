@@ -8,6 +8,7 @@ import { Enemy } from '../entities/enemy.js';
 import { pixelUpper } from '../core/pixelText.js';
 import { BarrelRoller } from '../systems/barrelRoller.js';
 import { Wind } from '../systems/wind.js';
+import { StampDrops } from '../systems/stampDrops.js';
 import { items } from '../data/items.js';
 
 export class RoomDirector {
@@ -37,6 +38,7 @@ export class RoomDirector {
     services.events.on('enemy:killed', (enemy) => this.onEnemyKilled(enemy));
     this.roller = new BarrelRoller(scene, { world, combat: services.combat, sfx: services.sfx, player: services.player });
     this.wind = new Wind(scene, services.player, services.sfx);
+    this.stamps = new StampDrops(scene, services);
   }
 
   get startRoom() {
@@ -69,6 +71,8 @@ export class RoomDirector {
     if (rolling && this.locked && r.type === roomTypes.enemy) this.roller.update(r, time, rolling.everyMs);
     const wind = this.s.theme.wind;
     if (wind && this.locked) this.wind.update(r, time, wind);
+    const stamps = this.s.theme.stampDrops;
+    if (stamps && this.locked && r.type === roomTypes.enemy) this.stamps.update(r, time, stamps);
     if (this.locked && r.spawned && this.aliveEnemies().length === 0) this.clear(r);
   }
 
@@ -248,6 +252,7 @@ export class RoomDirector {
     this.s.telegraphs.clear();
     this.roller.reset();
     this.wind.reset();
+    this.stamps.reset();
     this.s.sfx.play('clear');
     this.s.haptics.play('clear');
     const cx = room.originX + roomWidth / 2;

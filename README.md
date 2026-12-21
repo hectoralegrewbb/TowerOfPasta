@@ -6,7 +6,7 @@ Diseño base: [docs/GDD.md](docs/GDD.md).
 
 ## Estado
 
-Prototipo jugable de los **pisos 1 (El Salón), 2 (La Cocina) y 3 (La Cámara Frigorífica)**: cuartos generados al azar, puertas que se traban, 3 enemigos + jefe por piso (cada uno con su ataque propio), tienda, alacena, 4 armas, 5 pasivos, dash y sartenazo. Controles de PC y de celular.
+Torre completa jugable, **pisos 1 a 8** (El Salón, La Cocina, La Cámara Frigorífica, La Panadería, La Bodega, La Despensa, La Terraza y La Oficina de Don Martino) con escena final: cuartos generados al azar, puertas que se traban, 3 enemigos + jefe por piso (cada uno con su ataque propio y una regla del piso), tienda, alacena, 4 armas, pasivos, dash y sartenazo. Menú, pantalla de carga e intro. Controles de PC y de celular.
 
 ## Cómo correrlo
 
@@ -22,7 +22,7 @@ En Visual Studio Code también sirve la extensión Live Server.
 Parámetros de URL:
 
 - `?seed=1234` repite el mismo piso (la semilla aparece al terminar la partida).
-- `?piso=2` o `?piso=3` arranca directo en ese piso.
+- `?piso=N` (1 a 8) arranca directo en ese piso.
 - `?debug` muestra las cajas de colisión.
 
 ## Controles

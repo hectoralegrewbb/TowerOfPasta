@@ -157,7 +157,31 @@ export const floors = {
     // rafagas de viento: empujan al cocinero un rato (una flecha avisa para donde)
     wind: { everyMs: 7000, gustMs: 2600, force: 55 },
   },
+  8: {
+    name: 'La Oficina de Don Martino',
+    tileset: 'tiles8',
+    tiles: {
+      floorA: '#7a2a3a',
+      floorB: '#702636',
+      floorLine: '#5a1c2a',
+      stain: ['#76283a', '#7c2c3c'],
+      wall: '#6b3a1a',
+      wallDark: '#4a2410',
+      wallLight: '#9a5a2e',
+      wallTrim: '#ffd23f',
+      doorLine: '#c9a24a',
+      island: 'desk',
+      crate: 'filing',
+      rug: 'goldRug',
+    },
+    enemyPool: ['avion', 'ravioli', 'taza'],
+    boss: 'martino',
+    bossTitle: 'DON MARTINO',
+    // sellos de DESPEDIDO que caen del techo (marca roja antes)
+    stampDrops: { everyMs: 5200 },
+    finalFloor: true,
+  },
 };
 
 // Ultimo piso construido hasta ahora (al vencer su jefe termina la partida del prototipo).
-export const lastFloor = 7;
+export const lastFloor = 8;

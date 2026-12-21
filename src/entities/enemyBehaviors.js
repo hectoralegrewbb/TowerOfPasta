@@ -1,7 +1,7 @@
 // Comportamientos de enemigos (patron estrategia). Cada uno recibe el enemigo y el contexto
 // y expone update(time, delta). Agregar un enemigo nuevo = agregar una funcion aca.
 import { pomodoroBoss } from './pomodoroBoss.js';
-import { angleTo, distTo, moveAngle, keepInside } from './steering.js';
+import { angleTo, distTo, moveAngle, keepInside, chaseAngle } from './steering.js';
 import { kitchenBehaviors } from './kitchenBehaviors.js';
 import { ollaBoss } from './ollaBoss.js';
 import { freezerBehaviors } from './freezerBehaviors.js';
@@ -14,6 +14,8 @@ import { pantryBehaviors } from './pantryBehaviors.js';
 import { lasagnaBoss } from './lasagnaBoss.js';
 import { terraceBehaviors } from './terraceBehaviors.js';
 import { choriBoss } from './choriBoss.js';
+import { officeBehaviors } from './officeBehaviors.js';
+import { martinoBoss } from './martinoBoss.js';
 
 
 // Persigue, y de cerca se agacha y se tira encima (telegrafiado).
@@ -30,7 +32,7 @@ function chaser(enemy, ctx) {
       const player = ctx.player;
       if (state === 'walk') {
         const wiggle = Math.sin(time / 260 + wobble) * 0.5;
-        moveAngle(enemy, angleTo(enemy, player) + wiggle, def.speed);
+        moveAngle(enemy, chaseAngle(enemy, player, time) + wiggle, def.speed);
         if (distTo(enemy, player) < 72 && time > nextLungeAt && !player.isDead) {
           state = 'windup';
           until = time + 380;
@@ -162,4 +164,4 @@ function bouncer(enemy, ctx) {
   };
 }
 
-export const behaviors = { chaser, shooter, bouncer, pomodoroBoss, ollaBoss, polloBoss, pizzaBoss, barrilBoss, lasagnaBoss, choriBoss, ...kitchenBehaviors, ...freezerBehaviors, ...bakeryBehaviors, ...cellarBehaviors, ...pantryBehaviors, ...terraceBehaviors };
+export const behaviors = { chaser, shooter, bouncer, pomodoroBoss, ollaBoss, polloBoss, pizzaBoss, barrilBoss, lasagnaBoss, choriBoss, martinoBoss, ...officeBehaviors, ...kitchenBehaviors, ...freezerBehaviors, ...bakeryBehaviors, ...cellarBehaviors, ...pantryBehaviors, ...terraceBehaviors };

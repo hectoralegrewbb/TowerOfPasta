@@ -1,5 +1,5 @@
 // Comportamientos del piso 2 (La Cocina). Cada enemigo tiene un ataque que se reconoce de lejos.
-import { angleTo, distTo, moveAngle } from './steering.js';
+import { angleTo, distTo, moveAngle, chaseAngle } from './steering.js';
 
 // Aji Picante: corre en zigzag hacia vos, se pone amarillo (aviso) y explota en un anillo de fuego.
 // Si lo matas antes de que explote, no hace nada: premia reaccionar rapido.
@@ -14,7 +14,7 @@ function kamikaze(enemy, ctx) {
       if (enemy.isKnocked()) return;
       const player = ctx.player;
       if (state === 'run') {
-        moveAngle(enemy, angleTo(enemy, player) + Math.sin(time / 140 + zig) * 0.7, def.speed);
+        moveAngle(enemy, chaseAngle(enemy, player, time) + Math.sin(time / 140 + zig) * 0.7, def.speed);
         if (distTo(enemy, player) < 42 || time - born > 4200) {
           state = 'fuse';
           fuseAt = time + def.fuseMs;

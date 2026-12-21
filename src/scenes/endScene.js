@@ -1,4 +1,4 @@
-// Fin de la partida: despedido (muerte) o piso superado (prototipo termina en el piso 1).
+// Fin de la partida: despedido (muerte) o juego ganado (despues del final).
 import { fontFamily } from '../config/constants.js';
 import { pal } from '../art/palette.js';
 
@@ -20,13 +20,14 @@ export class EndScene extends Phaser.Scene {
     this.cameras.main.setBackgroundColor(pal.ink).fadeIn(300, 26, 18, 32);
     const cx = this.scale.width / 2;
     const gameHeight = this.scale.height;
-    const title = summary.win ? `¡PISO ${summary.floor} SUPERADO!` : '¡DESPEDIDO!';
+    const beatGame = summary.win && summary.floor >= 8;
+    let title = '¡DESPEDIDO!';
+    if (summary.win) title = beatGame ? '¡COBRASTE!' : `¡PISO ${summary.floor} SUPERADO!`;
     const titleText = this.add.text(cx, 26, title, style(16, summary.win ? pal.yellow : pal.tomato, 5)).setOrigin(0.5);
     titleText.setScale(0.3);
     this.tweens.add({ targets: titleText, scale: 1, duration: 400, ease: 'Back.Out' });
-    const line = summary.win
-      ? `El piso ${summary.floor + 1} todavía está en obra.\n¡Pronto se sube más!`
-      : deathLines[summary.seed % deathLines.length];
+    let line = deathLines[summary.seed % deathLines.length];
+    if (summary.win) line = beatGame ? 'Fetuchinni reabrió con los sueldos al día.' : `Subiste hasta el piso ${summary.floor}.`;
     this.add.text(cx, 52, line, { ...style(8, pal.cream), lineSpacing: 5 }).setOrigin(0.5);
     const mins = Math.floor(summary.seconds / 60);
     const secs = `${summary.seconds % 60}`.padStart(2, '0');

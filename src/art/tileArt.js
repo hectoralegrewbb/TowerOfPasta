@@ -6,6 +6,7 @@
 // Bodega: piedra oscura, barricas, estantes de botellas y tarimas de madera.
 // Despensa: baldosa beige, estanterias con frascos, pilas de latas y alfombra de arpillera.
 // Terraza: baldosa colorada, parrillas, macetas y deck de madera.
+// Oficina: alfombra bordo, escritorios con papeles, archiveros y alfombra con guarda dorada.
 import { pal } from './palette.js';
 import { tiles } from '../config/constants.js';
 
@@ -81,6 +82,14 @@ const islands = {
     for (let x = 1; x < 16; x += 3) pc.rect(x, 1, 1, 6, pal.steelMid);
     pc.rect(0, 0, 16, 1, pal.ink).rect(0, 1, 1, 15, pal.ink).rect(15, 1, 1, 15, pal.ink).rect(0, 15, 16, 1, pal.ink);
   },
+  desk: (pc) => {
+    // escritorio de madera con papeles y una lapicera
+    pc.rect(0, 1, 16, 10, '#7a4422').rect(0, 1, 16, 1, '#a8683a');
+    pc.rect(2, 3, 6, 5, '#fbf1d9').rect(3, 4, 4, 1, pal.steelMid).rect(3, 6, 3, 1, pal.steelMid);
+    pc.rect(9, 4, 5, 4, '#fbf1d9').line(10, 9, 14, 5, pal.blueDark);
+    pc.rect(0, 11, 16, 5, '#5a3016').rect(6, 12, 4, 1, pal.yellow);
+    pc.rect(0, 0, 16, 1, pal.ink).rect(0, 1, 1, 15, pal.ink).rect(15, 1, 1, 15, pal.ink).rect(0, 15, 16, 1, pal.ink);
+  },
 };
 
 const crates = {
@@ -147,6 +156,12 @@ const crates = {
     [[5, 3], [10, 4], [8, 2]].forEach(([x, y]) => pc.rect(x, y, 2, 2, pal.red));
     pc.outline(pal.ink);
   },
+  filing: (pc) => {
+    // archivero metalico de tres cajones
+    pc.rect(2, 1, 12, 14, pal.steelMid).rect(2, 1, 12, 1, pal.steel);
+    [2, 6, 10].forEach((y) => pc.rect(3, y + 1, 10, 3, pal.steel).rect(7, y + 2, 2, 1, pal.steelDark));
+    pc.outline(pal.ink);
+  },
 };
 
 const rugs = {
@@ -190,6 +205,12 @@ const rugs = {
     pc.rect(0, 0, 16, 16, '#c9965e');
     [3, 7, 11, 15].forEach((x) => pc.rect(x, 0, 1, 16, '#a07440'));
     pc.set(1, 5, '#e0b47c').set(9, 12, '#e0b47c');
+  },
+  goldRug: (pc) => {
+    // alfombra con guarda dorada
+    pc.rect(0, 0, 16, 16, '#4a1626');
+    pc.rect(0, 2, 16, 1, pal.yellowDark).rect(0, 13, 16, 1, pal.yellowDark);
+    pc.rect(6, 6, 4, 4, pal.yellowDark).set(7, 7, '#4a1626').set(8, 8, '#4a1626');
   },
 };
 

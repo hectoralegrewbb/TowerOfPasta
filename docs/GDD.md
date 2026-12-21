@@ -142,6 +142,19 @@ Regla del piso: **ráfagas de viento**. Una flecha blanca parpadea en el cuarto 
 | Morrón Asado | Se acerca, tiembla y larga un soplete de llamas corto que gira despacio hacia vos |
 | Jefe: El Chori Supremo | Abanicos de chimichurri que se curvan, ristra de chorizos que gira como un molinete y después sale hacia vos, embestida de pan. Furioso: rejas de fuego que cruzan el cuarto con un hueco y llama palomas |
 
+**Piso 8, La Oficina de Don Martino** (alfombra bordó, escritorios, archiveros, alfombra dorada)
+
+Regla del piso: **sellos de DESPEDIDO**. Cada tanto cae del techo un sello gigante cerca del cocinero (marca roja antes); al golpear larga un anillo de gotas de tinta.
+
+| Enemigo | Ataque propio |
+|---|---|
+| Avión de Papel | Vuela (cruza pozos), planea en círculos, apunta y se tira como un misil que dobla de a poco hacia vos. Si choca queda mareado |
+| Ravioli Guardia | Se acerca, levanta el sello y lo estampa: anillo de 16 gotas de tinta con un hueco ("DESPEDIDO") |
+| Taza de Café | Escupe 3 gotas de café que arrancan lentas y aceleran |
+| Jefe final: Don Martino | Primero a pie: abanicos de contratos, pagarés que caen del techo con marca, llama raviolis y tazas. A la mitad de la vida se sube a la Máquina de Pasta: dos chorros de fideos que barren el cuarto girando, espiral de moñitos, embestida que larga contratos al chocar y más raviolis |
+
+**Final.** Al vencerlo no hay escalera: escena final en tres partes (la máquina rota y la verdad: Martino la usaba para que la comida trabajara gratis y así no pagar sueldos; te paga el mes y te da las llaves; Fetuchinni reabre al sol con la comida trabajando con sueldo). Después el resumen dice "¡COBRASTE!".
+
 Todos los ataques se telegrafían: el enemigo tiembla, cambia de cara o de color antes de tirar.
 
 ## Los 8 pisos (propuesta)
@@ -155,7 +168,7 @@ Todos los ataques se telegrafían: el enemigo tiembla, cambia de cara o de color
 | 5 | Bodega | Corcho, Racimo de Uvas, Copa de Vino (hecho) | El Barril (hecho) |
 | 6 | Despensa | Fideos Secos, Lata de Arvejas, Bolsa de Arroz (hecho) | La Lasagna de 8 Capas (hecho) |
 | 7 | Terraza | Paloma Glotona, Chorizo Parrillero, Morrón Asado (hecho) | El Chori Supremo (hecho) |
-| 8 | Oficina de Don Martino | La verdad de la pasta | Don Martino (¿y la máquina de pasta?) |
+| 8 | Oficina de Don Martino | Avión de Papel, Ravioli Guardia, Taza de Café (hecho) | Don Martino y la Máquina de Pasta (hecho) + final |
 
 ## Menú, carga e intro
 
@@ -196,8 +209,8 @@ Efectos sintéticos chiptune con WebAudio (sin archivos). Pendiente: música por
 
 ## Próximos pasos
 
-1. Que pruebes el piso 1 y ajustemos sensación: velocidad, cadencia, dificultad.
-2. Pisos 2 a 8 con su tileset, enemigos y jefe.
+1. Que pruebes la torre entera y ajustemos sensación: velocidad, cadencia, dificultad.
+2. Pisos 1 a 8 con su tileset, enemigos, jefe y final (hecho).
 3. Música y más sonido.
 4. Cuartos especiales (secretos, desafíos), ítems activos y sinergias.
 5. Historia: escenas cortas con Don Martino entre pisos.

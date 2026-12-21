@@ -1,6 +1,6 @@
 // Comportamientos del piso 5 (La Bodega): corcho que sale disparado dejando gotas de vino,
 // racimo que larga uvas cada vez que le pegas y copa que tira olas de vino en zigzag.
-import { angleTo, distTo, moveAngle, keepInside } from './steering.js';
+import { angleTo, distTo, moveAngle, keepInside, chaseAngle } from './steering.js';
 import { guideLine } from './bakeryBehaviors.js';
 
 // Corcho: se hincha (aviso con linea de puntos), sale volando hacia vos dejando gotas de vino
@@ -23,7 +23,7 @@ function cork(enemy, ctx) {
       const player = ctx.player;
       if (state === 'hop') {
         if (enemy.isKnocked()) return;
-        moveAngle(enemy, angleTo(enemy, player) + Math.sin(time / 200) * 1.1, def.speed);
+        moveAngle(enemy, chaseAngle(enemy, player, time) + Math.sin(time / 200) * 1.1, def.speed);
         if (time > until && !player.isDead) {
           state = 'swell';
           until = time + def.windupMs;
