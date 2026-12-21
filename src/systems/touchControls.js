@@ -9,6 +9,7 @@
 // reutiliza un puntero para otro dedo no se mezclan los roles.
 import { touchState } from './touchState.js';
 import { haptics } from './haptics.js';
+import { uiBlock } from './uiBlock.js';
 
 const stickRadius = 26;
 const deadZone = 0.2;
@@ -140,6 +141,7 @@ export class TouchControls {
 
   // Que hace un dedo nuevo segun donde apoyo.
   classify(x, y) {
+    if (uiBlock.contains(x, y)) return { role: 'none' }; // toque para la pregunta en pantalla
     let best = null;
     let bestDist = Infinity;
     this.buttons.forEach((b) => {

@@ -22,6 +22,7 @@ import { SecretRooms } from '../world/secretRooms.js';
 import { decorateRooms } from '../world/roomDecor.js';
 import { Ambient } from '../systems/ambient.js';
 import { RoomLife } from '../systems/roomLife.js';
+import { AskOnTouch } from '../systems/askOnTouch.js';
 
 export class GameScene extends Phaser.Scene {
   constructor() {
@@ -42,6 +43,7 @@ export class GameScene extends Phaser.Scene {
     this.cameras.main.setBackgroundColor(colors.background).setRoundPixels(true);
     this.physics.world.resume(); // por si el piso anterior termino en medio de una micro pausa
 
+    this.asks = new AskOnTouch(this, this.bus); // preguntar antes de subir o comprar
     this.effects = new Effects(this);
     this.sfx = new Sfx(this);
     const floorPlan = generateFloor(this.rng, this.floorNumber);
@@ -117,6 +119,7 @@ export class GameScene extends Phaser.Scene {
       events: this.bus,
       rng: this.rng,
       world: this.world,
+      asks: this.asks,
     });
   }
 
@@ -148,7 +151,7 @@ export class GameScene extends Phaser.Scene {
     physics.add.collider(enemies, doors);
     physics.add.collider(enemies, enemies);
     this.stairs = physics.add.staticGroup();
-    physics.add.overlap(this.player, this.stairs, () => this.climbStairs());
+    physics.add.overlap(this.player, this.stairs, () => this.askClimb());
   }
 
   createCrosshair() {
@@ -174,6 +177,13 @@ export class GameScene extends Phaser.Scene {
       stairs.ready = true;
     } });
     this.effects.floatText(x, y - 28, `¡Escalera al piso ${this.floorNumber + 1}!`, '#ffd23f', 8);
+  }
+
+  // Parado en la escalera: pregunta si subir (no sube sola).
+  askClimb() {
+    const stairs = this.stairs.getChildren()[0];
+    if (this.ended || !stairs || !stairs.ready || this.player.isDead) return;
+    this.asks.touch({ id: 'stairs', title: `¿Subir al piso ${this.floorNumber + 1}?`, yes: 'SUBIR', no: 'TODAVÍA NO', onYes: () => this.climbStairs() });
   }
 
   climbStairs() {
@@ -276,6 +286,7 @@ export class GameScene extends Phaser.Scene {
     this.ambient.update(this.director.current, delta);
     this.roomLife.update(this.director.current, this.player, time);
     this.hazards.update(time);
+    this.asks.update(time);
     this.targeting.update(this.inputController.autoFiring);
     const aim = this.player.isDead ? null : this.inputController.aimPoint();
     this.crosshair.setVisible(Boolean(aim));

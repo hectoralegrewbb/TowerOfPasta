@@ -11,7 +11,8 @@ import { climbMoods } from './climbMoods.js';
 const stepCount = 9;
 const stepW = 24;
 const stepH = 14;
-const stepMs = 300;
+const stepMs = 520; // ritmo tranquilo: se llega a ver el piso que viene
+const startPauseMs = 700;
 
 export class ClimbScene extends Phaser.Scene {
   constructor() {
@@ -125,25 +126,37 @@ export class ClimbScene extends Phaser.Scene {
 
   openDoor(open) {
     this.doorOpen = open;
+    if (this.onDoor) this.onDoor(open);
     this.door.g.setVisible(!open);
     this.door.inside.setVisible(open);
     this.door.glow.setVisible(true);
   }
 
+  // Momento de la escena en ms: arranca con una pausa y despues un escalon cada stepMs.
+  beat(step) {
+    return startPauseMs + step * stepMs;
+  }
+
   // Sube un escalon por paso, con un saltito de 2 px a mitad de cada uno.
   climb() {
-    this.sfx.play('stairs');
+    this.chef.play('chefIdle');
+    this.time.delayedCall(startPauseMs, () => {
+      this.chef.play('chefWalk');
+      this.sfx.play('stairs');
+    });
     for (let i = 1; i <= stepCount + 1; i += 1) {
-      this.time.delayedCall(i * stepMs, () => {
+      this.time.delayedCall(this.beat(i), () => {
         const top = this.stepTop(Math.min(i, stepCount));
         const x = i > stepCount ? this.door.x + 14 : top.x + 8;
         this.chef.setPosition(x, top.y - 2);
-        this.time.delayedCall(stepMs / 2, () => this.chef.setY(top.y));
+        this.time.delayedCall(120, () => this.chef.setY(top.y));
         this.shadow.setPosition(x, top.y);
         if (this.mood && this.mood.onStep) this.mood.onStep(i, this.chef);
       });
     }
-    const atDoor = (stepCount + 2) * stepMs;
+    // arriba se para frente a la puerta un instante antes de entrar
+    this.time.delayedCall(this.beat(stepCount + 1) + 200, () => this.chef.play('chefIdle'));
+    const atDoor = this.beat(stepCount + 2) + 500;
     this.time.delayedCall(atDoor, () => {
       this.sfx.play('doorOpen');
       this.openDoor(true);
@@ -157,7 +170,7 @@ export class ClimbScene extends Phaser.Scene {
         this.sfx.play('doorClose');
       });
     });
-    this.time.delayedCall(atDoor + 650, () => this.finish());
+    this.time.delayedCall(atDoor + 1100, () => this.finish());
   }
 
   finish() {

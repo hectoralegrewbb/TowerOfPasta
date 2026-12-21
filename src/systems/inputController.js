@@ -1,6 +1,7 @@
 // Une teclado + mouse y los sticks tactiles en una sola lectura de "intenciones".
 // El jugador no sabe de donde viene la orden: solo pregunta move, aim, fire, dash, swing.
 import { touchState } from './touchState.js';
+import { uiBlock } from './uiBlock.js';
 
 const swingAssistRange = 64;
 
@@ -41,7 +42,8 @@ export class InputController {
     const pointer = this.scene.input.activePointer;
     const mouse = !this.usingTouch && pointer.pointerType !== 'touch';
     const rightDown = mouse && pointer.rightButtonDown();
-    this.fireHeld = (mouse && pointer.leftButtonDown()) || (this.usingTouch && (touchState.aiming || touchState.fireHeld));
+    const overUi = uiBlock.contains(pointer.x, pointer.y);
+    this.fireHeld = (mouse && pointer.leftButtonDown() && !overUi) || (this.usingTouch && (touchState.aiming || touchState.fireHeld));
     const tap = touchState.consume('lockTap');
     if (tap && this.targeting) {
       const world = this.scene.cameras.main.getWorldPoint(tap.x, tap.y);

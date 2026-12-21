@@ -34,7 +34,8 @@ function setGlow(scene, color) {
 }
 
 // Un habitante del piso nuevo se asoma por la puerta, mira y se esconde antes de que llegues.
-function peek(scene, texture, anim, atMs = 1200, flip = true) {
+function peek(scene, texture, anim, step = 4, flip = true) {
+  const atMs = scene.beat(step);
   const { door } = scene;
   const sprite = scene.add.sprite(door.x + door.w / 2, door.y + door.h, texture).setOrigin(0.5, 1).setDepth(7).setVisible(false);
   sprite.setFlipX(flip);
@@ -43,7 +44,7 @@ function peek(scene, texture, anim, atMs = 1200, flip = true) {
     sprite.setVisible(true);
     scene.openDoor(true); // la puerta se abre y se asoma
   });
-  scene.time.delayedCall(atMs + 900, () => {
+  scene.time.delayedCall(atMs + 1500, () => {
     sprite.setVisible(false);
     scene.openDoor(false);
   });
@@ -79,7 +80,7 @@ export const climbMoods = {
     setGlow(scene, pal.orange);
     wallProps(scene, 'decoPans', 120, 34);
     scene.time.addEvent({ delay: 260, loop: true, callback: () => puff(scene, rand(20, scene.scale.width - 20), rand(170, 200), 0xffffff) });
-    peek(scene, 'noqui', 'noquiHop', 1300);
+    peek(scene, 'noqui', 'noquiHop', 4);
     return { onStep: (i) => i === 4 && scene.sfx.play('lid') };
   },
   // 3 La Camara Frigorifica: escalones con escarcha, estalactitas, nieve y aliento helado
@@ -97,7 +98,7 @@ export const climbMoods = {
       ice.fillStyle(hex(pal.white)).fillRect(x, 10, 1, h - 1);
     }
     particles(scene, 34, (any) => ({ x: rand(0, scene.scale.width), y: any ? rand(0, 208) : -2, vx: rand(-0.6, -0.2), vy: rand(0.6, 1.2), color: 0xffffff, size: Math.random() < 0.3 ? 2 : 1 }));
-    peek(scene, 'helado', 'heladoBob', 1400);
+    peek(scene, 'helado', 'heladoBob', 4);
     return { onStep: (i, chef) => {
       if (i % 2 === 0) puff(scene, chef.x + 8, chef.y - 16, 0xbfe6f7, 0);
       if (i === 5) {
@@ -114,7 +115,7 @@ export const climbMoods = {
     // ondas de calor que salen de la puerta
     const { door } = scene;
     particles(scene, 10, () => ({ x: door.x + rand(0, door.w), y: door.y + rand(10, door.h), vx: 0, vy: -0.8, wobble: 0.6, color: 0xff9f1c, size: 1, alpha: 0.8 }), 8);
-    peek(scene, 'baguette', 'baguetteHop', 1200);
+    peek(scene, 'baguette', 'baguetteHop', 4);
     return null;
   },
   // 5 La Bodega: oscuridad, una vela en la mano de la pared y un corcho que salta
@@ -137,7 +138,7 @@ export const climbMoods = {
     };
     shade(scene.chef.x, scene.chef.y - 12);
     particles(scene, 12, (any) => ({ x: rand(0, scene.scale.width), y: any ? rand(20, 200) : 210, vx: rand(-0.2, 0.2), vy: -0.3, color: 0xffd23f, size: 1, alpha: 0.8 }), 29);
-    peek(scene, 'corcho', 'corchoHop', 1300);
+    peek(scene, 'corcho', 'corchoHop', 4);
     return { onStep: (i, chef) => shade(chef.x, chef.y - 12) };
   },
   // 6 La Despensa: estantes con frascos, ajos colgados y una lata que vigila
@@ -146,7 +147,7 @@ export const climbMoods = {
     wallProps(scene, 'decoJars', 100, 34);
     wallProps(scene, 'decoGarlic', 150, 70);
     particles(scene, 16, (any) => ({ x: rand(0, scene.scale.width), y: any ? rand(0, 208) : 210, vx: rand(-0.2, 0.2), vy: -0.25, wobble: 0.3, color: 0xe9c98a, size: 1 }));
-    peek(scene, 'lata', 'lataIdle', 1300);
+    peek(scene, 'lata', 'lataIdle', 4);
     return null;
   },
   // 7 La Terraza: arriba se ve el cielo, viento con hojas y una paloma que pasa
@@ -157,13 +158,11 @@ export const climbMoods = {
     sky.fillStyle(hex(pal.blueLight)).fillRect(door.x + 3, door.y + 3, 22, 41);
     sky.fillStyle(hex(pal.white)).fillRect(door.x + 7, door.y + 12, 8, 2).fillRect(door.x + 9, door.y + 11, 4, 1);
     sky.fillStyle(hex(pal.yellow)).fillRect(door.x + 17, door.y + 7, 4, 4);
-    scene.time.delayedCall(900, () => {
-      scene.openDoor(true);
-      sky.setVisible(true);
-    });
+    scene.onDoor = (open) => sky.setVisible(open); // con la puerta cerrada no se ve el cielo
+    scene.time.delayedCall(scene.beat(3), () => scene.openDoor(true));
     particles(scene, 14, (any) => ({ x: any ? rand(0, scene.scale.width) : scene.scale.width + 2, y: rand(20, 190), vx: rand(-2.6, -1.6), vy: rand(-0.2, 0.4), wobble: 0.5, color: [0x5bd16a, 0xff9f1c, 0x2e8f4a][Math.floor(Math.random() * 3)], size: 2 }));
     const bird = scene.add.sprite(scene.scale.width + 20, 30, 'paloma').play('palomaFlap').setDepth(32);
-    scene.time.addEvent({ delay: 40, loop: true, callback: () => {
+    scene.time.addEvent({ delay: 60, loop: true, callback: () => {
       bird.x -= 2;
       bird.y += Math.round(Math.sin(bird.x / 14));
     } });
@@ -178,9 +177,9 @@ export const climbMoods = {
       g.fillStyle(hex(pal.yellowDark)).fillRect(x, y + 3, 24, 1);
     });
     particles(scene, 12, (any) => ({ x: rand(0, scene.scale.width), y: any ? rand(0, 208) : -3, vx: rand(-0.5, 0.5), vy: rand(0.5, 0.9), wobble: 0.6, color: 0xfff6e8, size: 2 }));
-    const boss = peek(scene, 'martino', 'martinoWalk', 1500);
+    const boss = peek(scene, 'martino', 'martinoWalk', 5);
     boss.setTint(0x2b1d2e); // solo la silueta
-    scene.time.delayedCall(1500, () => scene.sfx.play('bossRoar'));
+    scene.time.delayedCall(scene.beat(5), () => scene.sfx.play('bossRoar'));
     return null;
   },
   default: () => null,

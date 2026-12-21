@@ -3,7 +3,7 @@ import { depths, fontFamily } from '../config/constants.js';
 import { splatArt, splatKeys, splatColors } from '../art/splatArt.js';
 import { PixelCanvas } from '../art/pixelCanvas.js';
 
-const maxDecals = 90;
+const maxDecals = 160;
 
 export class Effects {
   constructor(scene) {
@@ -50,22 +50,35 @@ export class Effects {
     return name;
   }
 
-  // Manchas al morir: de 1 a 4 (el jefe, mas y al doble), cada una con forma al azar, alrededor
-  // de donde murio. Giros de a 90 grados y escala entera: el pixel art no se deforma.
+  // Manchas al morir: es comida, salpica. Una mancha en el lugar y varias mas desparramadas en
+  // cualquier direccion (mas cerca que lejos), con forma, giro y espejado al azar, mas gotitas
+  // sueltas que llegan mas lejos. Giros de a 90 grados y escala entera: el pixel art no se deforma.
   decal(x, y, color, size = 1) {
     const big = size >= 2;
-    const count = big ? 4 + Math.floor(Math.random() * 3) : 1 + Math.floor(Math.random() * 4);
-    const spread = big ? 22 : 9;
+    const count = big ? 7 + Math.floor(Math.random() * 5) : 3 + Math.floor(Math.random() * 4);
+    const spread = big ? 46 : 24;
     for (let i = 0; i < count; i += 1) {
       const key = splatKeys[Math.floor(Math.random() * splatKeys.length)];
-      const sx = Math.round(x + (i === 0 ? 0 : (Math.random() - 0.5) * 2 * spread));
-      const sy = Math.round(y + (i === 0 ? 0 : (Math.random() - 0.5) * spread));
-      const stain = this.scene.add.image(sx, sy, this.splatTexture(key, color)).setAlpha(0.7).setDepth(depths.decals);
-      stain.setFlip(Math.random() < 0.5, Math.random() < 0.5).setAngle(Math.random() < 0.3 ? 90 : 0);
-      stain.setScale(big && i === 0 ? 2 : 1);
+      const [dx, dy] = i === 0 ? [0, 0] : this.scatter(spread);
+      const stain = this.scene.add.image(Math.round(x + dx), Math.round(y + dy), this.splatTexture(key, color)).setAlpha(0.7).setDepth(depths.decals);
+      stain.setFlip(Math.random() < 0.5, Math.random() < 0.5).setAngle([0, 90, 180, 270][Math.floor(Math.random() * 4)]);
+      stain.setScale(big && i < 2 ? 2 : 1);
       this.decals.push(stain);
     }
+    const drops = big ? 10 + Math.floor(Math.random() * 8) : 4 + Math.floor(Math.random() * 6);
+    for (let i = 0; i < drops; i += 1) {
+      const [dx, dy] = this.scatter(spread * 1.5);
+      const s = Math.random() < 0.35 ? 2 : 1;
+      this.decals.push(this.scene.add.rectangle(Math.round(x + dx), Math.round(y + dy), s, s, color, 0.75).setDepth(depths.decals));
+    }
     while (this.decals.length > maxDecals) this.decals.shift().destroy();
+  }
+
+  // Desplazamiento al azar dentro de un ovalo (el piso se ve en perspectiva: mas ancho que alto).
+  scatter(radius) {
+    const a = Math.random() * Math.PI * 2;
+    const r = radius * Math.sqrt(Math.random()) * (0.35 + Math.random() * 0.65);
+    return [Math.cos(a) * r, Math.sin(a) * r * 0.65];
   }
 
   dust(x, y, count = 3) {

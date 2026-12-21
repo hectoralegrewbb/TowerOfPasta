@@ -4,6 +4,7 @@
 import { roomWidth, fontFamily, colors } from '../config/constants.js';
 import { TouchControls } from '../systems/touchControls.js';
 import { MiniMap } from './miniMap.js';
+import { PromptBox } from './promptBox.js';
 
 const textStyle = (size, color = '#fff6e8') => ({ fontFamily, fontSize: `${size}px`, color, stroke: '#2b1d2e', strokeThickness: 3 });
 const margin = 5;
@@ -25,6 +26,7 @@ export class UIScene extends Phaser.Scene {
     this.damageFlash = this.add.rectangle(0, 0, 1, 1, 0xe63946, 0).setOrigin(0, 0);
     this.touch = new TouchControls(this);
     this.createPortraitHint();
+    this.prompt = new PromptBox(this, bus);
     bus.on('map:update', ({ rooms, current }) => this.miniMap.draw(rooms, current));
     bus.on('boss:hp', ({ name, pct }) => this.showBoss(name, pct));
     bus.on('boss:hide', () => this.bossBar.setVisible(false));

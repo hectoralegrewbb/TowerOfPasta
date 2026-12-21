@@ -5,7 +5,7 @@ import { items, itemPool } from '../data/items.js';
 import { PickupFx } from './pickupFx.js';
 
 export class Pickups {
-  constructor(scene, { player, effects, sfx, haptics, events, rng, world }) {
+  constructor(scene, { player, effects, sfx, haptics, events, rng, world, asks }) {
     this.scene = scene;
     this.world = world;
     this.player = player;
@@ -14,6 +14,7 @@ export class Pickups {
     this.haptics = haptics;
     this.events = events;
     this.rng = rng;
+    this.asks = asks;
     this.group = scene.physics.add.group();
     this.closets = scene.physics.add.staticGroup();
     this.usedItems = new Set();
@@ -169,6 +170,21 @@ export class Pickups {
           this.sfx.play('denied');
           if (this.label) this.scene.tweens.add({ targets: this.label, x: this.label.x + 3, duration: 50, yoyo: true, repeat: 2 });
         }
+        return;
+      }
+      if (!pickup.confirmed) {
+        // comprar se confirma: pararse encima pregunta, no gasta solo
+        this.asks.touch({
+          id: `buy-${pickup.itemId}`,
+          title: `¿Comprar por ${pickup.price} propinas?`,
+          yes: 'COMPRAR',
+          no: 'NO',
+          onYes: () => {
+            if (!pickup.active) return;
+            pickup.confirmed = true;
+            this.collectItem(pickup);
+          },
+        });
         return;
       }
       this.player.coins -= pickup.price;
