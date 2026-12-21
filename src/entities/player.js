@@ -93,7 +93,7 @@ export class Player extends Actor {
 
   update(input, time) {
     if (this.isDead) return;
-    this.aimAngle = input.aimAngle(this.centerX, this.centerY, this.aimAngle);
+    if (!this.held.swinging) this.aimAngle = input.aimAngle(this.centerX, this.centerY, this.aimAngle);
     if (this.isDashing) {
       this.updateDash(time);
     } else if (this.isFrozen(time)) {
@@ -102,25 +102,28 @@ export class Player extends Actor {
       this.updateWalk(input);
       if (input.dashPressed) this.tryDash(input, time);
     }
-    if (input.fireHeld && time >= this.nextFireAt) {
+    // El golpe tiene prioridad incluso si ambos botones se pulsan en el mismo cuadro.
+    // Durante el barrido no acumulamos tiros ni reiniciamos la cadencia del arma.
+    if (input.swingPressed && !this.held.swinging && time >= this.swingReadyAt) {
+      this.swingReadyAt = time + tune.swingCooldownMs * this.stats.cooldownMul;
+      this.aimAngle = input.swingAngle(this.centerX, this.centerY, this.aimAngle);
+      this.held.beginSwing(this.aimAngle);
+      this.services.combat.swing(this, this.aimAngle);
+    }
+    this.held.update();
+    if (!this.held.swinging && input.fireHeld && time >= this.nextFireAt) {
       this.nextFireAt = time + this.weapon.fireDelayMs * this.stats.fireRateMul;
       this.services.combat.firePlayer(this, this.aimAngle);
-    }
-    if (input.swingPressed && time >= this.swingReadyAt) {
-      this.swingReadyAt = time + tune.swingCooldownMs * this.stats.cooldownMul;
-      const angle = input.swingAngle(this.centerX, this.centerY, this.aimAngle);
-      this.services.combat.swing(this, angle);
-      if (angle !== this.aimAngle) this.aimAngle = angle;
     }
     this.setFlipX(Math.cos(this.aimAngle) < 0);
     this.updateBlink(time);
     this.updateFrost(time);
   }
 
-  // El arma se actualiza siempre, aunque el jugador no reciba input (escalera, muerte).
+  // Al subir la escalera o morir, update no procesa controles y el arma sigue al chef.
   preUpdate(time, delta) {
     super.preUpdate(time, delta);
-    this.held.update();
+    if (this.isDead) this.held.update();
     this.frozenBlock.setPosition(this.x, this.y + 1).setDepth(this.depth + 0.5);
     this.frostPips.forEach((pip, i) => pip.setPosition(this.x - 5 + i * 5, this.y - 25).setDepth(this.depth + 0.6));
   }
