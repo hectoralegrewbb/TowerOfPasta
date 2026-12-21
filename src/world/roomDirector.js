@@ -118,6 +118,7 @@ export class RoomDirector {
     if (room.type === roomTypes.start) this.populateStart(room, cx);
     if (room.type === roomTypes.shop) this.populateShop(room, cx);
     if (room.type === roomTypes.closet) this.s.pickups.spawnCloset(cx, room.originY + 2.5 * tileSize + 4);
+    if (room.type === roomTypes.secret) this.populateSecret(room, cx);
     if (room.type !== roomTypes.enemy && room.type !== roomTypes.boss) room.cleared = true;
     if (room.type === roomTypes.boss) {
       this.s.events.emit('hud:banner', { title: this.s.theme.bossTitle, subtitle: 'Jefe del piso', danger: true });
@@ -153,6 +154,26 @@ export class RoomDirector {
     this.scene.add.image(cx, room.originY + 3 * tileSize, 'stairs').setDepth(depths.decals).setAlpha(0.85);
     this.floorText(cx, room.originY + 9.8 * tileSize, `PISO ${this.world.plan.floorNumber}: ${pixelUpper(theme.name)}`, '#2253b8');
     this.floorText(cx, room.originY + 10.8 * tileSize, 'No hay vuelta atrás', '#6c7686');
+  }
+
+  // Premio del cuarto secreto: despensa (item gratis), caja chica de Martino o rincon de la Nonna.
+  populateSecret(room, cx) {
+    const { pickups, rng } = this.s;
+    const cy = room.originY + 6.5 * tileSize;
+    const roll = rng.next();
+    if (roll < 0.5) {
+      this.floorText(cx, room.originY + 2.4 * tileSize, 'DESPENSA SECRETA', '#9b5de5');
+      pickups.spawnItem(pickups.drawItem(), cx, cy);
+      for (let i = 0; i < 3; i += 1) pickups.spawnLoot('coin', cx - 24 + i * 24, cy + 30, cx, cy);
+    } else if (roll < 0.8) {
+      this.floorText(cx, room.originY + 2.4 * tileSize, 'CAJA CHICA DE MARTINO', '#9b5de5');
+      for (let i = 0; i < 2; i += 1) pickups.spawnLoot('bill', cx - 14 + i * 28, cy, cx, cy);
+      for (let i = 0; i < 4; i += 1) pickups.spawnLoot('coin', cx - 36 + i * 24, cy + 28, cx, cy);
+    } else {
+      this.floorText(cx, room.originY + 2.4 * tileSize, 'RINCON DE LA NONNA', '#9b5de5');
+      for (let i = 0; i < 2; i += 1) pickups.spawnLoot('heart', cx - 14 + i * 28, cy, cx, cy);
+      for (let i = 0; i < 2; i += 1) pickups.spawnLoot('coin', cx - 12 + i * 24, cy + 28, cx, cy);
+    }
   }
 
   populateShop(room, cx) {

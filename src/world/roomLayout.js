@@ -101,6 +101,10 @@ function addFixedFeatures(layout, room) {
     [[3, 2], [4, 2], [17, 2], [18, 2]].forEach(([x, y]) => applyCell(layout, x, y, tiles.counter));
     [[1, roomRows - 2], [roomCols - 2, roomRows - 2]].forEach(([x, y]) => applyCell(layout, x, y, tiles.crate));
   }
+  if (room.type === roomTypes.secret) {
+    corners.forEach(([x, y]) => applyCell(layout, x, y, tiles.crate));
+    for (let y = 5; y <= 7; y += 1) for (let x = 9; x <= 12; x += 1) layout.floor[y][x] = tiles.rug;
+  }
   if (room.type === roomTypes.closet) {
     [[1, 1], [2, 1], [roomCols - 3, 1], [roomCols - 2, 1]].forEach(([x, y]) => applyCell(layout, x, y, tiles.crate));
   }

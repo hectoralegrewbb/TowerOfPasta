@@ -7,6 +7,7 @@ export const roomTypes = {
   shop: 'shop',
   closet: 'closet',
   boss: 'boss',
+  secret: 'secret',
 };
 
 const dirs = [
@@ -63,6 +64,28 @@ function distancesFrom(cells, start) {
   return dist;
 }
 
+// Celda vacia pegada a algun cuarto que pueda esconder el secreto (de pelea o el inicio).
+// Prefiere las que tocan mas cuartos (como en los juegos del genero: el secreto "entre" cuartos).
+function pickSecretCell(rng, cells, canHost) {
+  const options = [];
+  cells.forEach((c) => {
+    dirs.forEach((d) => {
+      const x = c.x + d.dx;
+      const y = c.y + d.dy;
+      if (x < 0 || y < 0 || x >= gridSize || y >= gridSize || cells.has(cellKey(x, y))) return;
+      const hosts = dirs
+        .map((h) => ({ h, cell: cells.get(cellKey(x + h.dx, y + h.dy)) }))
+        .filter(({ cell }) => cell && canHost(cell));
+      if (hosts.length) options.push({ x, y, hosts, touch: neighborCount(cells, x, y) });
+    });
+  });
+  if (!options.length) return null;
+  const best = Math.max(...options.map((o) => o.touch));
+  const pick = rng.pick(options.filter((o) => o.touch === best));
+  const { h, cell } = rng.pick(pick.hosts);
+  return { x: pick.x, y: pick.y, host: cell, dir: h.key };
+}
+
 function tryGenerate(rng, floorNumber) {
   const targetCount = rng.int(9, 11) + Math.min(floorNumber - 1, 4);
   const { cells, start } = growLayout(rng, targetCount);
@@ -89,8 +112,10 @@ function tryGenerate(rng, floorNumber) {
     return roomTypes.enemy;
   };
 
-  const xs = [...cells.values()].map((c) => c.x);
-  const ys = [...cells.values()].map((c) => c.y);
+  const secret = pickSecretCell(rng, cells, (c) => typeOf(c) === roomTypes.enemy || c === start);
+  const all = secret ? [...cells.values(), secret] : [...cells.values()];
+  const xs = all.map((c) => c.x);
+  const ys = all.map((c) => c.y);
   const minX = Math.min(...xs);
   const minY = Math.min(...ys);
 
@@ -103,6 +128,23 @@ function tryGenerate(rng, floorNumber) {
     cleared: false,
     visited: false,
   }));
+
+  if (secret) {
+    // el cuarto secreto solo tiene abertura hacia su cuarto "anfitrion"; del otro lado hay una pared
+    // rajada que se rompe de un sartenazo (ver world/secretRooms.js)
+    const host = rooms.find((r) => r.gx === secret.host.x - minX && r.gy === secret.host.y - minY);
+    rooms.push({
+      gx: secret.x - minX,
+      gy: secret.y - minY,
+      type: roomTypes.secret,
+      distance: host.distance + 1,
+      doors: Object.fromEntries(dirs.map((d) => [d.key, d.key === secret.dir])),
+      cleared: false,
+      visited: false,
+      hidden: true,
+    });
+    host.secretDir = dirs.find((d) => d.key === secret.dir).opposite;
+  }
 
   return {
     floorNumber,

@@ -80,6 +80,7 @@ export class FloorBuilder {
 
   createDoors(room, doors, roomAt) {
     const sprites = [];
+    if (room.type === roomTypes.secret) return sprites; // el secreto no tiene puerta: es un boquete
     Object.entries(room.doors).forEach(([dir, has]) => {
       if (!has) return;
       const place = doorPlacement[dir];

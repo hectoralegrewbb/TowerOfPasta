@@ -9,6 +9,7 @@ const typeColor = {
   closet: 0x5bd16a,
   boss: 0xe63946,
   start: 0x8ecae6,
+  secret: 0x9b5de5,
 };
 
 export class MiniMap {

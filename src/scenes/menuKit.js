@@ -93,6 +93,8 @@ const faqPages = [
   ['¿Qué pasa si me matan?', 'Se termina la partida. La próxima vez la torre se arma distinta. No hay vuelta atrás ni guardado a mitad de camino.'],
   ['¿Para qué son las propinas?', 'Para comprar armas y ayudas en la tienda de cada piso. Con la vida llena, la medialuna también te da una propina.'],
   ['¿Cómo devuelvo balas?', 'Con el sartenazo: las balas que tocan la sartén salen para el otro lado y le pegan a la comida.'],
+  ['¿Qué es una sinergia?', 'Algunos ítems combinan: si juntás los dos correctos, aparece el cartel de sinergia y ganás un bonus extra.'],
+  ['¿Hay cuartos secretos?', 'Uno por piso. Buscá una pared rajada en un cuarto limpio y dale un sartenazo.'],
 ];
 
 // Panel oscuro a pantalla completa con titulo; devuelve un destructor.

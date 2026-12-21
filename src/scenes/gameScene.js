@@ -18,6 +18,7 @@ import { items } from '../data/items.js';
 import { Targeting } from '../systems/targeting.js';
 import { Telegraphs } from '../systems/telegraphs.js';
 import { Perks } from '../systems/perks.js';
+import { SecretRooms } from '../world/secretRooms.js';
 
 export class GameScene extends Phaser.Scene {
   constructor() {
@@ -63,6 +64,13 @@ export class GameScene extends Phaser.Scene {
       telegraphs: this.telegraphs,
     });
     if (carry) Object.assign(this.director.stats, carry.totals);
+    this.secrets = new SecretRooms(this, this.world, {
+      events: this.bus,
+      effects: this.effects,
+      sfx: this.sfx,
+      haptics,
+      director: () => this.director,
+    });
     this.inputController = new InputController(this);
     this.targeting = new Targeting(this, this.director, this.player);
     this.inputController.targeting = this.targeting;
@@ -255,6 +263,7 @@ export class GameScene extends Phaser.Scene {
     this.combat.update(time, delta);
     this.pickups.update();
     this.perks.update(time, delta);
+    this.secrets.update(time);
     this.hazards.update(time);
     this.targeting.update(this.inputController.autoFiring);
     const aim = this.player.isDead ? null : this.inputController.aimPoint();

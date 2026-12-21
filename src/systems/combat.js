@@ -287,6 +287,7 @@ export class Combat {
       const diff = Math.abs(Phaser.Math.Angle.Wrap(Phaser.Math.Angle.Between(cx, cy, x, y) - angle));
       return dist <= tune.swingRadius * player.stats.swingRadiusMul + extra && (diff <= tune.swingArc / 2 || dist < 10);
     };
+    this.events.emit('player:swing', { x: cx + Math.cos(angle) * 12, y: cy + Math.sin(angle) * 12, radius: tune.swingRadius * player.stats.swingRadiusMul });
     let landed = false;
     this.enemies.getChildren().forEach((enemy) => {
       if (enemy.isDead || !inArc(enemy.centerX, enemy.centerY, enemy.body.width / 2)) return;

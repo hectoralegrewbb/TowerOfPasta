@@ -96,6 +96,10 @@ El dash te hace invulnerable mientras dura y te deja cruzar pozos (pisos rotos).
 | Puño de la Nonna | Guante + Palo de amasar | Sartenazo enorme, devuelve doble |
 | Familia unida | Ravioli mascota + Delantal | Un segundo ravioli |
 
+### Cuartos secretos
+
+Uno por piso, pegado a un cuarto de pelea o al inicio (prefiere el hueco que toca más cuartos). Del lado del anfitrión hay una pared rajada; con el cuarto limpio cada tanto cae polvo de la rajadura. Un sartenazo cerca la rompe (con el cuarto trabado avisa "Primero limpiá el cuarto"). Adentro: despensa secreta (ítem gratis y propinas, 50%), caja chica de Martino (billetes y propinas, 30%) o rincón de la Nonna (dos medialunas, 20%). En el minimapa aparece violeta recién al descubrirlo.
+
 ## Enemigos
 
 Cada enemigo tiene un ataque propio que se reconoce de lejos (estilo bullet hell, siempre con aviso antes de atacar).
