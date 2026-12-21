@@ -107,7 +107,7 @@ export class FinaleScene extends Phaser.Scene {
 
   payday() {
     const { martino, chef } = this.office();
-    this.bubble(martino.x - 20, martino.y - 46, 'Está bien, está bien.\nTomá tu sueldo.', pal.cream);
+    const talk = this.bubble(martino.x - 20, martino.y - 46, 'Está bien, está bien.\nTomá tu sueldo.', pal.cream);
     const envelope = this.add2(this.add.image(martino.x, martino.y - 10, 'payEnvelope'));
     const keys = this.add2(this.add.image(martino.x + 8, martino.y - 8, 'keyRing'));
     // el sobre y las llaves saltan hasta el cocinero de a pixeles enteros
@@ -130,6 +130,7 @@ export class FinaleScene extends Phaser.Scene {
       });
     });
     this.later(2200, () => {
+      talk.setVisible(false);
       this.add2(this.add.text(chef.x, chef.y - 52, '+ SUELDO\n+ LLAVES', { ...textStyle(8, pal.yellow), align: 'center', lineSpacing: 4 }).setOrigin(0.5, 1));
       this.say('Cobraste el mes. Y te quedás\ncon las llaves del local.');
     });
