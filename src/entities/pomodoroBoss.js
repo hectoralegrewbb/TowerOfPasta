@@ -2,10 +2,10 @@
 // o llamar tomatitos). Cada ataque se telegrafía para que sea justo.
 import { angleTo, moveAngle } from './steering.js';
 
-const ring = (ctx, enemy, count, offset, speed) => {
+const ring = (ctx, enemy, count, offset, speed, curve = 0) => {
   for (let i = 0; i < count; i += 1) {
     const a = offset + (i / count) * Math.PI * 2;
-    ctx.combat.fireEnemy(enemy.centerX, enemy.centerY, a, speed, 'seed');
+    ctx.combat.fireEnemy(enemy.centerX, enemy.centerY, a, speed, 'seed', curve ? { motion: { curve } } : {});
   }
 };
 
@@ -62,7 +62,8 @@ export function pomodoroBoss(enemy, ctx) {
         }
       } else if (state === 'burst') {
         if (time >= until) {
-          ring(ctx, enemy, 12, burstsLeft * 0.26, def.shotSpeed);
+          // anillos que se curvan alternando sentido: dibujan un remolino de semillas
+          ring(ctx, enemy, 12, burstsLeft * 0.26, def.shotSpeed, burstsLeft % 2 ? 0.55 : -0.55);
           ctx.sfx.play('seedBurst');
           burstsLeft -= 1;
           until = time + 360;

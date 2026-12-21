@@ -107,6 +107,13 @@ export const propArt = {
   whisk: { width: 7, height: 7, frames: 1, draw: (pc) => pc.ellipse(3.5, 3.5, 2.6, 2.6, pal.cream).set(2, 2, pal.white).outline(pal.ink) },
   tear: { width: 10, height: 10, frames: 1, draw: (pc) => drop(pc, pal.blueLight, pal.blue, pal.white) },
   seed: { width: 9, height: 9, frames: 1, draw: (pc) => pc.ellipse(4.5, 4.5, 3.2, 2.8, pal.yellow).rect(3, 3, 2, 1, pal.white).outline(pal.redDark) },
+  peel: { width: 12, height: 12, frames: 1, draw: (pc) => {
+    pc.ellipse(6, 6, 4.5, 2.4, pal.yellow);
+    pc.line(2, 6, 0, 9, pal.yellow).line(10, 6, 12, 9, pal.yellow).line(6, 8, 6, 11, pal.yellowDark);
+    pc.rect(5, 4, 2, 1, pal.brownDark);
+    pc.outline(pal.ink);
+  } },
+  sauce: { width: 9, height: 9, frames: 1, draw: (pc) => pc.ellipse(4.5, 4.5, 3.2, 3.2, pal.tomato).rect(3, 3, 2, 1, pal.tomatoLight).outline(pal.redDark) },
   flash: { width: 12, height: 12, frames: 2, draw: drawFlash },
   ring: { width: 14, height: 14, frames: 3, draw: drawRing },
   coin: { width: 10, height: 10, frames: 2, draw: (pc, f) => {

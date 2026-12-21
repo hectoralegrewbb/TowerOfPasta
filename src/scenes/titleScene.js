@@ -1,6 +1,7 @@
 // Pantalla de titulo: la torre, la comida viva rondando y el cocinero con su sarten.
 import { fontFamily } from '../config/constants.js';
 import { touchState } from '../systems/touchState.js';
+import { floors } from '../data/floors.js';
 import { pal, hex } from '../art/palette.js';
 
 const style = (size, color, stroke = 4) => ({ fontFamily, fontSize: `${size}px`, color, stroke: '#2b1d2e', strokeThickness: stroke, align: 'center' });
@@ -80,6 +81,9 @@ export class TitleScene extends Phaser.Scene {
     if (this.starting) return;
     this.starting = true;
     this.cameras.main.fadeOut(250, 26, 18, 32);
-    this.time.delayedCall(260, () => this.scene.start('game'));
+    // ?piso=2 arranca directo en ese piso (para probar pisos sin jugar los anteriores)
+    const asked = Number(new URLSearchParams(window.location.search).get('piso'));
+    const floor = floors[asked] ? asked : 1;
+    this.time.delayedCall(260, () => this.scene.start('game', { floor }));
   }
 }

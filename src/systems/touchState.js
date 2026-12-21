@@ -6,6 +6,8 @@ export const touchState = {
   aiming: false,
   fireHeld: false, // boton de disparo (auto apuntado)
   lockTap: null, // toque en la zona de apuntar: si cae sobre un enemigo, lo marca
+  tapLocked: false, // el dedo que apunta empezo sobre un enemigo
+  aimMoved: false, // el dedo que apunta se movio desde que toco
   dashQueued: false,
   swingQueued: false,
 
@@ -20,6 +22,8 @@ export const touchState = {
     this.aiming = false;
     this.fireHeld = false;
     this.lockTap = null;
+    this.tapLocked = false;
+    this.aimMoved = false;
     this.dashQueued = false;
     this.swingQueued = false;
   },

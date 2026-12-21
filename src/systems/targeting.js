@@ -53,6 +53,15 @@ export class Targeting {
     return best;
   }
 
+  // Punto al que conviene tirar: donde va a estar el blanco cuando llegue la bala.
+  leadPoint(target, bulletSpeed) {
+    const p = this.player;
+    const dist = Phaser.Math.Distance.Between(p.centerX, p.centerY, target.centerX, target.centerY);
+    const t = Math.min(0.6, dist / Math.max(60, bulletSpeed));
+    const v = target.body ? target.body.velocity : { x: 0, y: 0 };
+    return { x: target.centerX + v.x * t, y: target.centerY + v.y * t };
+  }
+
   // Rojo = marcado a mano; amarillo = el que elige el auto apuntado mientras disparas.
   update(autoFiring) {
     const shown = this.locked && this.candidates().includes(this.locked) ? this.locked : autoFiring ? this.target() : null;

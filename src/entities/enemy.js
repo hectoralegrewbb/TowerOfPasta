@@ -60,12 +60,26 @@ export class Enemy extends Actor {
     if (this.hp <= 0) this.die();
   }
 
+  // Se destruye solo (el aji al explotar): cuenta para limpiar el cuarto pero no suelta premio.
+  selfDestruct() {
+    this.noLoot = true;
+    this.die();
+  }
+
   die() {
     this.isDead = true;
     this.body.enable = false;
     if (this.healthBar) this.healthBar.destroy();
     this.healthBar = null;
     if (this.behavior.onDeath) this.behavior.onDeath();
+    const burst = this.def.deathBurst;
+    if (burst) {
+      // algunos enemigos revientan y largan balas al morir (rompe el "mato y me quedo quieto")
+      const offset = Math.random() * Math.PI;
+      for (let i = 0; i < burst.count; i += 1) {
+        this.ctx.combat.fireEnemy(this.centerX, this.centerY, offset + (i / burst.count) * Math.PI * 2, burst.speed, burst.texture);
+      }
+    }
     this.ctx.events.emit('enemy:killed', this);
     this.ctx.effects.burst(this.centerX, this.centerY, this.def.color, this.def.isBoss ? 40 : 12);
     this.ctx.effects.decal(this.x, this.y - 3, this.def.color, this.def.isBoss ? 3 : 1.4);

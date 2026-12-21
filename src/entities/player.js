@@ -28,6 +28,8 @@ export class Player extends Actor {
     this.dashDir = { x: 1, y: 0 };
     this.isDashing = false;
     this.isDead = false;
+    this.isClimbing = false;
+    this.slowed = false;
     this.lastSafe = { x, y };
     this.lastGhostAt = 0;
     this.body.setCollideWorldBounds(true);
@@ -72,12 +74,17 @@ export class Player extends Actor {
     }
     this.setFlipX(Math.cos(this.aimAngle) < 0);
     this.updateBlink(time);
+  }
+
+  // El arma se actualiza siempre, aunque el jugador no reciba input (escalera, muerte).
+  preUpdate(time, delta) {
+    super.preUpdate(time, delta);
     this.held.update();
   }
 
   updateWalk(input) {
     if (this.isKnocked()) return;
-    const speed = tune.speed * this.stats.speedMul;
+    const speed = tune.speed * this.stats.speedMul * (this.slowed ? 0.5 : 1);
     this.body.setVelocity(input.move.x * speed, input.move.y * speed);
     const moving = input.move.x !== 0 || input.move.y !== 0;
     this.play(moving ? 'chefWalk' : 'chefIdle', true);
@@ -166,7 +173,6 @@ export class Player extends Actor {
 
   die() {
     this.isDead = true;
-    this.held.update();
     this.body.setVelocity(0, 0);
     this.anims.stop();
     this.setFrame(4);

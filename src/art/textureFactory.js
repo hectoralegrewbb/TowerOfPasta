@@ -3,8 +3,10 @@ import { PixelCanvas } from './pixelCanvas.js';
 import { characterArt, characterAnims } from './characterArt.js';
 import { propArt, propAnims } from './propArt.js';
 import { iconArt } from './iconArt.js';
+import { kitchenArt, kitchenAnims } from './kitchenArt.js';
 import { drawTile } from './tileArt.js';
 import { tileSize, tileCount } from '../config/constants.js';
+import { floors } from '../data/floors.js';
 
 function registerSheet(scene, key, { width, height, frames, draw }) {
   if (scene.textures.exists(key)) return;
@@ -19,13 +21,13 @@ function registerSheet(scene, key, { width, height, frames, draw }) {
   texture.refresh();
 }
 
-function registerTileset(scene) {
-  if (scene.textures.exists('tiles')) return;
-  const texture = scene.textures.createCanvas('tiles', tileSize * tileCount, tileSize);
+function registerTileset(scene, key, theme) {
+  if (scene.textures.exists(key)) return;
+  const texture = scene.textures.createCanvas(key, tileSize * tileCount, tileSize);
   const ctx = texture.getContext();
   for (let index = 0; index < tileCount; index += 1) {
     const pc = new PixelCanvas(tileSize, tileSize);
-    drawTile(pc, index);
+    drawTile(pc, index, theme);
     pc.drawTo(ctx, index * tileSize, 0);
     texture.add(index, 0, index * tileSize, 0, tileSize, tileSize);
   }
@@ -45,9 +47,9 @@ function registerAnims(scene, list) {
 }
 
 export function createAllTextures(scene) {
-  registerTileset(scene);
-  [characterArt, propArt, iconArt].forEach((set) => {
+  Object.values(floors).forEach((floor) => registerTileset(scene, floor.tileset, floor.tiles));
+  [characterArt, propArt, iconArt, kitchenArt].forEach((set) => {
     Object.entries(set).forEach(([key, def]) => registerSheet(scene, key, def));
   });
-  registerAnims(scene, [...characterAnims, ...propAnims]);
+  registerAnims(scene, [...characterAnims, ...propAnims, ...kitchenAnims]);
 }

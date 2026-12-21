@@ -64,21 +64,35 @@ El dash te hace invulnerable mientras dura y te deja cruzar pozos (pisos rotos).
 
 ## Enemigos
 
-| Enemigo | Comportamiento |
-|---|---|
-| Banana Loca | Persigue; de cerca se agacha y se tira encima (avisa antes) |
-| Cebolla Llorona | Mantiene distancia y llora 3 lágrimas en abanico |
-| Albóndiga Rebotona | Rebota en diagonal contra las paredes |
-| Tomatito | Chiquito y rápido, lo llama el jefe |
+Cada enemigo tiene un ataque propio que se reconoce de lejos (estilo bullet hell, siempre con aviso antes de atacar).
 
-**Jefe del piso 1, Pomodoro Furioso:** ráfagas de semillas en anillo, embestida que lo deja mareado al chocar la pared, y con menos de media vida llama tomatitos. Todos los ataques se telegrafían.
+**Piso 1, El Salón**
+
+| Enemigo | Ataque propio |
+|---|---|
+| Banana Loca | Se tira encima y revolea su cáscara, que vuelve como un boomerang |
+| Cebolla Llorona | Llanto en espiral: 10 lágrimas que giran a su alrededor |
+| Albóndiga Rebotona | Rebota en diagonal y en cada rebote salpica salsa en cruz |
+| Tomatito | Lo llama el jefe; al morir revienta en semillas |
+| Jefe: Pomodoro Furioso | Remolinos de semillas que se curvan, embestida contra la pared, llama tomatitos |
+
+**Piso 2, La Cocina** (baldosa fría, azulejo blanco con guarda azul, hornallas y bolsas de harina)
+
+| Enemigo | Ataque propio |
+|---|---|
+| Ají Picante | Corre en zigzag, se pone amarillo y explota en un anillo de fuego; si lo matás antes, no explota |
+| Ñoquis | Vienen de a tres y giran en ronda alrededor tuyo; se frenan un instante al tirar harina |
+| Huevo Frito | Escupe yemas que al caer dejan un charco pegajoso que te frena a la mitad |
+| Jefe: La Olla a Presión | Espiral de vapor de 4 brazos (5 enojada), tapa que rebota por el cuarto, hervor de fideos, llama ajíes |
+
+Todos los ataques se telegrafían: el enemigo tiembla, cambia de cara o de color antes de tirar.
 
 ## Los 8 pisos (propuesta)
 
 | Piso | Lugar | Enemigos nuevos (ideas) | Jefe (idea) |
 |---|---|---|---|
-| 1 | El Salón | Banana, cebolla, albóndiga | Pomodoro Furioso |
-| 2 | La Cocina | Ajíes que explotan, ñoquis en enjambre | La Olla a Presión |
+| 1 | El Salón | Banana, cebolla, albóndiga (hecho) | Pomodoro Furioso (hecho) |
+| 2 | La Cocina | Ají Picante, Ñoquis, Huevo Frito (hecho) | La Olla a Presión (hecho) |
 | 3 | Cámara frigorífica | Helados que congelan, langostinos | El Pollo Congelado |
 | 4 | Panadería y horno | Medialunas voladoras, baguettes | La Pizza de Muzzarella Gigante |
 | 5 | Bodega | Corchos que rebotan, uvas en racimo | El Barril |
@@ -108,7 +122,10 @@ Efectos sintéticos chiptune con WebAudio (sin archivos). Pendiente: música por
 - El alto lógico es siempre un cuarto (22×13 tiles de 16 px = 352×208); el ancho se estira hasta 480 según la pantalla, así no quedan barras negras. Los costados que sobran se tapan y ahí van los pulgares y la interfaz, anclada a las esquinas.
 - Un solo tilemap por piso con 3 capas (piso, pozos, sólidos); la cámara se desliza de cuarto en cuarto.
 - Estructura modular: `art/` (dibujo), `data/` (armas, enemigos, ítems), `world/` (generación y director de cuartos), `entities/` (jugador, enemigos y sus comportamientos), `systems/` (combate, ítems, efectos, input), `scenes/`.
-- Agregar un enemigo = datos en `data/enemies.js` + un comportamiento en `entities/enemyBehaviors.js`. Agregar un ítem = una entrada en `data/items.js`.
+- Agregar un enemigo = datos en `data/enemies.js` + un comportamiento (en `entities/`). Agregar un ítem = una entrada en `data/items.js`.
+- Agregar un piso = una entrada en `data/floors.js` (nombre, colores del tileset, obstáculos, enemigos y jefe) + su arte y sus comportamientos. Al subir la escalera se arma el piso siguiente con la misma partida (vida, propinas, arma e ítems); cada piso usa su propia semilla derivada de la de la partida.
+- Las balas enemigas aceptan trayectorias (`curve`, `accel`, `boomerang`, `spin`), rebotes y un efecto al terminar (ej. el charco de yema).
+- `?piso=2` arranca directo en ese piso para probarlo.
 
 ## Próximos pasos
 

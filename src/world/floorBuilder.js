@@ -19,12 +19,12 @@ export class FloorBuilder {
     this.scene = scene;
   }
 
-  build(rng, floorPlan) {
+  build(rng, floorPlan, theme) {
     const { scene } = this;
     const widthTiles = floorPlan.cols * roomCols;
     const heightTiles = floorPlan.rows * roomRows;
     const map = scene.make.tilemap({ tileWidth: tileSize, tileHeight: tileSize, width: widthTiles, height: heightTiles });
-    const tileset = map.addTilesetImage('tiles', 'tiles', tileSize, tileSize, 0, 0);
+    const tileset = map.addTilesetImage(theme.tileset, theme.tileset, tileSize, tileSize, 0, 0);
     const floorLayer = map.createBlankLayer('floor', tileset).setDepth(depths.floor);
     const pitLayer = map.createBlankLayer('pits', tileset).setDepth(depths.pits);
     const solidLayer = map.createBlankLayer('solid', tileset).setDepth(depths.solid);

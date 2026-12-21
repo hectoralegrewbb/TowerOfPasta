@@ -20,17 +20,18 @@ export class EndScene extends Phaser.Scene {
     this.cameras.main.setBackgroundColor(pal.ink).fadeIn(300, 26, 18, 32);
     const cx = this.scale.width / 2;
     const gameHeight = this.scale.height;
-    const title = summary.win ? '¡PISO 1 SUPERADO!' : '¡DESPEDIDO!';
+    const title = summary.win ? `¡PISO ${summary.floor} SUPERADO!` : '¡DESPEDIDO!';
     const titleText = this.add.text(cx, 26, title, style(16, summary.win ? pal.yellow : pal.tomato, 5)).setOrigin(0.5);
     titleText.setScale(0.3);
     this.tweens.add({ targets: titleText, scale: 1, duration: 400, ease: 'Back.Out' });
     const line = summary.win
-      ? 'El piso 2 todavía está en obra.\n¡Pronto se sube más!'
+      ? `El piso ${summary.floor + 1} todavía está en obra.\n¡Pronto se sube más!`
       : deathLines[summary.seed % deathLines.length];
     this.add.text(cx, 52, line, { ...style(8, pal.cream), lineSpacing: 5 }).setOrigin(0.5);
     const mins = Math.floor(summary.seconds / 60);
     const secs = `${summary.seconds % 60}`.padStart(2, '0');
     const rows = [
+      ['Piso alcanzado', `${summary.floor}/8`],
       ['Tiempo', `${mins}:${secs}`],
       ['Cuartos limpiados', summary.rooms],
       ['Comida vencida', summary.kills],
@@ -38,8 +39,8 @@ export class EndScene extends Phaser.Scene {
       ['Semilla', summary.seed],
     ];
     rows.forEach(([label, value], i) => {
-      this.add.text(cx - 110, 82 + i * 15, label, style(8, pal.steelMid)).setOrigin(0, 0.5);
-      this.add.text(cx + 110, 82 + i * 15, `${value}`, style(8, pal.white)).setOrigin(1, 0.5);
+      this.add.text(cx - 110, 78 + i * 13, label, style(8, pal.steelMid)).setOrigin(0, 0.5);
+      this.add.text(cx + 110, 78 + i * 13, `${value}`, style(8, pal.white)).setOrigin(1, 0.5);
     });
     if (summary.items.length) {
       this.add.text(cx, 164, `Items: ${summary.items.join(', ')}`, { ...style(8, pal.greenLight), wordWrap: { width: 340 } }).setOrigin(0.5);
@@ -54,6 +55,6 @@ export class EndScene extends Phaser.Scene {
 
   restart() {
     this.cameras.main.fadeOut(220, 26, 18, 32);
-    this.time.delayedCall(240, () => this.scene.start('game'));
+    this.time.delayedCall(240, () => this.scene.start('game', { floor: 1 }));
   }
 }

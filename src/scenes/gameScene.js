@@ -12,6 +12,9 @@ import { Sfx } from '../systems/sfx.js';
 import { haptics } from '../systems/haptics.js';
 import { InputController } from '../systems/inputController.js';
 import { touchState } from '../systems/touchState.js';
+import { Hazards } from '../systems/hazards.js';
+import { floors, lastFloor } from '../data/floors.js';
+import { items } from '../data/items.js';
 import { Targeting } from '../systems/targeting.js';
 
 export class GameScene extends Phaser.Scene {
@@ -19,21 +22,26 @@ export class GameScene extends Phaser.Scene {
     super('game');
   }
 
-  create() {
-    this.seed = makeSeed();
-    this.rng = new Random(this.seed);
+  // data.floor: piso a armar (1 por defecto). data.carry: lo que el cocinero trae del piso anterior.
+  create(data = {}) {
+    const carry = data.carry || null;
+    this.floorNumber = data.floor || 1;
+    this.theme = floors[this.floorNumber];
+    this.seed = carry ? carry.seed : makeSeed();
+    this.rng = new Random(this.seed + (this.floorNumber - 1) * 104729); // cada piso, su propia semilla
     this.bus = new Phaser.Events.EventEmitter();
-    this.floorNumber = 1;
     this.ended = false;
-    this.startedAt = this.time.now;
+    this.startedAt = carry ? carry.startedAt : this.time.now;
 
     this.cameras.main.setBackgroundColor(colors.background).setRoundPixels(true);
+    this.physics.world.resume(); // por si el piso anterior termino en medio de una micro pausa
 
     this.effects = new Effects(this);
     this.sfx = new Sfx(this);
     const floorPlan = generateFloor(this.rng, this.floorNumber);
-    this.world = new FloorBuilder(this).build(this.rng, floorPlan);
+    this.world = new FloorBuilder(this).build(this.rng, floorPlan, this.theme);
     this.createActors();
+    if (carry) this.applyCarry(carry);
     this.createColliders();
     this.director = new RoomDirector(this, this.world, {
       player: this.player,
@@ -46,7 +54,10 @@ export class GameScene extends Phaser.Scene {
       rng: this.rng,
       usingTouch: () => touchState.active,
       spawnStairs: (x, y) => this.spawnStairs(x, y),
+      theme: this.theme,
+      hazards: this.hazards,
     });
+    if (carry) Object.assign(this.director.stats, carry.totals);
     this.inputController = new InputController(this);
     this.targeting = new Targeting(this, this.director, this.player);
     this.inputController.targeting = this.targeting;
@@ -77,6 +88,7 @@ export class GameScene extends Phaser.Scene {
       events: this.bus,
     });
     this.combat.attach(this.world, this.player);
+    this.hazards = new Hazards(this, this.player);
     this.pickups = new Pickups(this, {
       player: this.player,
       effects: this.effects,
@@ -125,8 +137,38 @@ export class GameScene extends Phaser.Scene {
     this.sfx.play('stairs');
     this.player.body.setVelocity(0, 0);
     this.player.isDead = true; // congela controles
+    this.player.isClimbing = true;
     this.tweens.add({ targets: this.player, x: stairs.x, y: stairs.y + 4, scale: 0.4, alpha: 0, duration: 700 });
-    this.time.delayedCall(900, () => this.finish(true));
+    this.time.delayedCall(900, () => (this.floorNumber < lastFloor ? this.nextFloor() : this.finish(true)));
+  }
+
+  // Sube de piso: se arma el siguiente con la misma partida (vida, propinas, arma e items).
+  nextFloor() {
+    const p = this.player;
+    const carry = {
+      seed: this.seed,
+      startedAt: this.startedAt,
+      stats: { ...p.stats },
+      coins: p.coins,
+      weaponId: p.weaponId,
+      inventory: p.inventory.map((item) => Object.keys(items).find((id) => items[id] === item)),
+      usedItems: [...this.pickups.usedItems],
+      totals: { ...this.director.stats },
+    };
+    this.cameras.main.fadeOut(350, 26, 18, 32);
+    this.time.delayedCall(380, () => {
+      this.scene.stop('ui');
+      this.scene.restart({ floor: this.floorNumber + 1, carry });
+    });
+  }
+
+  applyCarry(carry) {
+    const p = this.player;
+    Object.assign(p.stats, carry.stats);
+    p.coins = carry.coins;
+    p.weaponId = carry.weaponId;
+    p.inventory = carry.inventory.filter(Boolean).map((id) => items[id]);
+    this.pickups.usedItems = new Set(carry.usedItems);
   }
 
   onPlayerDead() {
@@ -176,8 +218,9 @@ export class GameScene extends Phaser.Scene {
     this.inputController.update();
     this.player.update(this.inputController, time);
     this.director.update(time, delta);
-    this.combat.update(time);
+    this.combat.update(time, delta);
     this.pickups.update();
+    this.hazards.update(time);
     this.targeting.update(this.inputController.autoFiring);
     const aim = this.player.isDead ? null : this.inputController.aimPoint();
     this.crosshair.setVisible(Boolean(aim));

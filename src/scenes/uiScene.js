@@ -181,6 +181,7 @@ export class UIScene extends Phaser.Scene {
     this.swingIcon.setAlpha(state.swingPct >= 1 ? 1 : 0.2 + state.swingPct * 0.4);
     this.soundIcon.setTexture(state.sound ? 'speakerOn' : 'speakerOff');
     this.fullIcon.setTexture(this.scale.isFullscreen ? 'fullscreenOff' : 'fullscreenOn');
+    this.touch.update();
     this.touch.setCooldowns(state.dashPct, state.swingPct);
     if (this.touch.visible !== this.lastTouchVisible) {
       this.lastTouchVisible = this.touch.visible;

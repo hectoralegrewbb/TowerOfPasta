@@ -43,20 +43,33 @@ export class InputController {
     const tap = touchState.consume('lockTap');
     if (tap && this.targeting) {
       const world = this.scene.cameras.main.getWorldPoint(tap.x, tap.y);
-      this.targeting.tryLock(world.x, world.y);
+      touchState.tapLocked = this.targeting.tryLock(world.x, world.y);
     }
     this.dashPressed = JustDown(k.SPACE) || JustDown(k.SHIFT) || touchState.consume('dashQueued');
     this.swingPressed = JustDown(k.Q) || JustDown(k.E) || (rightDown && !this.prevRight) || touchState.consume('swingQueued');
     this.prevRight = rightDown;
   }
 
+  bulletSpeed() {
+    const player = this.targeting && this.targeting.player;
+    return player ? player.weapon.speed : 230;
+  }
+
   // Punto del mundo al que se apunta: el mouse, o el dedo que toca la mitad derecha (como un mouse).
   aimPoint() {
     if (this.usingTouch) {
-      if (touchState.aiming) return this.scene.cameras.main.getWorldPoint(touchState.aimScreen.x, touchState.aimScreen.y);
+      if (touchState.aiming) {
+        // Si el dedo apoyo sobre un enemigo y no se movio, la mira lo sigue; si muere, salta al siguiente
+        // mas cercano en vez de quedarse disparando al lugar vacio.
+        if (touchState.tapLocked && !touchState.aimMoved && this.targeting) {
+          const target = this.targeting.target();
+          if (target) return this.targeting.leadPoint(target, this.bulletSpeed());
+        }
+        return this.scene.cameras.main.getWorldPoint(touchState.aimScreen.x, touchState.aimScreen.y);
+      }
       if (touchState.fireHeld && this.targeting) {
         const target = this.targeting.target();
-        if (target) return { x: target.centerX, y: target.centerY };
+        if (target) return this.targeting.leadPoint(target, this.bulletSpeed());
       }
       return null;
     }

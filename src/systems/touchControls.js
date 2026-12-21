@@ -114,6 +114,8 @@ export class TouchControls {
         this.stick.base.setPosition(pointer.x, pointer.y);
       } else {
         touchState.lockTap = { x: pointer.x, y: pointer.y };
+        touchState.aimMoved = false;
+        this.aimDown = { x: pointer.x, y: pointer.y };
       }
       this.track(role, pointer);
     };
@@ -151,6 +153,7 @@ export class TouchControls {
     if (role === 'aim') {
       touchState.aimScreen = { x: pointer.x, y: pointer.y };
       touchState.aiming = true;
+      if (this.aimDown && Phaser.Math.Distance.Between(pointer.x, pointer.y, this.aimDown.x, this.aimDown.y) > 12) touchState.aimMoved = true;
       return;
     }
     const s = this.stick;
@@ -171,10 +174,27 @@ export class TouchControls {
     touchState.move = Math.hypot(nx, ny) > deadZone ? { x: nx, y: ny } : { x: 0, y: 0 };
   }
 
+  // Red de seguridad: si el navegador se "comio" un pointerup, el dedo queda suelto igual.
+  update() {
+    const pointers = this.scene.input.manager.pointers;
+    [...this.owners.entries()].forEach(([id, role]) => {
+      const pointer = pointers.find((p) => p.id === id);
+      if (!pointer || !pointer.isDown) {
+        this.owners.delete(id);
+        this.release(role);
+      }
+    });
+  }
+
   release(role) {
-    if (role === 'aim') touchState.aiming = false;
-    else if (role === 'fire') touchState.fireHeld = false;
-    else this.resetStick();
+    if (role === 'aim') {
+      touchState.aiming = false;
+      touchState.tapLocked = false;
+    } else if (role === 'fire') {
+      touchState.fireHeld = false;
+    } else {
+      this.resetStick();
+    }
   }
 
   resetStick() {

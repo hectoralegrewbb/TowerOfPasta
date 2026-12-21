@@ -31,13 +31,15 @@ export class HeldWeapon {
     const a = p.aimAngle;
     if (this.sprite.texture.key !== p.weapon.held) this.sprite.setTexture(p.weapon.held);
     this.kickOffset *= 0.7;
-    const dist = reach - this.kickOffset;
-    this.sprite.setPosition(Math.round(p.x + handOffset.x + Math.cos(a) * dist), Math.round(p.y + handOffset.y + Math.sin(a) * dist));
+    const dist = (reach - this.kickOffset) * p.scaleX;
+    const handY = p.y + handOffset.y * p.scaleY;
+    this.sprite.setPosition(Math.round(p.x + handOffset.x + Math.cos(a) * dist), Math.round(handY + Math.sin(a) * dist));
     this.sprite.setRotation(a);
     this.sprite.setFlipY(Math.cos(a) < 0);
     const behind = Math.sin(a) < -0.35; // apuntando para arriba, el arma va detras del cuerpo
     this.sprite.setDepth(depths.actorsBase + p.y + (behind ? -1 : 1));
-    this.sprite.setVisible(!p.isDead).setAlpha(p.alpha);
+    // sigue al cocinero tambien mientras baja la escalera (se achica y desaparece con el)
+    this.sprite.setVisible(!p.isDead || p.isClimbing).setAlpha(p.alpha).setScale(p.scaleX);
   }
 
   destroy() {

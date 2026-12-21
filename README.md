@@ -6,7 +6,7 @@ Diseño base: [docs/GDD.md](docs/GDD.md).
 
 ## Estado
 
-Prototipo jugable del **piso 1**: cuartos generados al azar, puertas que se traban, 3 enemigos + jefe, tienda, alacena, 4 armas, 5 pasivos, dash y sartenazo. Controles de PC y de celular.
+Prototipo jugable de los **pisos 1 (El Salón) y 2 (La Cocina)**: cuartos generados al azar, puertas que se traban, 3 enemigos + jefe por piso (cada uno con su ataque propio), tienda, alacena, 4 armas, 5 pasivos, dash y sartenazo. Controles de PC y de celular.
 
 ## Cómo correrlo
 
@@ -22,6 +22,7 @@ En Visual Studio Code también sirve la extensión Live Server.
 Parámetros de URL:
 
 - `?seed=1234` repite el mismo piso (la semilla aparece al terminar la partida).
+- `?piso=2` arranca directo en ese piso.
 - `?debug` muestra las cajas de colisión.
 
 ## Controles

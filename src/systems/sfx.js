@@ -41,6 +41,12 @@ const presets = {
     { type: 'square', from: 659, duration: 0.1, delay: 0.2, volume: 0.4 },
     { type: 'square', from: 784, duration: 0.3, delay: 0.3, volume: 0.4 },
   ],
+  fuse: [{ type: 'square', from: 900, to: 1400, duration: 0.25, volume: 0.3 }],
+  boom: [{ noise: true, duration: 0.3, volume: 0.9, filter: 900 }, { type: 'triangle', from: 120, to: 40, duration: 0.25, volume: 0.7 }],
+  puff: [{ noise: true, duration: 0.07, volume: 0.35, filter: 3000 }],
+  splat: [{ type: 'triangle', from: 260, to: 90, duration: 0.15, volume: 0.6 }, { noise: true, duration: 0.06, volume: 0.3 }],
+  steam: [{ noise: true, duration: 0.5, volume: 0.45, filter: 4000 }],
+  lid: [{ type: 'square', from: 1200, to: 800, duration: 0.12, volume: 0.4 }, { type: 'square', from: 1500, to: 1000, duration: 0.12, delay: 0.1, volume: 0.3 }],
   death: [{ type: 'sawtooth', from: 440, to: 55, duration: 0.8, volume: 0.6 }],
 };
 

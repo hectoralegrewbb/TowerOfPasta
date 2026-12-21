@@ -21,6 +21,7 @@ export class RoomDirector {
       effects: services.effects,
       sfx: services.sfx,
       events: services.events,
+      hazards: services.hazards,
       spawnMinion: (id, x, y) => this.spawnEnemy(enemyDefs[id], x, y, 150),
       countMinions: () => this.aliveEnemies().filter((e) => !e.def.isBoss).length,
       killMinions: () => this.aliveEnemies().filter((e) => !e.def.isBoss).forEach((e) => e.die()),
@@ -43,7 +44,7 @@ export class RoomDirector {
 
   start() {
     this.enterRoom(this.startRoom, true);
-    this.s.events.emit('hud:banner', { title: `PISO ${this.world.plan.floorNumber}`, subtitle: 'El Salón' });
+    this.s.events.emit('hud:banner', { title: `PISO ${this.world.plan.floorNumber}`, subtitle: this.s.theme.name });
   }
 
   update(time, delta) {
@@ -101,7 +102,7 @@ export class RoomDirector {
     if (room.type === roomTypes.closet) this.s.pickups.spawnCloset(cx, room.originY + 2.5 * tileSize + 4);
     if (room.type !== roomTypes.enemy && room.type !== roomTypes.boss) room.cleared = true;
     if (room.type === roomTypes.boss) {
-      this.s.events.emit('hud:banner', { title: 'POMODORO FURIOSO', subtitle: 'Jefe del piso', danger: true });
+      this.s.events.emit('hud:banner', { title: this.s.theme.bossTitle, subtitle: 'Jefe del piso', danger: true });
     }
   }
 
@@ -113,6 +114,10 @@ export class RoomDirector {
   }
 
   populateStart(room, cx) {
+    if (this.world.plan.floorNumber > 1) {
+      this.populateArrival(room, cx);
+      return;
+    }
     this.scene.add
       .text(cx, room.originY + 1.9 * tileSize, 'FETUCHINNI MAMMA MIA', { fontFamily, fontSize: '8px', color: '#ffd23f', stroke: '#2b1d2e', strokeThickness: 3 })
       .setOrigin(0.5)
@@ -122,6 +127,14 @@ export class RoomDirector {
     this.floorText(cx, room.originY + 9.6 * tileSize, hint);
     this.floorText(cx, room.originY + 10.6 * tileSize, hint2);
     this.floorText(cx, room.originY + 3.6 * tileSize, 'CERRADO SIN AVISO.\nATTE: DON MARTINO', '#c2344a');
+  }
+
+  // Llegada a un piso nuevo: se ve la escalera por la que subiste y el nombre del piso.
+  populateArrival(room, cx) {
+    const { theme } = this.s;
+    this.scene.add.image(cx, room.originY + 3 * tileSize, 'stairs').setDepth(depths.decals).setAlpha(0.85);
+    this.floorText(cx, room.originY + 9.8 * tileSize, `PISO ${this.world.plan.floorNumber}: ${theme.name.toUpperCase()}`, '#2253b8');
+    this.floorText(cx, room.originY + 10.8 * tileSize, 'No hay vuelta atrás', '#6c7686');
   }
 
   populateShop(room, cx) {
@@ -148,13 +161,19 @@ export class RoomDirector {
     const cx = room.originX + roomWidth / 2;
     const cy = room.originY + roomHeight / 2;
     if (room.type === roomTypes.boss) {
-      const boss = this.spawnEnemy(enemyDefs.pomodoro, cx, cy - 10, 700);
+      const boss = this.spawnEnemy(enemyDefs[this.s.theme.boss], cx, cy - 10, 700);
       this.s.sfx.play('bossRoar');
       this.s.events.emit('boss:hp', { name: boss.def.name, pct: 1 });
     } else {
       const picks = this.chooseEnemies();
       const spots = this.spawnSpots(room, picks.length);
-      picks.forEach((id, i) => this.spawnEnemy(enemyDefs[id], spots[i][0], spots[i][1]));
+      picks.forEach((id, i) => {
+        const def = enemyDefs[id];
+        const [x, y] = spots[i];
+        // los que vienen en grupo (noquis) aparecen juntitos en el mismo lugar
+        const count = def.groupSize || 1;
+        for (let k = 0; k < count; k += 1) this.spawnEnemy(def, x + (k - (count - 1) / 2) * 12, y + (k % 2) * 6);
+      });
     }
     room.spawned = true;
   }
@@ -163,7 +182,7 @@ export class RoomDirector {
     const rng = this.s.rng;
     const budget = roomBudget(this.world.plan.floorNumber);
     let points = rng.int(budget.min, budget.max);
-    const pool = Object.keys(enemyDefs).filter((id) => enemyDefs[id].cost > 0);
+    const pool = this.s.theme.enemyPool;
     const picks = [];
     while (points > 0 && picks.length < budget.maxCount) {
       const options = pool.filter((id) => enemyDefs[id].cost <= points);
@@ -196,7 +215,7 @@ export class RoomDirector {
 
   onEnemyKilled(enemy) {
     this.stats.kills += 1;
-    if (enemy.def.isBoss) return;
+    if (enemy.def.isBoss || enemy.noLoot) return;
     const rng = this.s.rng;
     const roll = rng.next();
     let kind = null;

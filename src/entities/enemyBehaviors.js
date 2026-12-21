@@ -2,6 +2,8 @@
 // y expone update(time, delta). Agregar un enemigo nuevo = agregar una funcion aca.
 import { pomodoroBoss } from './pomodoroBoss.js';
 import { angleTo, distTo, moveAngle } from './steering.js';
+import { kitchenBehaviors } from './kitchenBehaviors.js';
+import { ollaBoss } from './ollaBoss.js';
 
 
 // Persigue, y de cerca se agacha y se tira encima (telegrafiado).
@@ -39,6 +41,14 @@ function chaser(enemy, ctx) {
         if (time > until) {
           state = 'recover';
           until = time + 520;
+          // La banana revolea su cascara: sale hacia vos y vuelve como un boomerang.
+          if (def.throwsPeel && !player.isDead) {
+            ctx.combat.fireEnemy(enemy.centerX, enemy.centerY, angleTo(enemy, player), 125, 'peel', {
+              motion: { boomerang: { owner: enemy, turnMs: 620 }, spin: 14 },
+              lifeMs: 3200,
+            });
+            ctx.sfx.play('lunge');
+          }
         }
       } else if (state === 'recover') {
         enemy.body.velocity.scale(0.85);
@@ -57,6 +67,10 @@ function shooter(enemy, ctx) {
   const { def } = enemy;
   let nextShotAt = enemy.scene.time.now + 900 + Math.random() * 900;
   let windupUntil = 0;
+  let tearsLeft = 0;
+  let spiralAngle = 0;
+  let spiralDir = 1;
+  let nextTearAt = 0;
   let strafe = Math.random() < 0.5 ? 1 : -1;
   let nextStrafeFlip = 0;
   return {
@@ -69,10 +83,26 @@ function shooter(enemy, ctx) {
         enemy.body.setVelocity(0, 0);
         if (time > windupUntil) {
           windupUntil = 0;
-          [-0.32, 0, 0.32].forEach((spread) => ctx.combat.fireEnemy(enemy.centerX, enemy.centerY, angle + spread, def.shotSpeed, 'tear'));
+          tearsLeft = def.spiralTears;
+          spiralAngle = angle - 1.2;
+          nextTearAt = time;
+        }
+        return;
+      }
+      if (tearsLeft > 0) {
+        // Llanto en espiral: una lagrima cada tanto, girando alrededor de la cebolla.
+        enemy.body.setVelocity(0, 0);
+        if (time >= nextTearAt) {
+          ctx.combat.fireEnemy(enemy.centerX, enemy.centerY, spiralAngle, def.shotSpeed, 'tear', { motion: { curve: 0.35 } });
+          spiralAngle += 0.62 * spiralDir;
+          tearsLeft -= 1;
+          nextTearAt = time + 85;
           ctx.sfx.play('cry');
-          enemy.play(def.anim, true);
-          nextShotAt = time + def.shotEveryMs;
+          if (tearsLeft === 0) {
+            enemy.play(def.anim, true);
+            nextShotAt = time + def.shotEveryMs;
+            spiralDir *= -1;
+          }
         }
         return;
       }
@@ -94,14 +124,25 @@ function shooter(enemy, ctx) {
 }
 
 // Rebota en diagonal contra paredes, como el logo del DVD pero con salsa.
-function bouncer(enemy) {
+function bouncer(enemy, ctx) {
   const { def } = enemy;
   const angle = (Math.floor(Math.random() * 4) * Math.PI) / 2 + Math.PI / 4;
   enemy.body.setBounce(1, 1);
   moveAngle(enemy, angle, def.speed);
+  let lastSign = { x: 0, y: 0 };
+  let nextSplashAt = 0;
   return {
-    update() {
+    update(time) {
       if (enemy.isKnocked()) return;
+      // Cada vez que rebota contra algo, salpica salsa en cruz.
+      const sign = { x: Math.sign(enemy.body.velocity.x), y: Math.sign(enemy.body.velocity.y) };
+      const flipped = (lastSign.x && sign.x !== lastSign.x) || (lastSign.y && sign.y !== lastSign.y);
+      lastSign = sign;
+      if (flipped && time > nextSplashAt) {
+        nextSplashAt = time + 450;
+        [0, 1, 2, 3].forEach((i) => ctx.combat.fireEnemy(enemy.centerX, enemy.centerY, (i * Math.PI) / 2 + Math.PI / 4, def.shotSpeed, 'sauce'));
+        ctx.sfx.play('hit');
+      }
       const v = enemy.body.velocity;
       const vx = Math.abs(v.x) < 8 ? Math.sign(v.x || 1) * def.speed * 0.7 : v.x;
       const vy = Math.abs(v.y) < 8 ? Math.sign(v.y || 1) * def.speed * 0.7 : v.y;
@@ -111,4 +152,4 @@ function bouncer(enemy) {
   };
 }
 
-export const behaviors = { chaser, shooter, bouncer, pomodoroBoss };
+export const behaviors = { chaser, shooter, bouncer, pomodoroBoss, ollaBoss, ...kitchenBehaviors };

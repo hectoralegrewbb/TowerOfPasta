@@ -17,7 +17,14 @@ export class Combat {
   attach(world, player) {
     const { physics } = this.scene;
     this.player = player;
-    const killOnWall = (bullet) => this.killBullet(bullet, true);
+    const killOnWall = (bullet) => {
+      if (bullet.bounces > 0) {
+        bullet.bounces -= 1; // la tapa de la olla rebota contra las paredes
+        this.effects.impact(bullet.x, bullet.y);
+        return;
+      }
+      this.killBullet(bullet, true);
+    };
     physics.add.collider(this.playerBullets, world.solidLayer, killOnWall);
     physics.add.collider(this.enemyBullets, world.solidLayer, killOnWall);
     physics.add.collider(this.playerBullets, world.doors, killOnWall);
@@ -51,11 +58,26 @@ export class Combat {
     bullet.body.reset(x, y);
     bullet.body.setCircle(Math.max(2, Math.floor(bullet.width / 2) - 1), 1, 1);
     bullet.body.setVelocity(Math.cos(angle) * speed, Math.sin(angle) * speed);
-    bullet.setDepth(depths.bullets);
+    bullet.body.setBounce(0, 0);
+    bullet.setRotation(0).setDepth(depths.bullets);
+    bullet.motion = null;
+    bullet.bounces = 0;
+    bullet.onEnd = null;
     bullet.expiresAt = this.scene.time.now + lifeMs;
     bullet.setScale(0.5);
     this.scene.tweens.add({ targets: bullet, scale: 1, duration: 80 });
     return bullet;
+  }
+
+  // Enemigo que corta el tramo entre el cuerpo del cocinero y la boca del arma (si lo hay).
+  pointBlank(player, mx, my) {
+    const line = new Phaser.Geom.Line(player.centerX, player.centerY - 4, mx, my);
+    return this.enemies.getChildren().find((enemy) => {
+      if (enemy.isDead || !enemy.body || !enemy.body.enable) return false;
+      const b = enemy.body;
+      const rect = new Phaser.Geom.Rectangle(b.x, b.y, b.width, b.height);
+      return Phaser.Geom.Intersects.LineToRectangle(line, rect) || rect.contains(mx, my);
+    });
   }
 
   firePlayer(player, angle) {
@@ -63,10 +85,17 @@ export class Combat {
     const { x: ox, y: oy } = player.held.muzzle();
     player.held.kick(w.kick || 2);
     this.effects.muzzle(ox, oy, angle);
+    const close = this.pointBlank(player, ox, oy);
     for (let i = 0; i < w.count; i += 1) {
       const t = w.count > 1 ? i / (w.count - 1) - 0.5 : 0;
       const a = angle + t * w.spread + (Math.random() - 0.5) * (w.count > 1 ? 0.08 : w.spread);
       const speed = w.speed * (w.count > 1 ? 0.9 + Math.random() * 0.2 : 1);
+      if (close) {
+        // A quemarropa: el enemigo esta entre la mano y la boca del arma, el tiro pega directo.
+        close.takeDamage(w.damage * player.stats.damageMul, a, w.knockback);
+        this.effects.impact(close.centerX, close.centerY);
+        continue;
+      }
       const bullet = this.spawnBullet(this.playerBullets, ox, oy, w.bullet, a, speed, w.lifeMs);
       if (!bullet) continue;
       bullet.damage = w.damage * player.stats.damageMul;
@@ -80,11 +109,45 @@ export class Combat {
     if (w.recoil) player.recoil(angle, w.recoil);
   }
 
-  fireEnemy(x, y, angle, speed, texture) {
-    const bullet = this.spawnBullet(this.enemyBullets, x, y, texture, angle, speed, 4000);
-    if (!bullet) return;
+  // Bala enemiga. opts.motion define trayectorias de "bullet hell":
+  //   curve (rad/s, gira la direccion), accel (px/s2, + acelera / - frena hasta minSpeed),
+  //   boomerang ({ owner, turnMs }: vuelve a quien la tiro), spin (rad/s, solo visual).
+  // opts.bounces: rebotes en paredes antes de romperse. opts.onEnd(x, y): al terminar (charco, etc.).
+  fireEnemy(x, y, angle, speed, texture, opts = {}) {
+    const bullet = this.spawnBullet(this.enemyBullets, x, y, texture, angle, speed, opts.lifeMs || 4000);
+    if (!bullet) return null;
     bullet.damage = 1;
-    bullet.trail = false;
+    bullet.trail = opts.trail || false;
+    bullet.speed = speed;
+    bullet.born = this.scene.time.now;
+    bullet.motion = opts.motion || null;
+    bullet.onEnd = opts.onEnd || null;
+    bullet.bounces = opts.bounces || 0;
+    if (bullet.bounces) bullet.body.setBounce(1, 1);
+    return bullet;
+  }
+
+  moveBullet(bullet, time, dt) {
+    const m = bullet.motion;
+    const v = bullet.body.velocity;
+    if (m.curve) v.rotate(m.curve * dt);
+    if (m.accel) {
+      bullet.speed = Math.max(m.minSpeed || 0, Math.min(m.maxSpeed || 400, bullet.speed + m.accel * dt));
+      v.setLength(bullet.speed);
+    }
+    if (m.boomerang && time - bullet.born > m.boomerang.turnMs) {
+      const owner = m.boomerang.owner;
+      if (!owner || !owner.active || owner.isDead) {
+        bullet.motion = { ...m, boomerang: null };
+      } else {
+        const back = Phaser.Math.Angle.Between(bullet.x, bullet.y, owner.centerX, owner.centerY);
+        const now = Math.atan2(v.y, v.x);
+        const turned = Phaser.Math.Angle.RotateTo(now, back, 6 * dt);
+        v.setToPolar(turned, Math.min(bullet.speed * 1.25, v.length() + 260 * dt));
+        if (Phaser.Math.Distance.Between(bullet.x, bullet.y, owner.centerX, owner.centerY) < 10) this.killBullet(bullet, false, false);
+      }
+    }
+    if (m.spin) bullet.rotation += m.spin * dt;
   }
 
   bulletHitsEnemy(bullet, enemy) {
@@ -95,8 +158,14 @@ export class Combat {
     if (!bullet.pierce) this.killBullet(bullet, true);
   }
 
-  killBullet(bullet, splash) {
+  killBullet(bullet, splash, runEnd = true) {
     if (!bullet.active) return;
+    if (!runEnd) bullet.onEnd = null;
+    if (bullet.onEnd) {
+      const end = bullet.onEnd;
+      bullet.onEnd = null;
+      end(bullet.x, bullet.y);
+    }
     if (splash) {
       this.effects.splat(bullet.x, bullet.y, 0xfff6e8, 3);
       this.effects.impact(bullet.x, bullet.y);
@@ -127,7 +196,7 @@ export class Combat {
       if (!bullet.active || !inArc(bullet.x, bullet.y, 6)) return;
       const x = bullet.x;
       const y = bullet.y;
-      this.killBullet(bullet, false);
+      this.killBullet(bullet, false, false);
       const back = this.spawnBullet(this.playerBullets, x, y, 'oilDrop', angle, 270, 700);
       if (!back) return;
       back.setTint(0xffd23f);
@@ -147,19 +216,24 @@ export class Combat {
     }
   }
 
-  update(time) {
+  update(time, delta = 16) {
+    const dt = delta / 1000;
     const leaveTrail = time - (this.lastTrailAt || 0) > 34;
     if (leaveTrail) this.lastTrailAt = time;
     [this.playerBullets, this.enemyBullets].forEach((group) => {
       group.getChildren().forEach((bullet) => {
         if (!bullet.active) return;
-        if (time > bullet.expiresAt) this.killBullet(bullet, true);
+        if (time > bullet.expiresAt) {
+          this.killBullet(bullet, true);
+          return;
+        }
+        if (bullet.motion) this.moveBullet(bullet, time, dt);
         else if (leaveTrail && bullet.trail) this.effects.trail(bullet.x, bullet.y, bullet.trail);
       });
     });
   }
 
   clearEnemyBullets() {
-    this.enemyBullets.getChildren().forEach((bullet) => this.killBullet(bullet, false));
+    this.enemyBullets.getChildren().forEach((bullet) => this.killBullet(bullet, false, false));
   }
 }
