@@ -1,6 +1,6 @@
 // Cosas para agarrar: propinas, billetes, medialunas (curan), items en pedestal (gratis o a la venta)
 // y la alacena del cuarto armario.
-import { depths, fontFamily } from '../config/constants.js';
+import { depths, fontFamily, roomHeight, roomWidth } from '../config/constants.js';
 import { items, itemPool } from '../data/items.js';
 import { PickupFx } from './pickupFx.js';
 
@@ -224,7 +224,9 @@ export class Pickups {
       }
     });
     if (nearest === this.labelFor) {
-      if (nearest && nearest.price > 0) this.paintPrice(nearest);
+      if (!nearest) return;
+      const changed = nearest.price > 0 && this.paintPrice(nearest);
+      if (changed || this.label.viewWidth !== this.scene.scale.width) this.fitLabel(this.label, nearest);
       return;
     }
     if (this.label) {
@@ -239,28 +241,52 @@ export class Pickups {
   buildLabel(pickup) {
     const item = items[pickup.itemId];
     const style = (color) => ({ fontFamily, fontSize: '8px', color, stroke: '#2b1d2e', strokeThickness: 3 });
-    const lines = [this.scene.add.text(0, 0, item.name, style('#ffd23f')).setOrigin(0.5, 0)];
-    lines.push(this.scene.add.text(0, 11, item.desc, style('#fff6e8')).setOrigin(0.5, 0));
+    const title = this.scene.add.text(0, 0, item.name, style('#ffd23f')).setOrigin(0.5, 0);
+    const desc = this.scene.add.text(0, Math.max(11, title.height), item.desc, {
+      ...style('#fff6e8'), align: 'center', wordWrap: { width: 256, useAdvancedWrap: true },
+    }).setOrigin(0.5, 0);
+    const lines = [title, desc];
     if (pickup.price > 0) {
-      this.priceText = this.scene.add.text(0, 22, '', style('#ffd23f')).setOrigin(0.5, 0);
+      this.priceText = this.scene.add.text(0, desc.y + Math.max(11, desc.height), '', style('#ffd23f')).setOrigin(0.5, 0);
+      this.paintPrice(pickup);
       lines.push(this.priceText);
     }
-    const width = Math.max(...lines.map((l) => l.width)) + 10;
-    const height = lines.length * 11 + 5;
-    const box = this.scene.add.container(pickup.x, pickup.y - 18 - height);
-    box.add(this.scene.add.rectangle(0, -3, width, height, 0x2b1d2e, 0.88).setOrigin(0.5, 0).setStrokeStyle(1, 0xffd23f));
+    const last = lines[lines.length - 1];
+    const height = last.y + last.height + 5;
+    const y = pickup.restY ?? pickup.y;
+    const hudBottom = Math.floor(y / roomHeight) * roomHeight + 49;
+    // Si el pedestal esta muy arriba (alacena), mostrar el cartel debajo.
+    const top = y - height - 14 < hudBottom ? y + 20 : Math.max(hudBottom, y - 24 - height);
+    const box = this.scene.add.container(pickup.x, top + 6);
+    box.add(this.scene.add.rectangle(0, -3, 1, height, 0x2b1d2e, 0.88).setStrokeStyle(1, 0xffd23f));
     box.add(lines);
+    this.fitLabel(box, pickup);
     box.setDepth(depths.overlay).setAlpha(0);
     this.scene.tweens.add({ targets: box, alpha: 1, y: box.y - 3, duration: 140 });
-    if (pickup.price > 0) this.paintPrice(pickup);
     return box;
   }
 
+  fitLabel(box, pickup) {
+    const [background, ...lines] = box.list;
+    const width = Math.max(...lines.map((line) => line.width)) + 10;
+    background.setSize(width, background.height).setOrigin(0.5, 0);
+    box.viewWidth = this.scene.scale.width;
+    const left = Math.floor(pickup.x / roomWidth) * roomWidth;
+    const side = Math.max(0, (box.viewWidth - roomWidth) / 2);
+    // El minimapa ocupa 62 px desde la derecha de la pantalla. Dejar margen para la sacudida.
+    const right = left + roomWidth - Math.max(8, 68 - side);
+    const half = Math.ceil(width / 2);
+    box.x = Phaser.Math.Clamp(pickup.x, left + 8 + half, right - half);
+  }
+
   paintPrice(pickup) {
-    if (!this.priceText || !this.priceText.active) return;
+    if (!this.priceText || !this.priceText.active) return false;
     const enough = this.player.coins >= pickup.price;
-    this.priceText.setText(enough ? `${pickup.price} propinas` : `${pickup.price} propinas (te faltan ${pickup.price - this.player.coins})`);
+    const text = enough ? `${pickup.price} propinas` : `${pickup.price} propinas (te faltan ${pickup.price - this.player.coins})`;
+    if (this.priceText.text === text) return false;
+    this.priceText.setText(text);
     this.priceText.setColor(enough ? '#a6f08f' : '#ff9a8a');
+    return true;
   }
 
   // Las propinas se acercan solas cuando estas cerca (menos caminata, mas accion).
