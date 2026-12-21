@@ -53,6 +53,26 @@ export class Targeting {
     return best;
   }
 
+  // Lo mas cercano al cocinero dentro de un radio: enemigo o bala enemiga (para el sartenazo asistido).
+  nearest(range) {
+    const p = this.player;
+    let best = null;
+    let bestDist = range;
+    const consider = (x, y) => {
+      const d = Phaser.Math.Distance.Between(p.centerX, p.centerY, x, y);
+      if (d < bestDist) {
+        best = { x, y };
+        bestDist = d;
+      }
+    };
+    this.candidates().forEach((e) => consider(e.centerX, e.centerY));
+    const bullets = p.services.combat.enemyBullets.getChildren();
+    bullets.forEach((b) => {
+      if (b.active) consider(b.x, b.y);
+    });
+    return best;
+  }
+
   // Punto al que conviene tirar: donde va a estar el blanco cuando llegue la bala.
   leadPoint(target, bulletSpeed) {
     const p = this.player;

@@ -103,7 +103,9 @@ export class Player extends Actor {
     }
     if (input.swingPressed && time >= this.swingReadyAt) {
       this.swingReadyAt = time + tune.swingCooldownMs * this.stats.cooldownMul;
-      this.services.combat.swing(this, this.aimAngle);
+      const angle = input.swingAngle(this.centerX, this.centerY, this.aimAngle);
+      this.services.combat.swing(this, angle);
+      if (angle !== this.aimAngle) this.aimAngle = angle;
     }
     this.setFlipX(Math.cos(this.aimAngle) < 0);
     this.updateBlink(time);

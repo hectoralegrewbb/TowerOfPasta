@@ -2,6 +2,8 @@
 // El jugador no sabe de donde viene la orden: solo pregunta move, aim, fire, dash, swing.
 import { touchState } from './touchState.js';
 
+const swingAssistRange = 64;
+
 export class InputController {
   constructor(scene) {
     this.scene = scene;
@@ -75,6 +77,14 @@ export class InputController {
     }
     const pointer = this.scene.input.activePointer;
     return this.scene.cameras.main.getWorldPoint(pointer.x, pointer.y);
+  }
+
+  // Sartenazo en celular: si no estas apuntando con el dedo, el golpe va al enemigo cercano
+  // (o a la bala que viene) en vez de a donde caminas.
+  swingAngle(fromX, fromY, previous) {
+    if (!this.usingTouch || touchState.aiming || !this.targeting) return previous;
+    const target = this.targeting.nearest(swingAssistRange);
+    return target ? Math.atan2(target.y - fromY, target.x - fromX) : previous;
   }
 
   aimAngle(fromX, fromY, previous) {

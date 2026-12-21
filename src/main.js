@@ -7,6 +7,8 @@ import { GameScene } from './scenes/gameScene.js';
 import { UIScene } from './scenes/uiScene.js';
 import { EndScene } from './scenes/endScene.js';
 import { FinaleScene } from './scenes/finaleScene.js';
+import { installTouchGuard } from './systems/touchGuard.js';
+import { touchState } from './systems/touchState.js';
 
 async function startGame() {
   try {
@@ -29,6 +31,9 @@ async function startGame() {
     scene: [BootScene, LoadingScene, TitleScene, IntroScene, GameScene, UIScene, FinaleScene, EndScene],
   });
   window.game = game; // util para depurar desde la consola
+  installTouchGuard(game);
+  // en celular los textos de ayuda ya salen pensados para el dedo desde el primer cuarto
+  if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) touchState.active = true;
 
   // Al rotar el celular o entrar en pantalla completa, el ancho logico se adapta (sin barras negras).
   let resizeTimer = null;
