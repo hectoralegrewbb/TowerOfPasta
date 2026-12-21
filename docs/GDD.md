@@ -228,6 +228,12 @@ Todos los ataques se telegrafían: el enemigo tiembla, cambia de cara o de color
 - Ítems: al acercarte aparece un cartel fijo con nombre, descripción y precio (en rojo si te faltan propinas).
 - Jugo: destellos al golpear, partículas, manchas de salsa que quedan en el piso, sacudón de cámara, estelas del dash, textos "¡PAF!" y vibración en Android.
 
+### Ambientación de los niveles
+
+- **Pared de arriba decorada** según el piso (algunas cosas animadas): Salón cuadro con bandera y apliques, Cocina sartenes y cuchillos, Cámara estalactitas que gotean y termómetro, Panadería panes y pala, Bodega velas y botellas, Despensa frascos y ajos, Terraza guirnalda de lamparitas y jardinera, Oficina retrato de Martino y reloj.
+- **Sombra plana** de 3 px bajo la pared de arriba y 2 px al costado (sin degradé).
+- **Partículas de ambiente** del cuarto actual, de a píxel entero: polvo (Salón, Bodega, Despensa), vapor (Cocina), nieve (Cámara), harina (Panadería), hojas con viento (Terraza), papelitos (Oficina).
+
 ## Audio
 
 Efectos sintéticos chiptune con WebAudio (sin archivos). Pendiente: música por piso (SunoBoard u 8-bits-music) y efectos con más personalidad.
