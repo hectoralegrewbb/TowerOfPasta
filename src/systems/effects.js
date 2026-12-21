@@ -10,12 +10,15 @@ export class Effects {
     this.scene = scene;
     this.emitters = new Map();
     this.decals = [];
+    this.motion = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
   }
 
   emitter(color) {
     if (!this.emitters.has(color)) {
       const emitter = this.scene.add.particles(0, 0, 'chunk', {
-        speed: { min: 40, max: 140 },
+        speed: { min: 38, max: 125 },
+        gravityY: 220,
+        rotate: { min: 0, max: 90 },
         lifespan: { min: 220, max: 480 },
         scale: { start: 1, end: 0.3 },
         alpha: { start: 1, end: 0 },
@@ -29,12 +32,12 @@ export class Effects {
   }
 
   splat(x, y, color, count = 4) {
-    this.emitter(color).explode(count, x, y);
+    this.emitter(color).explode(this.motion?.matches ? 1 : count, x, y);
   }
 
   burst(x, y, color, count = 12) {
-    this.emitter(color).explode(count, x, y);
-    this.emitter(0xfff6e8).explode(Math.ceil(count / 3), x, y);
+    this.splat(x, y, color, count);
+    if (!this.motion?.matches) this.emitter(0xfff6e8).explode(Math.ceil(count / 3), x, y);
   }
 
   // Textura de mancha pintada con el color del enemigo (se crea una vez por forma y color).
@@ -82,6 +85,7 @@ export class Effects {
   }
 
   dust(x, y, count = 3) {
+    if (this.motion?.matches) return;
     for (let i = 0; i < count; i += 1) {
       const puff = this.scene.add.image(x + (Math.random() - 0.5) * 8, y - 2, 'dust').setDepth(depths.effects).setAlpha(0.8);
       this.scene.tweens.add({
@@ -103,13 +107,27 @@ export class Effects {
   }
 
   afterimage(source) {
+    if (this.motion?.matches) return;
     const ghost = this.scene.add.image(source.x, source.y, source.texture.key, source.frame.name);
     ghost.setOrigin(source.originX, source.originY).setFlipX(source.flipX).setDepth(source.depth - 1);
-    ghost.setTintFill(0xff9f1c).setAlpha(0.5);
-    this.scene.tweens.add({ targets: ghost, alpha: 0, duration: 180, onComplete: () => ghost.destroy() });
+    ghost.setTintFill(0xffd23f).setAlpha(0.45);
+    this.scene.tweens.add({
+      targets: ghost, alpha: 0, duration: 165,
+      onComplete: () => ghost.destroy(),
+    });
+    // La dirección del desplazamiento puede ser opuesta a la de la sartén.
+    const dir = source.dashDir;
+    if (!dir) return;
+    const streak = this.scene.add.image(source.x - dir.x * 6, source.y - 9 - dir.y * 6, 'dashStreak')
+      .setRotation(Math.atan2(dir.y, dir.x)).setDepth(source.depth - 0.5);
+    this.scene.tweens.add({
+      targets: streak, x: streak.x - dir.x * 9, y: streak.y - dir.y * 9,
+      alpha: 0, duration: 150, ease: 'Quad.Out', onComplete: () => streak.destroy(),
+    });
   }
 
   muzzle(x, y, angle) {
+    if (this.motion?.matches) return;
     const flash = this.scene.add.sprite(x, y, 'flash').setRotation(angle).setDepth(depths.effects);
     flash.play('flashAnim');
     flash.once('animationcomplete', () => flash.destroy());
@@ -122,6 +140,7 @@ export class Effects {
   }
 
   trail(x, y, color) {
+    if (this.motion?.matches) return;
     const dot = this.scene.add.image(x, y, 'dust').setTint(color).setAlpha(0.6).setDepth(depths.bullets - 1);
     this.scene.tweens.add({ targets: dot, alpha: 0, scale: 0.3, duration: 160, onComplete: () => dot.destroy() });
   }
@@ -136,6 +155,13 @@ export class Effects {
 
   swing(x, y, angle) {
     const arc = this.scene.add.sprite(x, y, 'swing').setRotation(angle).setDepth(depths.effects);
+    // El arte usa el radio base de combate. Las mejoras ya están en las estadísticas del jugador.
+    arc.setScale(this.scene.player?.stats?.swingRadiusMul ?? 1);
+    if (this.motion?.matches) {
+      arc.setFrame(1).setAlpha(0.8);
+      this.scene.time.delayedCall(160, () => arc.destroy());
+      return;
+    }
     arc.play('swingAnim');
     arc.once('animationcomplete', () => arc.destroy());
   }
@@ -156,6 +182,6 @@ export class Effects {
   }
 
   shake(intensity = 0.008, ms = 120) {
-    this.scene.cameras.main.shake(ms, intensity);
+    if (!this.motion?.matches) this.scene.cameras.main.shake(ms, intensity);
   }
 }

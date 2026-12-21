@@ -1,4 +1,5 @@
 // Objetos del mundo: puertas, balas, propinas, pedestales, alacena, escalera y efectos.
+import { playerTuning } from '../config/constants.js';
 import { pal } from './palette.js';
 
 function drawDoorH(pc, frame, frameColor) {
@@ -37,15 +38,29 @@ const drop = (pc, base, dark, light) => {
 };
 
 function drawFlash(pc, frame) {
-  const r = frame === 0 ? 4.5 : 3;
-  pc.ellipse(6, 6, r, r * 0.8, frame === 0 ? pal.yellow : pal.orange);
-  pc.ellipse(6, 6, r * 0.55, r * 0.45, pal.white);
-  if (frame === 0) pc.line(6, 0, 6, 11, pal.yellow).line(0, 6, 11, 6, pal.yellow);
+  // La boca del arma está en el centro de la textura, orientada hacia +X.
+  const tip = [11, 15, 14, 15][frame];
+  if (frame < 3) {
+    pc.ellipse(8 + frame, 8, 4 - frame, 3 - frame, pal.orange);
+    pc.line(7, 8, tip, 8, pal.yellow).line(7, 7, tip - 2, 7, pal.white);
+    pc.line(8, 6, 11 + frame, 4 - frame, pal.yellow).line(8, 9, 11 + frame, 11 + frame, pal.orange);
+    if (!frame) pc.rect(6, 6, 4, 4, pal.white);
+  } else pc.set(14, 3, pal.orange).set(tip, 8, pal.yellow).set(13, 12, pal.orangeDark);
 }
 
 function drawRing(pc, frame) {
-  const r = 2 + frame * 2.2;
-  for (let a = 0; a < Math.PI * 2; a += 0.12) pc.set(7 + Math.cos(a) * r, 7 + Math.sin(a) * r, frame < 2 ? pal.white : pal.cream);
+  const r = [2, 4, 6, 7, 8][frame];
+  if (frame < 3) {
+    pc.ellipse(9, 9, r, r, frame === 0 ? pal.white : pal.yellow);
+    if (frame > 0) pc.ellipse(9, 9, r - 1, r - 1, 'clear');
+  }
+  for (let i = 0; i < 7; i += 1) {
+    const a = i * Math.PI * 2 / 7 - 0.3;
+    const stop = Math.min(8, r + (i % 2 ? 1 : 3));
+    const inner = frame === 4 ? stop : r - 1;
+    pc.line(8 + inner * Math.cos(a), 8 + inner * Math.sin(a),
+      8 + stop * Math.cos(a), 8 + stop * Math.sin(a), frame < 2 ? pal.white : pal.orangeDark);
+  }
 }
 
 function drawCloset(pc, frame) {
@@ -76,24 +91,43 @@ function drawStairs(pc) {
   pc.outline(pal.ink);
 }
 
+// El filo marca el alcance desde el primer cuadro. El barrido de luz recorre
+// el arco sin rellenar el centro, para dejar visibles las balas que se devuelven.
+const radius = playerTuning.swingRadius;
+const arcCenter = radius + 1;
+
 function drawSwing(pc, frame) {
-  // Media luna de "golpe": se abre en 3 cuadros, del blanco al amarillo.
-  const span = 0.8 + frame * 0.38;
-  const outer = 13 + frame;
-  for (let a = -span; a <= span; a += 0.03) {
-    const thick = Math.round(4 * Math.cos((a / span) * (Math.PI / 2))) + 1;
-    for (let k = 0; k < thick; k += 1) {
-      const r = outer - k;
-      pc.set(16 + Math.cos(a) * r, 16 + Math.sin(a) * r, k < 2 && frame < 2 ? pal.white : pal.yellow);
+  const half = playerTuning.swingArc / 2;
+  const head = [0.14, 0.42, 0.73, 1, 1.25][frame];
+  for (let y = 0; y < pc.height; y += 1) {
+    for (let x = arcCenter; x < pc.width; x += 1) {
+      const dx = x + 0.5 - arcCenter;
+      const dy = y + 0.5 - arcCenter;
+      const t = (Math.atan2(dy, dx) / half + 1) / 2;
+      const inset = radius - Math.hypot(dx, dy);
+      if (t < 0 || t > 1 || inset < 0 || inset > 8) continue;
+      const distance = head - t;
+      const light = Math.max(0, 1 - Math.abs(distance) * (distance > 0 ? 2 : 5));
+      if (frame > 1 && distance > 0.72) continue;
+      const width = (1.5 + 4 * light) * Math.sin(t * Math.PI);
+      if (inset < 1) pc.set(x, y, light > 0.55 ? pal.orangeDark : pal.redDark);
+      else if (inset < 1 + width) pc.set(x, y, inset < 2 || light < 0.2 ? pal.yellow : pal.white);
+      else if (light > 0.25 && inset > 7 && inset < 8) pc.set(x, y, pal.orange);
     }
   }
 }
 
 function drawPoof(pc, frame) {
-  const r = 2.5 + frame * 1.5;
-  [[0, -1], [-1, 1], [1, 1]].forEach(([dx, dy]) => pc.ellipse(8 + dx * r * 0.7, 8 + dy * r * 0.5, r * 0.75, r * 0.7, pal.white));
-  if (frame < 2) pc.ellipse(8, 8, r * 0.5, r * 0.5, pal.cream);
-  pc.outline(frame === 2 ? pal.creamDark : pal.inkSoft);
+  const r = [2, 4, 5, 6, 7][frame];
+  const size = [2.1, 3.1, 2.5, 1.5, 0.8][frame];
+  for (let i = 0; i < 6; i += 1) {
+    const a = i * Math.PI / 3 + frame * 0.15;
+    const x = 8 + Math.cos(a) * r;
+    const y = 8 + Math.sin(a) * r * 0.8;
+    pc.ball(x, y, size, size, { base: pal.white, dark: pal.creamDark });
+  }
+  if (frame < 2) pc.ellipse(8, 8, 3, 3, pal.cream);
+  if (frame < 3) pc.outline(pal.inkSoft);
 }
 
 export const propArt = {
@@ -114,8 +148,8 @@ export const propArt = {
     pc.outline(pal.ink);
   } },
   sauce: { width: 9, height: 9, frames: 1, draw: (pc) => pc.ellipse(4.5, 4.5, 3.2, 3.2, pal.tomato).rect(3, 3, 2, 1, pal.tomatoLight).outline(pal.redDark) },
-  flash: { width: 12, height: 12, frames: 2, draw: drawFlash },
-  ring: { width: 14, height: 14, frames: 3, draw: drawRing },
+  flash: { width: 16, height: 16, frames: 4, draw: drawFlash },
+  ring: { width: 18, height: 18, frames: 5, draw: drawRing },
   // propina girando: de frente, tres cuartos, de canto y tres cuartos del otro lado
   coin: { width: 10, height: 10, frames: 4, draw: (pc, f) => {
     const rx = [3.6, 2.6, 1, 2.6][f];
@@ -167,8 +201,12 @@ export const propArt = {
   } },
   closet: { width: 32, height: 32, frames: 2, draw: drawCloset },
   stairs: { width: 32, height: 32, frames: 1, draw: drawStairs },
-  swing: { width: 32, height: 32, frames: 3, draw: drawSwing },
-  poof: { width: 16, height: 16, frames: 3, draw: drawPoof },
+  swing: { width: arcCenter * 2, height: arcCenter * 2, frames: 5, draw: drawSwing },
+  poof: { width: 16, height: 16, frames: 5, draw: drawPoof },
+  dashStreak: { width: 12, height: 5, frames: 1, draw: (pc) => {
+    pc.rect(3, 0, 8, 1, pal.yellow).rect(7, 0, 5, 1, pal.white);
+    pc.rect(0, 3, 8, 1, pal.orange).rect(5, 3, 4, 1, pal.cream);
+  } },
   shadow: { width: 14, height: 5, frames: 1, draw: (pc) => pc.ellipse(7, 2.5, 7, 2.5, 'rgba(43,29,46,0.35)') },
   shadowBig: { width: 32, height: 9, frames: 1, draw: (pc) => pc.ellipse(16, 4.5, 16, 4.5, 'rgba(43,29,46,0.35)') },
   chunk: { width: 3, height: 3, frames: 1, draw: (pc) => pc.rect(0, 0, 3, 3, pal.white) },
@@ -182,8 +220,8 @@ export const propAnims = [
   { key: 'pedestalShine', texture: 'pedestal', frames: [0, 1], rate: 2, repeat: -1 },
   { key: 'itemHaloSpin', texture: 'itemHalo', frames: [0, 1, 2, 3], rate: 6, repeat: -1 },
   { key: 'puffAnim', texture: 'puff', frames: [0, 1, 2], rate: 6, repeat: 0 },
-  { key: 'swingAnim', texture: 'swing', frames: [0, 1, 2], rate: 30, repeat: 0 },
-  { key: 'poofAnim', texture: 'poof', frames: [0, 1, 2], rate: 14, repeat: 0 },
-  { key: 'flashAnim', texture: 'flash', frames: [0, 1], rate: 30, repeat: 0 },
-  { key: 'ringAnim', texture: 'ring', frames: [0, 1, 2], rate: 24, repeat: 0 },
+  { key: 'swingAnim', texture: 'swing', frames: [0, 1, 2, 3, 4], rate: 25, repeat: 0 },
+  { key: 'poofAnim', texture: 'poof', frames: [0, 1, 2, 3, 4], rate: 20, repeat: 0 },
+  { key: 'flashAnim', texture: 'flash', frames: [0, 1, 2, 3], rate: 32, repeat: 0 },
+  { key: 'ringAnim', texture: 'ring', frames: [0, 1, 2, 3, 4], rate: 30, repeat: 0 },
 ];

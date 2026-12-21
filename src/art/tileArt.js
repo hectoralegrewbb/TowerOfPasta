@@ -10,10 +10,54 @@
 import { pal } from './palette.js';
 import { tiles } from '../config/constants.js';
 
+// Contraste bajo en el suelo para que los brillos no se confundan con proyectiles.
+function mix(a, b, amount) {
+  const rgb = [1, 3, 5].map((start) => {
+    const from = parseInt(a.slice(start, start + 2), 16);
+    const to = parseInt(b.slice(start, start + 2), 16);
+    return Math.round(from + (to - from) * amount).toString(16).padStart(2, '0');
+  });
+  return '#' + rgb.join('');
+}
+
 const grout = (pc, base, t) => {
+  const lit = mix(base, pal.white, 0.24);
+  const shade = mix(base, t.floorLine, 0.55);
+  const alt = base === t.floorB;
   pc.rect(0, 0, 16, 16, base);
+  if (t.island === 'desk') {
+    // Alfombra de la oficina: rombos tejidos, sin juntas de cerámica.
+    const thread = mix(base, pal.cream, 0.065);
+    for (let i = 0; i < 8; i += 2) {
+      pc.set(i, 7 - i, thread).set(8 + i, i, thread);
+      pc.set(7 - i, 15 - i, thread).set(15 - i, 8 + i, thread);
+    }
+    if (alt) pc.rect(7, 7, 2, 2, thread);
+    return;
+  }
   pc.rect(15, 0, 1, 16, t.floorLine).rect(0, 15, 16, 1, t.floorLine);
-  pc.set(1, 1, pal.white).set(2, 1, pal.white).set(1, 2, pal.white);
+  pc.rect(0, 0, 14, 1, lit).rect(0, 1, 1, 12, lit);
+  pc.rect(14, 3, 1, 12, shade).rect(4, 14, 10, 1, shade);
+  switch (t.island) {
+    case 'iceBlock':
+      pc.line(1, 6, 6, 1, lit).line(1, 7, 7, 1, lit).line(4, 7, 7, 4, lit);
+      pc.set(12, 11, shade).set(11, 12, shade);
+      break;
+    case 'counter':
+    case 'stove':
+      pc.rect(1, 1, alt ? 3 : 5, 1, lit).set(1, 2, lit);
+      if (!alt) pc.line(8, 2, 6, 4, lit).line(12, 10, 10, 12, lit);
+      break;
+    case 'shelf':
+      pc.rect(0, 7, 15, 1, shade).rect(0, 8, 15, 1, lit);
+      pc.rect(alt ? 2 : 9, 4, 4, 1, shade).rect(5, 11, 5, 1, shade);
+      break;
+    default:
+      // Piedra y barro: bordes gastados y poros en grupos pequeños.
+      pc.rect(11, 14, 2, 1, base).set(14, 5, base).set(0, 0, shade);
+      pc.rect(alt ? 8 : 3, 4, 2, 1, shade).set(alt ? 11 : 6, 3, shade);
+      pc.rect(alt ? 2 : 10, 11, 2, 1, lit).set(alt ? 5 : 9, 12, shade);
+  }
 };
 
 const islands = {
@@ -168,7 +212,10 @@ const rugs = {
   rug: (pc) => {
     pc.rect(0, 0, 16, 16, pal.red);
     pc.rect(0, 2, 16, 1, pal.yellow).rect(0, 13, 16, 1, pal.yellow);
-    pc.rect(6, 6, 4, 4, pal.yellow).set(7, 7, pal.red).set(8, 8, pal.red);
+    pc.rect(0, 0, 16, 2, pal.redDark).rect(0, 14, 16, 2, pal.redDark);
+    pc.stamp(['...gg...', '..g..g..', '.g.rr.g.', 'g.rYYr.g', 'g.rYYr.g', '.g.rr.g.', '..g..g..', '...gg...'],
+      { g: pal.yellowDark, r: pal.redDark, Y: pal.cream }, 4, 4);
+    pc.rect(0, 7, 2, 2, pal.redDark).rect(14, 7, 2, 2, pal.redDark);
   },
   mat: (pc) => {
     pc.rect(0, 0, 16, 16, pal.blueDark);
@@ -233,14 +280,22 @@ function makeDrawers(t) {
       pc.rect(0, 0, 16, 3, t.wallDark);
       [6, 10].forEach((y) => pc.rect(0, y, 16, 1, t.wallDark));
       [[7, 3, 4], [3, 7, 4], [11, 7, 4], [7, 11, 2]].forEach(([x, y, h]) => pc.rect(x, y, 1, h, t.wallDark));
-      pc.set(2, 4, t.wallLight).set(9, 8, t.wallLight);
+      const edge = mix(t.wall, t.wallLight, 0.38);
+      pc.rect(0, 3, 7, 1, edge).rect(8, 3, 8, 1, edge);
+      pc.rect(4, 7, 7, 1, edge).rect(0, 11, 7, 1, edge).rect(8, 11, 8, 1, edge);
+      pc.set(1, 4, t.wallLight).set(5, 8, t.wallLight);
+      pc.rect(0, 12, 16, 1, t.wallDark);
       pc.rect(0, 13, 16, 3, t.wallTrim);
       pc.rect(0, 15, 16, 1, pal.inkSoft);
     },
     [tiles.wallCap]: (pc) => {
       pc.rect(0, 0, 16, 16, t.wallDark);
       pc.rect(0, 0, 16, 1, t.wall);
-      pc.set(4, 5, t.wall).set(11, 10, t.wall).set(12, 3, pal.inkSoft).set(3, 12, pal.inkSoft);
+      const bevel = mix(t.wallDark, t.wall, 0.55);
+      pc.rect(0, 1, 1, 14, bevel).rect(15, 0, 1, 16, pal.inkSoft).rect(0, 15, 15, 1, pal.inkSoft);
+      pc.rect(2, 2, 12, 12, bevel).rect(3, 3, 11, 11, t.wallDark);
+      pc.rect(3, 3, 2, 1, t.wall).set(3, 4, t.wall);
+      pc.rect(11, 12, 2, 1, pal.inkSoft).set(12, 11, pal.inkSoft);
     },
     [tiles.counter]: islands[t.island],
     [tiles.crate]: crates[t.crate],
@@ -249,11 +304,15 @@ function makeDrawers(t) {
       pc.ellipse(8, 5.5, 5.5, 2, pal.steelDark);
       pc.ellipse(8, 5.8, 4.2, 1.2, pal.orange);
       pc.rect(0, 8, 2, 2, pal.steelDark).rect(14, 8, 2, 2, pal.steelDark);
+      pc.rect(3, 8, 1, 3, pal.white).rect(12, 9, 1, 3, pal.steelDark);
+      pc.rect(5, 13, 6, 1, pal.steelDark).rect(5, 5, 2, 1, pal.yellow).set(9, 6, pal.red);
       pc.outline(pal.ink);
     },
     [tiles.pit]: (pc) => {
       pc.rect(0, 0, 16, 16, pal.pitDeep);
       pc.rect(0, 0, 16, 4, pal.pitRim);
+      pc.rect(0, 0, 16, 1, pal.ink).rect(0, 1, 16, 1, mix(t.floorLine, pal.ink, 0.55));
+      pc.rect(2, 2, 1, 2, pal.ink).rect(10, 2, 1, 2, pal.ink).rect(6, 3, 3, 1, pal.inkSoft);
       pc.rect(0, 4, 16, 1, pal.inkSoft);
       pc.set(3, 9, pal.inkSoft).set(11, 12, pal.inkSoft);
     },
