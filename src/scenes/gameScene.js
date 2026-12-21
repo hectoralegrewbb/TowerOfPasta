@@ -97,6 +97,7 @@ export class GameScene extends Phaser.Scene {
       haptics,
       events: this.bus,
       rng: this.rng,
+      world: this.world,
     });
   }
 

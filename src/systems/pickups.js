@@ -4,8 +4,9 @@ import { depths, fontFamily } from '../config/constants.js';
 import { items, itemPool } from '../data/items.js';
 
 export class Pickups {
-  constructor(scene, { player, effects, sfx, haptics, events, rng }) {
+  constructor(scene, { player, effects, sfx, haptics, events, rng, world }) {
     this.scene = scene;
+    this.world = world;
     this.player = player;
     this.effects = effects;
     this.sfx = sfx;
@@ -37,7 +38,34 @@ export class Pickups {
     } });
   }
 
-  spawnLoot(kind, x, y, fromX = x, fromY = y) {
+  blockedTile(tx, ty) {
+    const { solidLayer, pitLayer } = this.world;
+    return Boolean(solidLayer.getTileAt(tx, ty) || pitLayer.getTileAt(tx, ty));
+  }
+
+  // Lugar libre mas cercano (sin mesada, cajon, pared ni pozo) para que nada caiga donde no se agarra.
+  freeSpot(x, y) {
+    const tx = Math.floor(x / 16);
+    const ty = Math.floor(y / 16);
+    if (!this.blockedTile(tx, ty)) return { x, y };
+    for (let r = 1; r <= 5; r += 1) {
+      let best = null;
+      for (let dy = -r; dy <= r; dy += 1) {
+        for (let dx = -r; dx <= r; dx += 1) {
+          if (Math.max(Math.abs(dx), Math.abs(dy)) !== r || this.blockedTile(tx + dx, ty + dy)) continue;
+          const cx = (tx + dx + 0.5) * 16;
+          const cy = (ty + dy + 0.5) * 16;
+          const d = Math.hypot(cx - x, cy - y);
+          if (!best || d < best.d) best = { x: cx, y: cy, d };
+        }
+      }
+      if (best) return best;
+    }
+    return { x, y };
+  }
+
+  spawnLoot(kind, rawX, rawY, fromX = rawX, fromY = rawY) {
+    const { x, y } = this.freeSpot(rawX, rawY);
     const texture = { coin: 'coin', bill: 'bill', heart: 'croissant' }[kind];
     const sprite = this.group.create(x, y, texture);
     sprite.kind = kind;
@@ -49,7 +77,8 @@ export class Pickups {
     return sprite;
   }
 
-  spawnItem(itemId, x, y, price = 0) {
+  spawnItem(itemId, rawX, rawY, price = 0) {
+    const { x, y } = this.freeSpot(rawX, rawY);
     const item = items[itemId];
     this.scene.add.image(x, y + 8, 'pedestal').setDepth(depths.actorsBase + y);
     const sprite = this.group.create(x, y, item.icon);

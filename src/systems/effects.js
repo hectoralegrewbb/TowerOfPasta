@@ -1,7 +1,9 @@
 // "Jugo" visual: particulas, manchas de salsa, sacudones, textos flotantes y estelas.
 import { depths, fontFamily } from '../config/constants.js';
+import { splatArt, splatKeys, splatColors } from '../art/splatArt.js';
+import { PixelCanvas } from '../art/pixelCanvas.js';
 
-const maxDecals = 70;
+const maxDecals = 90;
 
 export class Effects {
   constructor(scene) {
@@ -35,11 +37,35 @@ export class Effects {
     this.emitter(0xfff6e8).explode(Math.ceil(count / 3), x, y);
   }
 
+  // Textura de mancha pintada con el color del enemigo (se crea una vez por forma y color).
+  splatTexture(key, color) {
+    const name = `${key}_${color.toString(16)}`;
+    if (this.scene.textures.exists(name)) return name;
+    const def = splatArt[key];
+    const pc = new PixelCanvas(def.width, def.height);
+    def.draw(pc, splatColors(color));
+    const texture = this.scene.textures.createCanvas(name, def.width, def.height);
+    pc.drawTo(texture.getContext());
+    texture.refresh();
+    return name;
+  }
+
+  // Manchas al morir: de 1 a 4 (el jefe, mas y al doble), cada una con forma al azar, alrededor
+  // de donde murio. Giros de a 90 grados y escala entera: el pixel art no se deforma.
   decal(x, y, color, size = 1) {
-    const stain = this.scene.add.image(x, y, 'dust').setTint(color).setAlpha(0.55).setDepth(depths.decals);
-    stain.setScale(size * (2 + Math.random()), size * (1.2 + Math.random() * 0.6));
-    this.decals.push(stain);
-    if (this.decals.length > maxDecals) this.decals.shift().destroy();
+    const big = size >= 2;
+    const count = big ? 4 + Math.floor(Math.random() * 3) : 1 + Math.floor(Math.random() * 4);
+    const spread = big ? 22 : 9;
+    for (let i = 0; i < count; i += 1) {
+      const key = splatKeys[Math.floor(Math.random() * splatKeys.length)];
+      const sx = Math.round(x + (i === 0 ? 0 : (Math.random() - 0.5) * 2 * spread));
+      const sy = Math.round(y + (i === 0 ? 0 : (Math.random() - 0.5) * spread));
+      const stain = this.scene.add.image(sx, sy, this.splatTexture(key, color)).setAlpha(0.7).setDepth(depths.decals);
+      stain.setFlip(Math.random() < 0.5, Math.random() < 0.5).setAngle(Math.random() < 0.3 ? 90 : 0);
+      stain.setScale(big && i === 0 ? 2 : 1);
+      this.decals.push(stain);
+    }
+    while (this.decals.length > maxDecals) this.decals.shift().destroy();
   }
 
   dust(x, y, count = 3) {

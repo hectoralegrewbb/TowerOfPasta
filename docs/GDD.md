@@ -113,6 +113,14 @@ Todos los ataques se telegrafían: el enemigo tiembla, cambia de cara o de color
 | 7 | Terraza | Palomas glotonas, parrilla | El Chori Supremo |
 | 8 | Oficina de Don Martino | La verdad de la pasta | Don Martino (¿y la máquina de pasta?) |
 
+## Menú, carga e intro
+
+- **Carga:** una olla hierve y una barra de fideos se llena. Sube rápido hasta ~72% y después va más lenta, con un consejo de juego; mientras tanto se dibuja de verdad todo el arte.
+- **Menú:** solo el nombre del juego sobre una sartén gigante que brilla (destello cada 2,6 s y chispitas). Botones Jugar, Opciones (sonido, vibración, pantalla completa, ver la intro) y FAQ (6 preguntas). Teclado, mouse y dedo.
+- **Intro (solo la primera partida, se puede saltar o repetir):** una mano sostiene el telegrama de despido, lo aprieta; salís en un día de tormenta a buscar respuestas; en la puerta del restaurante hay restos de comida; juntás valor y entrás.
+- **Manchas:** al morir, cada enemigo deja de 1 a 4 manchas de su color (el jefe más y al doble), elegidas entre 6 formas al azar y repartidas alrededor.
+- **Premios:** propinas, medialunas e ítems nunca caen sobre sólidos ni pozos: buscan el piso libre más cercano.
+
 ## Dirección de arte
 
 - Pixel art en todo, sin excepciones (también tipografía e interfaz). Fuente: Press Start 2P.

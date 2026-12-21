@@ -1,5 +1,5 @@
-// Genera todas las texturas (el arte es codigo) y pasa al titulo.
-import { createAllTextures } from '../art/textureFactory.js';
+// Dibuja solo el arte de la pantalla de carga y le pasa la posta: el resto se dibuja mientras carga.
+import { createLoadingTextures } from '../art/textureFactory.js';
 
 export class BootScene extends Phaser.Scene {
   constructor() {
@@ -7,7 +7,7 @@ export class BootScene extends Phaser.Scene {
   }
 
   create() {
-    createAllTextures(this);
-    this.scene.start('title');
+    createLoadingTextures(this);
+    this.scene.start('loading');
   }
 }

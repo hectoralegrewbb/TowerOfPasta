@@ -1,6 +1,8 @@
 import { computeGameWidth, gameHeight, colors, isDebug } from './config/constants.js';
 import { BootScene } from './scenes/bootScene.js';
+import { LoadingScene } from './scenes/loadingScene.js';
 import { TitleScene } from './scenes/titleScene.js';
+import { IntroScene } from './scenes/introScene.js';
 import { GameScene } from './scenes/gameScene.js';
 import { UIScene } from './scenes/uiScene.js';
 import { EndScene } from './scenes/endScene.js';
@@ -23,7 +25,7 @@ async function startGame() {
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
     input: { activePointers: 4 },
     physics: { default: 'arcade', arcade: { gravity: { y: 0 }, debug: isDebug() } },
-    scene: [BootScene, TitleScene, GameScene, UIScene, EndScene],
+    scene: [BootScene, LoadingScene, TitleScene, IntroScene, GameScene, UIScene, EndScene],
   });
   window.game = game; // util para depurar desde la consola
 

@@ -6,6 +6,12 @@ import { iconArt } from './iconArt.js';
 import { kitchenArt, kitchenAnims } from './kitchenArt.js';
 import { freezerArt, freezerAnims } from './freezerArt.js';
 import { drawTile } from './tileArt.js';
+import { menuArt, menuAnims } from './menuArt.js';
+import { introArt, introAnims } from './introArt.js';
+
+// Sets de arte de pisos y escenas nuevas (se agregan aca para que la carga los incluya).
+const extraArt = [introArt];
+const extraAnims = [...introAnims];
 import { tileSize, tileCount } from '../config/constants.js';
 import { floors } from '../data/floors.js';
 
@@ -47,10 +53,23 @@ function registerAnims(scene, list) {
   });
 }
 
-export function createAllTextures(scene) {
-  Object.values(floors).forEach((floor) => registerTileset(scene, floor.tileset, floor.tiles));
-  [characterArt, propArt, iconArt, kitchenArt, freezerArt].forEach((set) => {
-    Object.entries(set).forEach(([key, def]) => registerSheet(scene, key, def));
+// Arte que hace falta para la pantalla de carga (se dibuja antes que todo lo demas).
+export function createLoadingTextures(scene) {
+  Object.entries(menuArt).forEach(([key, def]) => registerSheet(scene, key, def));
+  registerAnims(scene, menuAnims);
+}
+
+// Todo el resto, partido en tareas chicas: la pantalla de carga hace unas pocas por cuadro.
+export function textureJobs(scene) {
+  const jobs = Object.values(floors).map((floor) => () => registerTileset(scene, floor.tileset, floor.tiles));
+  [characterArt, propArt, iconArt, kitchenArt, freezerArt, ...extraArt].forEach((set) => {
+    Object.entries(set).forEach(([key, def]) => jobs.push(() => registerSheet(scene, key, def)));
   });
-  registerAnims(scene, [...characterAnims, ...propAnims, ...kitchenAnims, ...freezerAnims]);
+  jobs.push(() => registerAnims(scene, [...characterAnims, ...propAnims, ...kitchenAnims, ...freezerAnims, ...extraAnims]));
+  return jobs;
+}
+
+export function createAllTextures(scene) {
+  createLoadingTextures(scene);
+  textureJobs(scene).forEach((job) => job());
 }
