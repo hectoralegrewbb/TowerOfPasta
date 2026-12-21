@@ -216,5 +216,67 @@ Object.assign(enemies, {
   },
 });
 
+// ---------- Piso 4: La Panadería ----------
+Object.assign(enemies, {
+  baguette: {
+    name: 'Baguette Lancera',
+    texture: 'baguette',
+    anim: 'baguetteHop',
+    behavior: 'lancer',
+    hp: 5,
+    speed: 44,
+    windupMs: 700,
+    lungeMs: 520,
+    lungeSpeed: 250,
+    shotSpeed: 70,
+    contactDamage: 1,
+    body: { w: 8, h: 8, offsetX: 2, offsetY: 17 },
+    color: 0xe0a24a,
+    cost: 2,
+  },
+  tostadora: {
+    name: 'Tostadora',
+    texture: 'tostadora',
+    anim: 'tostadoraIdle',
+    behavior: 'toaster',
+    hp: 5,
+    speed: 30,
+    shotSpeed: 75,
+    shotEveryMs: 2900,
+    contactDamage: 1,
+    body: { w: 16, h: 8, offsetX: 2, offsetY: 10 },
+    color: 0xd7dde5,
+    cost: 2,
+  },
+  bolaFraile: {
+    name: 'Bola de Fraile',
+    texture: 'bolaFraile',
+    anim: 'bolaFloat',
+    behavior: 'sugarShooter',
+    hp: 4,
+    speed: 54,
+    shotSpeed: 120,
+    shotEveryMs: 2500,
+    grains: 5,
+    contactDamage: 1,
+    body: { w: 11, h: 9, offsetX: 2, offsetY: 4 },
+    color: 0xb0683a,
+    cost: 2,
+  },
+  pizza: {
+    name: 'La Pizza de Muzzarella',
+    texture: 'pizza',
+    anim: 'pizzaIdle',
+    behavior: 'pizzaBoss',
+    hp: 115,
+    speed: 30,
+    contactDamage: 1,
+    body: { w: 36, h: 20, offsetX: 6, offsetY: 20 },
+    color: 0xfff0c2,
+    isBoss: true,
+    cost: 0,
+  },
+});
+
 // Cuantos "puntos" de enemigos entran en un cuarto segun el piso (cost de cada enemigo)
 export const roomBudget = (floor) => ({ min: 3 + floor, max: 4 + floor, maxCount: 7 });

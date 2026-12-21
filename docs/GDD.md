@@ -98,6 +98,17 @@ El piso suma dos reglas de frío:
 | Cubito de Hielo | Patina hacia vos y se pasa de largo; al romperse se parte en dos cubitos chicos y suelta 4 esquirlas en X |
 | Jefe: El Pollo Congelado | Fase 1, dentro del bloque de hielo: patina por el cuarto como un tejo dejando hielo, anillos de carámbanos con un hueco para pasar y soplido de escarcha. A la mitad de la vida se le rompe el hielo (anillo de esquirlas) y, descongelado, va más rápido y suma abanicos de plumas que se curvan y llama cubitos |
 
+**Piso 4, La Panadería** (baldosa de barro, hornos de ladrillo, canastos de pan, tablas enharinadas)
+
+Regla del piso: **rejillas del horno** en el piso. Cada tanto se ponen rojas y parpadean (aviso) y largan una llamarada que quema si estás encima.
+
+| Enemigo | Ataque propio |
+|---|---|
+| Baguette Lancera | Se inclina apuntando (línea de puntos) y se tira como una lanza; en el camino suelta migas para los costados |
+| Tostadora | Baja la palanca y saltan dos tostadas que caen donde estás (marca roja en el piso); al caer largan un anillo de migas |
+| Bola de Fraile | Escupe un abanico de azúcar que se frena en el aire, espera y sale de nuevo directo hacia vos |
+| Jefe: La Pizza de Muzzarella | Porciones que salen girando y vuelven como boomerang, lluvia de aceitunas con marca, latigazo de muzza en abanico. Furiosa: anillos de pepperoni con hueco, latigazos cruzados y llama tostadoras |
+
 Todos los ataques se telegrafían: el enemigo tiembla, cambia de cara o de color antes de tirar.
 
 ## Los 8 pisos (propuesta)
@@ -107,7 +118,7 @@ Todos los ataques se telegrafían: el enemigo tiembla, cambia de cara o de color
 | 1 | El Salón | Banana, cebolla, albóndiga (hecho) | Pomodoro Furioso (hecho) |
 | 2 | La Cocina | Ají Picante, Ñoquis, Huevo Frito (hecho) | La Olla a Presión (hecho) |
 | 3 | Cámara frigorífica | Helado, Langostino, Cubito de Hielo (hecho) | El Pollo Congelado (hecho) |
-| 4 | Panadería y horno | Medialunas voladoras, baguettes | La Pizza de Muzzarella Gigante |
+| 4 | Panadería y horno | Baguette, Tostadora, Bola de Fraile (hecho; la medialuna quedó como cura para no confundir) | La Pizza de Muzzarella (hecho) |
 | 5 | Bodega | Corchos que rebotan, uvas en racimo | El Barril |
 | 6 | Despensa | Fideos secos, latas | La Lasaña de 8 Capas |
 | 7 | Terraza | Palomas glotonas, parrilla | El Chori Supremo |

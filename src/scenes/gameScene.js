@@ -16,6 +16,7 @@ import { Hazards } from '../systems/hazards.js';
 import { floors, lastFloor } from '../data/floors.js';
 import { items } from '../data/items.js';
 import { Targeting } from '../systems/targeting.js';
+import { Telegraphs } from '../systems/telegraphs.js';
 
 export class GameScene extends Phaser.Scene {
   constructor() {
@@ -57,6 +58,7 @@ export class GameScene extends Phaser.Scene {
       spawnStairs: (x, y) => this.spawnStairs(x, y),
       theme: this.theme,
       hazards: this.hazards,
+      telegraphs: this.telegraphs,
     });
     if (carry) Object.assign(this.director.stats, carry.totals);
     this.inputController = new InputController(this);
@@ -89,7 +91,8 @@ export class GameScene extends Phaser.Scene {
       events: this.bus,
     });
     this.combat.attach(this.world, this.player);
-    this.hazards = new Hazards(this, this.player);
+    this.hazards = new Hazards(this, this.player, { onHurt: () => this.combat.onPlayerHurt() });
+    this.telegraphs = new Telegraphs(this);
     this.pickups = new Pickups(this, {
       player: this.player,
       effects: this.effects,
@@ -101,17 +104,19 @@ export class GameScene extends Phaser.Scene {
     });
   }
 
-  // Piso 3: charcos de hielo fijos en los cuartos de pelea (lejos de las puertas).
+  // Peligros fijos del piso en los cuartos de pelea (lejos de las puertas y del centro de entrada):
+  // piso 3 charcos de hielo, piso 4 rejillas del horno.
   placeFloorIce() {
-    const spec = this.theme.icePatches;
-    if (!spec) return;
-    this.world.rooms.filter((r) => r.type === 'enemy' || r.type === 'boss').forEach((room) => {
-      const cells = room.layout.openCells.filter(([x, y]) => x > 3 && x < 18 && y > 2 && y < 10);
-      const count = room.type === 'boss' ? spec.max : this.rng.int(spec.min, spec.max);
-      this.rng.shuffle(cells).slice(0, count).forEach(([x, y]) => {
-        this.hazards.ice(room.originX + (x + 0.5) * 16, room.originY + (y + 0.5) * 16, { permanent: true });
+    const place = (spec, make) => {
+      if (!spec) return;
+      this.world.rooms.filter((r) => r.type === 'enemy' || r.type === 'boss').forEach((room) => {
+        const cells = room.layout.openCells.filter(([x, y]) => x > 3 && x < 18 && y > 2 && y < 10 && !(x > 8 && x < 13 && y > 4 && y < 8));
+        const count = room.type === 'boss' ? spec.max : this.rng.int(spec.min, spec.max);
+        this.rng.shuffle(cells).slice(0, count).forEach(([x, y]) => make(room.originX + (x + 0.5) * 16, room.originY + (y + 0.5) * 16));
       });
-    });
+    };
+    place(this.theme.icePatches, (x, y) => this.hazards.ice(x, y, { permanent: true }));
+    place(this.theme.heatVents, (x, y) => this.hazards.vent(x, y));
   }
 
   createColliders() {

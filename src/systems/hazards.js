@@ -2,6 +2,7 @@
 //   yema (piso 2): charco pegajoso que frena. Dura unos segundos y se seca.
 //   hielo (piso 3): charco que resbala (patinas y te cuesta frenar). Los del cuarto son fijos;
 //   los que dejan el helado y el jefe se derriten.
+//   rejillas del horno (piso 4): se ponen rojas (aviso) y largan una llamarada que quema.
 import { depths } from '../config/constants.js';
 
 const kinds = {
@@ -9,12 +10,49 @@ const kinds = {
   ice: { texture: 'icePatch', rx: 17, ry: 7.5, lifeMs: 7000 },
 };
 const maxTemporary = 12;
+const vent = { idleMs: 2600, glowMs: 700, fireMs: 900 };
+const ventCycle = vent.idleMs + vent.glowMs + vent.fireMs;
 
 export class Hazards {
-  constructor(scene, player) {
+  constructor(scene, player, { onHurt } = {}) {
     this.scene = scene;
     this.player = player;
+    this.onHurt = onHurt;
     this.patches = [];
+    this.vents = [];
+  }
+
+  vent(x, y) {
+    const grate = this.scene.add.sprite(x, y, 'heatVent', 0).setDepth(depths.decals + 1);
+    const fire = this.scene.add.sprite(x, y + 6, 'ventFire').setOrigin(0.5, 1).setVisible(false);
+    fire.setDepth(depths.actorsBase + y + 6);
+    this.vents.push({ grate, fire, x, y, offset: Math.floor(Math.random() * ventCycle), state: 'idle' });
+  }
+
+  updateVents(time) {
+    const p = this.player;
+    this.vents.forEach((v) => {
+      const t = (time + v.offset) % ventCycle;
+      let state = 'idle';
+      if (t > vent.idleMs + vent.glowMs) state = 'fire';
+      else if (t > vent.idleMs) state = 'glow';
+      if (state !== v.state) {
+        v.state = state;
+        v.grate.setFrame(state === 'idle' ? 0 : state === 'glow' ? 1 : 2);
+        v.fire.setVisible(state === 'fire');
+        if (state === 'fire') {
+          v.fire.play('ventFlames');
+          if (this.nearPlayer(v, 120)) this.scene.sfx.play('fuse');
+        }
+      }
+      if (state === 'glow') v.grate.setFrame(Math.floor(time / 90) % 2 ? 1 : 2); // parpadea: aviso
+      if (state === 'fire' && !p.isDead && this.nearPlayer(v, 0) && p.hurt(1, v.x, v.y + 8) && this.onHurt) this.onHurt();
+    });
+  }
+
+  nearPlayer(v, extra) {
+    const p = this.player;
+    return Math.abs(p.x - v.x) < 10 + extra && Math.abs(p.y - (v.y + 4)) < 9 + extra;
   }
 
   puddle(x, y) {
@@ -61,5 +99,6 @@ export class Hazards {
     });
     p.slowed = slowed && !p.isDashing;
     p.onIce = onIce;
+    if (this.vents.length) this.updateVents(time);
   }
 }

@@ -1,11 +1,13 @@
 // Comportamientos de enemigos (patron estrategia). Cada uno recibe el enemigo y el contexto
 // y expone update(time, delta). Agregar un enemigo nuevo = agregar una funcion aca.
 import { pomodoroBoss } from './pomodoroBoss.js';
-import { angleTo, distTo, moveAngle } from './steering.js';
+import { angleTo, distTo, moveAngle, keepInside } from './steering.js';
 import { kitchenBehaviors } from './kitchenBehaviors.js';
 import { ollaBoss } from './ollaBoss.js';
 import { freezerBehaviors } from './freezerBehaviors.js';
 import { polloBoss } from './polloBoss.js';
+import { bakeryBehaviors } from './bakeryBehaviors.js';
+import { pizzaBoss } from './pizzaBoss.js';
 
 
 // Persigue, y de cerca se agacha y se tira encima (telegrafiado).
@@ -115,7 +117,7 @@ function shooter(enemy, ctx) {
       let move = angle + strafe * Math.PI * 0.5;
       if (dist < 85) move = angle + Math.PI;
       else if (dist > 160) move = angle;
-      moveAngle(enemy, move, def.speed);
+      moveAngle(enemy, keepInside(enemy, move), def.speed);
       if (time > nextShotAt && !player.isDead) {
         windupUntil = time + 420;
         enemy.anims.stop();
@@ -154,4 +156,4 @@ function bouncer(enemy, ctx) {
   };
 }
 
-export const behaviors = { chaser, shooter, bouncer, pomodoroBoss, ollaBoss, polloBoss, ...kitchenBehaviors, ...freezerBehaviors };
+export const behaviors = { chaser, shooter, bouncer, pomodoroBoss, ollaBoss, polloBoss, pizzaBoss, ...kitchenBehaviors, ...freezerBehaviors, ...bakeryBehaviors };

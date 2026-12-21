@@ -8,10 +8,12 @@ import { freezerArt, freezerAnims } from './freezerArt.js';
 import { drawTile } from './tileArt.js';
 import { menuArt, menuAnims } from './menuArt.js';
 import { introArt, introAnims } from './introArt.js';
+import { fxArt } from './fxArt.js';
+import { bakeryArt, bakeryAnims } from './bakeryArt.js';
 
 // Sets de arte de pisos y escenas nuevas (se agregan aca para que la carga los incluya).
-const extraArt = [introArt];
-const extraAnims = [...introAnims];
+const extraArt = [introArt, fxArt, bakeryArt];
+const extraAnims = [...introAnims, ...bakeryAnims];
 import { tileSize, tileCount } from '../config/constants.js';
 import { floors } from '../data/floors.js';
 

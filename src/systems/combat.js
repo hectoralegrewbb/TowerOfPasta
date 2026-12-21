@@ -128,7 +128,9 @@ export class Combat {
     bullet.trail = opts.trail || false;
     bullet.speed = speed;
     bullet.born = this.scene.time.now;
-    bullet.motion = opts.motion || null;
+    // cada bala lleva su copia del movimiento (algunos guardan estado, como stopGo y wave)
+    bullet.motion = opts.motion ? JSON.parse(JSON.stringify({ ...opts.motion, boomerang: null })) : null;
+    if (bullet.motion && opts.motion.boomerang) bullet.motion.boomerang = opts.motion.boomerang;
     bullet.onEnd = opts.onEnd || null;
     bullet.bounces = opts.bounces || 0;
     bullet.effect = opts.effect || null;
@@ -155,6 +157,33 @@ export class Combat {
         v.setToPolar(turned, Math.min(bullet.speed * 1.25, v.length() + 260 * dt));
         if (Phaser.Math.Distance.Between(bullet.x, bullet.y, owner.centerX, owner.centerY) < 10) this.killBullet(bullet, false, false);
       }
+    }
+    if (m.stopGo) {
+      // frena hasta quedar quieta, espera y sale de nuevo apuntando al cocinero
+      const s = m.stopGo;
+      const age = time - bullet.born;
+      if (age < s.stopMs) v.setLength(Math.max(0, bullet.speed * (1 - age / s.stopMs)));
+      else if (age < s.stopMs + s.pauseMs) v.set(0, 0);
+      else if (!s.launched) {
+        s.launched = true;
+        const a = Phaser.Math.Angle.Between(bullet.x, bullet.y, this.player.centerX, this.player.centerY);
+        v.setToPolar(a, s.speed);
+      }
+    }
+    if (m.wave) {
+      // ola: avanza derecho y se mueve de costado en zigzag
+      const w = m.wave;
+      if (!w.base) w.base = { angle: Math.atan2(v.y, v.x), speed: v.length() };
+      const age = (time - bullet.born) / 1000;
+      const side = Math.cos(age * w.freq + (w.phase || 0)) * w.amp * w.freq;
+      const a = w.base.angle;
+      v.set(Math.cos(a) * w.base.speed - Math.sin(a) * side, Math.sin(a) * w.base.speed + Math.cos(a) * side);
+    }
+    if (m.home) {
+      // gira de a poco hacia el cocinero
+      const now = Math.atan2(v.y, v.x);
+      const want = Phaser.Math.Angle.Between(bullet.x, bullet.y, this.player.centerX, this.player.centerY);
+      v.setToPolar(Phaser.Math.Angle.RotateTo(now, want, m.home * dt), v.length());
     }
     if (m.spin) bullet.rotation += m.spin * dt;
   }

@@ -2,6 +2,7 @@
 // Salon: baldosas calidas, azulejo rojo, mesadas y cajones de tomate.
 // Cocina: baldosas frias, azulejo blanco con guarda azul, hornallas y bolsas de harina.
 // Camara frigorifica: chapa celeste escarchada, bloques de hielo, cajas de pescado y rejillas.
+// Panaderia: baldosa de barro, horno de ladrillo, canastos de pan y tablas enharinadas.
 import { pal } from './palette.js';
 import { tiles } from '../config/constants.js';
 
@@ -41,6 +42,14 @@ const islands = {
     pc.line(11, 10, 12, 13, '#4f9ccc').line(12, 13, 10, 15, '#4f9ccc');
     pc.rect(0, 1, 1, 15, '#4f9ccc').rect(15, 1, 1, 15, '#4f9ccc').rect(0, 0, 16, 1, '#4f9ccc');
   },
+  oven: (pc) => {
+    // horno de barro y ladrillo con la boca encendida
+    pc.rect(0, 2, 16, 14, '#b4532a');
+    for (let y = 4; y < 16; y += 3) pc.rect(0, y, 16, 1, '#7a3418');
+    pc.ellipse(8, 11, 5, 4, pal.ink).ellipse(8, 12, 3.5, 2.5, pal.orange).set(8, 12, pal.yellow).set(7, 13, pal.yellow);
+    pc.rect(0, 2, 16, 1, '#e08850');
+    pc.rect(0, 1, 1, 15, pal.ink).rect(15, 1, 1, 15, pal.ink).rect(0, 0, 16, 1, pal.ink).rect(0, 15, 16, 1, pal.ink);
+  },
 };
 
 const crates = {
@@ -76,6 +85,14 @@ const crates = {
     pc.set(3, 7, pal.white).set(12, 8, '#bfe8ff');
     pc.outline(pal.ink);
   },
+  breadBasket: (pc) => {
+    // canasto de mimbre con panes
+    [[5, 5], [10, 4], [8, 7]].forEach(([x, y]) => pc.ellipse(x, y, 3.5, 2.2, '#e0a24a').set(x - 1, y - 1, '#ffd38a'));
+    pc.rect(1, 8, 14, 7, pal.brownLight);
+    for (let x = 2; x < 15; x += 3) pc.rect(x, 8, 1, 7, pal.brown);
+    pc.rect(1, 8, 14, 1, pal.brown).rect(1, 14, 14, 1, pal.brownDark);
+    pc.outline(pal.ink);
+  },
 };
 
 const rugs = {
@@ -95,6 +112,12 @@ const rugs = {
     for (let x = 1; x < 16; x += 3) pc.rect(x, 1, 1, 14, pal.inkSoft);
     pc.rect(0, 0, 16, 1, pal.steel).rect(0, 15, 16, 1, pal.inkSoft);
     pc.set(4, 4, '#e8f8ff').set(10, 11, '#e8f8ff');
+  },
+  flourBoard: (pc) => {
+    // tabla de madera con harina
+    pc.rect(0, 0, 16, 16, '#c98a4e');
+    [4, 9, 14].forEach((y) => pc.rect(0, y, 16, 1, '#a86a34'));
+    pc.ellipse(7, 7, 4, 2.5, '#fff2d6').set(12, 11, '#fff2d6').set(3, 13, '#fff2d6');
   },
 };
 

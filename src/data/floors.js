@@ -65,7 +65,30 @@ export const floors = {
     // charcos de hielo fijos por cuarto de pelea: resbalan (el cocinero patina)
     icePatches: { min: 1, max: 3 },
   },
+  4: {
+    name: 'La Panadería',
+    tileset: 'tiles4',
+    tiles: {
+      floorA: '#e3a878',
+      floorB: '#d39466',
+      floorLine: '#b9784c',
+      stain: ['#e9b88a', '#f0c896'],
+      wall: '#b4532a',
+      wallDark: '#7a3418',
+      wallLight: '#e08850',
+      wallTrim: '#3a2416',
+      doorLine: '#e9b88a',
+      island: 'oven',
+      crate: 'breadBasket',
+      rug: 'flourBoard',
+    },
+    enemyPool: ['baguette', 'tostadora', 'bolaFraile'],
+    boss: 'pizza',
+    bossTitle: 'LA PIZZA DE MUZZARELLA',
+    // rejillas del horno en el piso: se ponen rojas y largan una llamarada
+    heatVents: { min: 1, max: 2 },
+  },
 };
 
 // Ultimo piso construido hasta ahora (al vencer su jefe termina la partida del prototipo).
-export const lastFloor = 3;
+export const lastFloor = 4;

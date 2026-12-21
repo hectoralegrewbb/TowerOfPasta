@@ -1,6 +1,6 @@
 // Comportamientos del piso 3 (La Cámara Frigorífica). El frío es el tema: escarcha que congela,
 // hielo que resbala y enemigos que patinan.
-import { angleTo, distTo, moveAngle } from './steering.js';
+import { angleTo, distTo, moveAngle, keepInside } from './steering.js';
 
 // Helado: se mantiene lejos y revolea una bocha que cae donde estabas. Al caer deja hielo
 // en el piso y suelta un anillo de escarcha (tres copos seguidos te congelan).
@@ -50,7 +50,7 @@ function scooper(enemy, ctx) {
       let move = angle + strafe * Math.PI * 0.5;
       if (dist < 90) move = angle + Math.PI;
       else if (dist > 170) move = angle;
-      moveAngle(enemy, move, def.speed);
+      moveAngle(enemy, keepInside(enemy, move), def.speed);
       if (time > nextShotAt && !player.isDead) {
         windupUntil = time + 520;
         enemy.anims.stop();

@@ -23,6 +23,7 @@ export class RoomDirector {
       sfx: services.sfx,
       events: services.events,
       hazards: services.hazards,
+      telegraphs: services.telegraphs,
       spawnMinion: (id, x, y) => this.spawnEnemy(enemyDefs[id], x, y, 150),
       countMinions: () => this.aliveEnemies().filter((e) => !e.def.isBoss).length,
       killMinions: () => this.aliveEnemies().filter((e) => !e.def.isBoss).forEach((e) => {
@@ -235,6 +236,7 @@ export class RoomDirector {
     this.stats.roomsCleared += 1;
     setDoorsClosed(room, false);
     this.s.combat.clearEnemyBullets();
+    this.s.telegraphs.clear();
     this.s.sfx.play('clear');
     this.s.haptics.play('clear');
     const cx = room.originX + roomWidth / 2;
