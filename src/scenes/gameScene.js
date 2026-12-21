@@ -204,7 +204,8 @@ export class GameScene extends Phaser.Scene {
     this.cameras.main.fadeOut(350, 26, 18, 32);
     this.time.delayedCall(380, () => {
       this.scene.stop('ui');
-      this.scene.restart({ floor: this.floorNumber + 1, carry });
+      // escena corta de la escalera hacia el piso nuevo; despues arranca el piso con lo que traes
+      this.scene.start('climb', { floor: this.floorNumber + 1, carry });
     });
   }
 

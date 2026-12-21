@@ -7,6 +7,7 @@ import { GameScene } from './scenes/gameScene.js';
 import { UIScene } from './scenes/uiScene.js';
 import { EndScene } from './scenes/endScene.js';
 import { FinaleScene } from './scenes/finaleScene.js';
+import { ClimbScene } from './scenes/climbScene.js';
 import { installTouchGuard } from './systems/touchGuard.js';
 import { touchState } from './systems/touchState.js';
 
@@ -28,7 +29,7 @@ async function startGame() {
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
     input: { activePointers: 4 },
     physics: { default: 'arcade', arcade: { gravity: { y: 0 }, debug: isDebug() } },
-    scene: [BootScene, LoadingScene, TitleScene, IntroScene, GameScene, UIScene, FinaleScene, EndScene],
+    scene: [BootScene, LoadingScene, TitleScene, IntroScene, GameScene, UIScene, ClimbScene, FinaleScene, EndScene],
   });
   window.game = game; // util para depurar desde la consola
   installTouchGuard(game);
