@@ -2,7 +2,7 @@
 // crecen, criticos, quemado y enfriado en los enemigos, escudo de la tabla, curar al limpiar,
 // fuego del dash, ravioli mascota y las sinergias. Combat y el director le avisan lo que pasa.
 import { depths } from '../config/constants.js';
-import { items } from '../data/items.js';
+import { items, addArmor, maxArmor } from '../data/items.js';
 import { synergies } from '../data/synergies.js';
 
 const burnTickMs = 450;
@@ -28,6 +28,10 @@ export class Perks {
     events.on('enemy:killed', (enemy) => this.onEnemyKilled(enemy));
     events.on('room:locked', () => this.rechargeShield());
     events.on('room:cleared', () => this.onRoomCleared());
+    events.on('player:armorHit', () => {
+      this.effects.floatText(this.player.centerX, this.player.centerY - 22, '¡Tapa!', '#d7dde5', 8);
+      this.effects.burst(this.player.centerX, this.player.centerY, 0xd7dde5, 8);
+    });
     events.on('player:blocked', () => {
       this.effects.floatText(this.player.centerX, this.player.centerY - 22, '¡Tabla!', '#d68c55', 8);
       this.effects.burst(this.player.centerX, this.player.centerY, 0xd68c55, 8);
@@ -120,15 +124,39 @@ export class Perks {
 
   // ---------- cocinero ----------
   rechargeShield() {
-    this.player.shieldCharges = this.stats.roomShield ? 1 : 0;
+    this.player.shieldCharges = this.stats.roomShield ? Math.max(1, this.stats.roomShieldCharges || 0) : 0;
   }
 
   onRoomCleared() {
     this.rechargeShield();
+    this.regenArmor();
     const s = this.stats;
     if (s.clearHeal && Math.random() < s.clearHeal && this.player.heal(1)) {
       this.effects.floatText(this.player.centerX, this.player.centerY - 20, 'Mate: +½', '#ff7eb6', 8);
       this.sfx.play('heal');
+    }
+  }
+
+  // Papel aluminio: al limpiar un cuarto, chance de sumar medio escudo.
+  regenArmor() {
+    const s = this.stats;
+    if (!s.armorRegen || s.armor >= maxArmor || Math.random() >= s.armorRegen) return;
+    addArmor(s, 1);
+    this.effects.floatText(this.player.centerX, this.player.centerY - 30, 'Escudo +½', '#d7dde5', 8);
+    this.sfx.play('deflect');
+  }
+
+  // Olla a presion: aviso al entrar al limite y chispas rojas mientras dura.
+  updateRage(time) {
+    const raging = this.player.isRaging();
+    if (raging && !this.wasRaging) {
+      this.effects.floatText(this.player.centerX, this.player.centerY - 30, '¡AL LÍMITE!', '#ff4d4d', 8);
+      this.effects.shake(0.004, 120);
+    }
+    this.wasRaging = raging;
+    if (raging && time >= (this.nextRageSparkAt || 0)) {
+      this.nextRageSparkAt = time + 140;
+      this.effects.burst(this.player.centerX + Phaser.Math.Between(-5, 5), this.player.centerY - 4, 0xff4d4d, 1);
     }
   }
 
@@ -209,7 +237,7 @@ export class Perks {
         const enemy = this.combat.enemies.getChildren().find((e) => !e.isDead && Math.abs(e.centerX - x) < 10 && Math.abs(e.centerY - y) < 10);
         if (enemy) {
           pet.nextBiteAt = time + 450;
-          enemy.takeDamage(0.6 * this.stats.damageMul, a, 60, 'pet');
+          enemy.takeDamage(0.6 * this.player.powerMul(), a, 60, 'pet');
         }
       }
     });
@@ -220,5 +248,6 @@ export class Perks {
     this.updateStatuses(time);
     this.updateDashFire(time);
     this.updatePets(time, dt);
+    this.updateRage(time);
   }
 }

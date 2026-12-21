@@ -104,7 +104,7 @@ export class Combat {
     const extra = player.stats.extraShots || 0; // el colador suma tiros mas chicos
     const count = w.count + extra;
     const spread = w.spread + extra * 0.14;
-    const shotDamage = w.damage * player.stats.damageMul * (extra ? 0.7 : 1);
+    const shotDamage = w.damage * player.powerMul() * (extra ? 0.7 : 1);
     for (let i = 0; i < count; i += 1) {
       const t = count > 1 ? i / (count - 1) - 0.5 : 0;
       const a = angle + t * spread + (Math.random() - 0.5) * (count > 1 ? 0.08 : w.spread);
@@ -291,7 +291,7 @@ export class Combat {
     let landed = false;
     this.enemies.getChildren().forEach((enemy) => {
       if (enemy.isDead || !inArc(enemy.centerX, enemy.centerY, enemy.body.width / 2)) return;
-      enemy.takeDamage(tune.swingDamage * player.stats.damageMul * player.stats.swingMul, angle, 330, 'swing');
+      enemy.takeDamage(tune.swingDamage * player.powerMul() * player.stats.swingMul, angle, 330, 'swing');
       landed = true;
     });
     this.enemyBullets.getChildren().forEach((bullet) => {
@@ -302,7 +302,7 @@ export class Combat {
       const back = this.spawnBullet(this.playerBullets, x, y, 'oilDrop', angle, 270, 700);
       if (!back) return;
       back.setTint(0xffd23f);
-      back.damage = 2 * player.stats.damageMul * player.stats.deflectMul;
+      back.damage = 2 * player.powerMul() * player.stats.deflectMul;
       back.knockback = 90;
       back.pierce = false;
       back.hitSet = new Set();

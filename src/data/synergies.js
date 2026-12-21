@@ -1,3 +1,5 @@
+import { addArmor } from './items.js';
+
 // Sinergias: dos items que juntos dan un bonus extra (aparece un cartel "¡SINERGIA!").
 // needs son ids de items.js; apply modifica las stats del cocinero una sola vez.
 export const synergies = [
@@ -86,6 +88,34 @@ export const synergies = [
     desc: 'Un segundo ravioli te cuida',
     apply: (s) => {
       s.pets += 1;
+    },
+  },
+  {
+    id: 'todoONada',
+    name: 'A todo o nada',
+    needs: ['ajiDiablo', 'ollaPresion'],
+    desc: 'Al límite pegás casi el triple',
+    apply: (s) => {
+      s.rageMul = Math.max(s.rageMul, 2.8);
+    },
+  },
+  {
+    id: 'blindada',
+    name: 'Cocina blindada',
+    needs: ['tapaOlla', 'tabla'],
+    desc: '+1 escudo y la tabla frena 2 golpes por cuarto',
+    apply: (s) => {
+      addArmor(s, 2);
+      s.roomShieldCharges = 2;
+    },
+  },
+  {
+    id: 'domingo',
+    name: 'Almuerzo de domingo',
+    needs: ['guiso', 'bife'],
+    desc: 'Cada piso nuevo arrancás con la vida llena',
+    apply: (s) => {
+      s.floorHeal = true;
     },
   },
 ];

@@ -209,6 +209,7 @@ export class GameScene extends Phaser.Scene {
   applyCarry(carry) {
     const p = this.player;
     Object.assign(p.stats, carry.stats);
+    if (p.stats.floorHeal) p.stats.hp = p.stats.maxHp; // sinergia almuerzo de domingo
     p.coins = carry.coins;
     p.weaponId = carry.weaponId;
     p.inventory = carry.inventory.filter(Boolean).map((id) => items[id]);
@@ -251,6 +252,7 @@ export class GameScene extends Phaser.Scene {
     return {
       hp: p.stats.hp,
       maxHp: p.stats.maxHp,
+      armor: p.stats.armor || 0,
       coins: p.coins,
       weapon: p.weapon,
       dashPct: p.dashCooldownPct(this.time.now),

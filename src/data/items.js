@@ -1,6 +1,18 @@
 // Items de cocina. kind 'weapon' cambia el arma; 'passive' modifica stats; 'heal' cura al tocarlo.
 // apply recibe las stats del jugador y las modifica (sin tocar otras cosas).
 
+// La vida nunca baja de 1 corazon por un item; si estabas lleno, quedas lleno con el nuevo tope.
+function loseHearts(s, hearts) {
+  s.maxHp = Math.max(2, s.maxHp - hearts * 2);
+  s.hp = Math.min(s.hp, s.maxHp);
+}
+
+// El escudo (en medios, como la vida) tiene tope de 3 tapitas.
+export const maxArmor = 6;
+export function addArmor(s, halves) {
+  s.armor = Math.min(maxArmor, (s.armor || 0) + halves);
+}
+
 export const items = {
   pimentero: {
     name: 'Pimentero',
@@ -227,6 +239,82 @@ export const items = {
     price: 11,
     apply: (s) => {
       s.pets += 1;
+    },
+  },
+  // ---------- vida, escudo y riesgo ----------
+  guiso: {
+    name: 'Guiso de la abuela',
+    desc: '+1 corazón y te cura todo',
+    icon: 'iconGuiso',
+    kind: 'passive',
+    price: 12,
+    apply: (s) => {
+      s.maxHp += 2;
+      s.hp = s.maxHp;
+    },
+  },
+  bife: {
+    name: 'Bife de chorizo',
+    desc: '+2 corazones, pero vas más lento',
+    icon: 'iconBife',
+    kind: 'passive',
+    price: 11,
+    apply: (s) => {
+      s.maxHp += 4;
+      s.hp += 4;
+      s.speedMul *= 0.88;
+    },
+  },
+  tapaOlla: {
+    name: 'Tapa de olla',
+    desc: '+1 corazón de escudo: se gasta antes que la vida',
+    icon: 'iconTapaOlla',
+    kind: 'passive',
+    price: 9,
+    apply: (s) => addArmor(s, 2),
+  },
+  aluminio: {
+    name: 'Papel aluminio',
+    desc: 'Al limpiar un cuarto, a veces ganás ½ escudo',
+    icon: 'iconAluminio',
+    kind: 'passive',
+    price: 8,
+    apply: (s) => {
+      s.armorRegen += 0.4;
+      addArmor(s, 1);
+    },
+  },
+  ajiDiablo: {
+    name: 'Ají del diablo',
+    desc: '-1 corazón, pero +50% de daño',
+    icon: 'iconAjiDiablo',
+    kind: 'passive',
+    price: 6,
+    apply: (s) => {
+      loseHearts(s, 1);
+      s.damageMul *= 1.5;
+    },
+  },
+  recetario: {
+    name: 'Receta de la nonna',
+    desc: '-2 corazones, disparás más rápido y más fuerte',
+    icon: 'iconRecetario',
+    kind: 'passive',
+    price: 7,
+    apply: (s) => {
+      loseHearts(s, 2);
+      s.fireRateMul *= 0.7;
+      s.damageMul *= 1.25;
+    },
+  },
+  ollaPresion: {
+    name: 'Olla a presión',
+    desc: 'Con 1 corazón o menos pegás el doble',
+    icon: 'iconOllaPresion',
+    kind: 'passive',
+    price: 8,
+    apply: (s) => {
+      s.rageMul = Math.max(s.rageMul, 2);
     },
   },
   fideos: {

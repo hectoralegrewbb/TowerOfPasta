@@ -37,6 +37,11 @@ export class Player extends Actor {
       swingRadiusMul: 1,
       deflectMul: 1,
       pets: 0,
+      armor: 0, // escudo en medios corazones: se gasta antes que la vida
+      armorRegen: 0,
+      rageMul: 1, // olla a presion: multiplicador de dano con 1 corazon o menos
+      roomShieldCharges: 0,
+      floorHeal: false,
       synergies: [],
     };
     this.shieldCharges = 0;
@@ -249,14 +254,26 @@ export class Player extends Actor {
       this.services.events.emit('player:blocked');
       return false;
     }
-    this.stats.hp = Math.max(0, this.stats.hp - amount);
+    const absorbed = Math.min(this.stats.armor || 0, amount);
+    this.stats.armor -= absorbed;
+    this.stats.hp = Math.max(0, this.stats.hp - (amount - absorbed));
     this.invulnUntil = time + tune.hurtInvulnMs;
+    if (absorbed) this.services.events.emit('player:armorHit', this.stats.armor);
     if (this.isFrozen(time)) this.thaw(); // el golpe rompe el hielo
     this.knock(Phaser.Math.Angle.Between(fromX, fromY, this.centerX, this.centerY), 260, 170);
     this.flash(90);
     this.services.events.emit('player:hurt', this.stats.hp);
     if (this.stats.hp <= 0) this.die();
     return true;
+  }
+
+  // Al limite (1 corazon o menos) la olla a presion multiplica el dano.
+  isRaging() {
+    return this.stats.rageMul > 1 && this.stats.hp <= 2 && !this.isDead;
+  }
+
+  powerMul() {
+    return this.stats.damageMul * (this.isRaging() ? this.stats.rageMul : 1);
   }
 
   // Empujon hacia atras al pegar fuerte (sartenazo, armas pesadas). No pisa un dash.

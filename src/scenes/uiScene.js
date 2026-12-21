@@ -100,12 +100,28 @@ export class UIScene extends Phaser.Scene {
     this.leftPanel.setPosition(margin - 2, margin - 2).setSize(panelW, touch ? 30 : 44);
   }
 
-  rebuildHearts(maxHp) {
+  // Corazones y, a continuacion, las tapitas de escudo (solo las que tenes: el escudo no se recupera).
+  rebuildHearts(maxHp, armor) {
     this.hearts.forEach((h) => h.destroy());
     this.hearts = [];
-    for (let i = 0; i < Math.ceil(maxHp / 2); i += 1) this.hearts.push(this.add.image(0, 0, 'heartFull'));
+    const lids = Math.ceil(armor / 2);
+    for (let i = 0; i < Math.ceil(maxHp / 2) + lids; i += 1) this.hearts.push(this.add.image(0, 0, 'heartFull'));
     this.lastMaxHp = maxHp;
+    this.lastLids = lids;
     this.layoutHearts();
+  }
+
+  drawHearts(state) {
+    const heartCount = Math.ceil(state.maxHp / 2);
+    this.hearts.forEach((icon, i) => {
+      if (i < heartCount) {
+        const value = state.hp - i * 2;
+        icon.setTexture(value >= 2 ? 'heartFull' : value === 1 ? 'heartHalf' : 'heartEmpty');
+      } else {
+        const value = state.armor - (i - heartCount) * 2;
+        icon.setTexture(value >= 2 ? 'armorFull' : 'armorHalf');
+      }
+    });
   }
 
   createBossBar() {
@@ -167,11 +183,8 @@ export class UIScene extends Phaser.Scene {
 
   update() {
     const state = this.gameScene.hudState();
-    if (state.maxHp !== this.lastMaxHp) this.rebuildHearts(state.maxHp);
-    this.hearts.forEach((heart, i) => {
-      const value = state.hp - i * 2;
-      heart.setTexture(value >= 2 ? 'heartFull' : value === 1 ? 'heartHalf' : 'heartEmpty');
-    });
+    if (state.maxHp !== this.lastMaxHp || Math.ceil(state.armor / 2) !== this.lastLids) this.rebuildHearts(state.maxHp, state.armor);
+    this.drawHearts(state);
     this.coinText.setText(`${state.coins}`);
     this.floorText.setText(`PISO ${state.floor}/8`);
     this.weaponIcon.setTexture(state.weapon.icon);
