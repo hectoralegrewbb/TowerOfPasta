@@ -2,6 +2,7 @@
 // y la alacena del cuarto armario.
 import { depths, fontFamily } from '../config/constants.js';
 import { items, itemPool } from '../data/items.js';
+import { PickupFx } from './pickupFx.js';
 
 export class Pickups {
   constructor(scene, { player, effects, sfx, haptics, events, rng, world }) {
@@ -17,6 +18,7 @@ export class Pickups {
     this.closets = scene.physics.add.staticGroup();
     this.usedItems = new Set();
     this.nextDeniedAt = 0;
+    this.fx = new PickupFx(scene);
     scene.physics.add.overlap(player, this.group, (p, pickup) => this.collect(pickup));
     scene.physics.add.collider(player, this.closets, (p, closet) => this.openCloset(closet));
   }
@@ -72,21 +74,27 @@ export class Pickups {
     sprite.readyAt = this.scene.time.now + 350;
     sprite.setDepth(depths.actorsBase + y);
     sprite.body.setSize(sprite.width + 4, sprite.height + 4);
-    if (kind === 'coin') sprite.play('coinSpin');
+    if (kind === 'coin') {
+      sprite.play('coinSpin');
+      sprite.anims.setProgress(Math.random()); // que no giren todas sincronizadas
+    }
     this.pop(sprite, fromX, fromY);
+    this.fx.attach(sprite);
     return sprite;
   }
 
   spawnItem(itemId, rawX, rawY, price = 0) {
     const { x, y } = this.freeSpot(rawX, rawY);
     const item = items[itemId];
-    this.scene.add.image(x, y + 8, 'pedestal').setDepth(depths.actorsBase + y);
+    this.scene.add.sprite(x, y + 8, 'pedestal').play('pedestalShine').setDepth(depths.actorsBase + y);
     const sprite = this.group.create(x, y, item.icon);
     sprite.kind = 'item';
     sprite.itemId = itemId;
     sprite.price = price;
     sprite.readyAt = this.scene.time.now + 400;
     sprite.setDepth(depths.actorsBase + y + 1);
+    sprite.restY = y;
+    this.fx.attach(sprite);
     this.scene.tweens.add({ targets: sprite, y: y - 3, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
     if (price > 0) {
       sprite.priceLabel = this.scene.add
@@ -128,6 +136,7 @@ export class Pickups {
       this.sfx.play('coin');
       this.haptics.play('coin');
       this.effects.floatText(pickup.x, pickup.y - 8, `+${value}`, '#ffd23f', 8);
+      this.fx.collected(pickup);
       pickup.destroy();
     } else if (pickup.kind === 'heart') {
       if (this.player.heal(1)) {
@@ -140,6 +149,7 @@ export class Pickups {
         this.haptics.play('coin');
         this.effects.floatText(pickup.x, pickup.y - 8, 'Vida llena: +1', '#ffd23f', 8);
       }
+      this.fx.collected(pickup);
       pickup.destroy();
     } else if (pickup.kind === 'item') {
       this.collectItem(pickup);
@@ -170,6 +180,7 @@ export class Pickups {
     this.events.emit('hud:toast', { title: item.name, desc: item.desc, icon: item.icon });
     if (pickup.priceLabel) pickup.priceLabel.destroy();
     this.effects.burst(pickup.x, pickup.y, 0xffd23f, 10);
+    this.fx.collected(pickup);
     pickup.destroy();
   }
 
@@ -239,6 +250,7 @@ export class Pickups {
   // Las propinas se acercan solas cuando estas cerca (menos caminata, mas accion).
   update() {
     this.updateLabel();
+    this.fx.update(this.scene.time.now);
     const p = this.player;
     this.group.getChildren().forEach((pickup) => {
       const magnet = p.stats.magnet || 0; // el iman tambien trae medialunas y llega mas lejos

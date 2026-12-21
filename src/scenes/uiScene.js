@@ -42,7 +42,7 @@ export class UIScene extends Phaser.Scene {
 
   createTopLeft() {
     this.leftPanel = this.add.rectangle(0, 0, 1, 1, 0x2b1d2e, 0.55).setOrigin(0, 0);
-    this.coinIcon = this.add.image(0, 0, 'coin', 0);
+    this.coinIcon = this.add.sprite(0, 0, 'coin', 0);
     this.coinText = this.add.text(0, 0, '0', textStyle(8, '#ffd23f')).setOrigin(0, 0.5);
     this.floorText = this.add.text(0, 0, '', textStyle(8, '#ff9f1c')).setOrigin(0, 0.5);
     this.dashIcon = this.add.image(0, 0, 'btnDash').setScale(0.75);
@@ -124,6 +124,32 @@ export class UIScene extends Phaser.Scene {
     });
   }
 
+  // Propinas: el numero salta y la monedita da una vuelta cuando sumas; tiembla cuando gastas.
+  popCoins(gained) {
+    this.tweens.killTweensOf(this.coinText);
+    this.layoutHearts(); // vuelve el numero a su lugar antes de animarlo
+    if (gained) {
+      // salto de a pixel entero: 3 arriba y vuelve
+      const y = this.coinText.y;
+      this.coinText.setColor('#fff6e8');
+      [3, 2, 1, 0].forEach((dy, i) => this.time.delayedCall(i * 45, () => this.coinText.setY(y - dy)));
+      this.time.delayedCall(180, () => this.coinText.setColor('#ffd23f'));
+      this.coinIcon.play('coinSpin');
+      this.time.delayedCall(560, () => this.coinIcon.stop().setFrame(0));
+    } else {
+      const x = this.coinText.x;
+      this.tweens.add({ targets: this.coinText, x: x + 2, duration: 40, yoyo: true, repeat: 2, onComplete: () => this.coinText.setX(x) });
+    }
+  }
+
+  // Con un corazon o menos, el ultimo late (salta un pixel) para avisar sin tapar nada.
+  beatLastHeart(state) {
+    const heart = this.hearts[0];
+    if (!heart) return;
+    const beat = state.hp > 0 && state.hp <= 2 && Math.floor(this.time.now / 260) % 3 === 0;
+    heart.setY(margin + 6 - (beat ? 1 : 0));
+  }
+
   createBossBar() {
     this.bossBar = this.add.container(0, 0).setVisible(false);
     const back = this.add.rectangle(0, 0, 164, 8, 0x2b1d2e).setStrokeStyle(2, 0xfff6e8);
@@ -185,7 +211,10 @@ export class UIScene extends Phaser.Scene {
     const state = this.gameScene.hudState();
     if (state.maxHp !== this.lastMaxHp || Math.ceil(state.armor / 2) !== this.lastLids) this.rebuildHearts(state.maxHp, state.armor);
     this.drawHearts(state);
+    if (state.coins !== this.lastCoins) this.popCoins(state.coins > (this.lastCoins ?? state.coins));
+    this.lastCoins = state.coins;
     this.coinText.setText(`${state.coins}`);
+    this.beatLastHeart(state);
     this.floorText.setText(`PISO ${state.floor}/8`);
     this.weaponIcon.setTexture(state.weapon.icon);
     this.weaponText.setText(state.weapon.name);

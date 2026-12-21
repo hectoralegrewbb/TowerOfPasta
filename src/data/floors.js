@@ -41,6 +41,7 @@ export const floors = {
       rug: 'mat',
     },
     decor: ['decoPans', 'decoKnives'],
+    counterSparks: true, // hornallas
     ambient: { kind: 'steam', color: 0xffffff, count: 12 },
     enemyPool: ['aji', 'noqui', 'huevo'],
     boss: 'olla',
@@ -89,6 +90,7 @@ export const floors = {
       rug: 'flourBoard',
     },
     decor: ['decoBread', 'decoPeel'],
+    counterSparks: true, // hornos
     ambient: { kind: 'flour', color: 0xfff6e8, count: 20 },
     enemyPool: ['baguette', 'tostadora', 'bolaFraile'],
     boss: 'pizza',

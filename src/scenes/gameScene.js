@@ -21,6 +21,7 @@ import { Perks } from '../systems/perks.js';
 import { SecretRooms } from '../world/secretRooms.js';
 import { decorateRooms } from '../world/roomDecor.js';
 import { Ambient } from '../systems/ambient.js';
+import { RoomLife } from '../systems/roomLife.js';
 
 export class GameScene extends Phaser.Scene {
   constructor() {
@@ -45,7 +46,8 @@ export class GameScene extends Phaser.Scene {
     this.sfx = new Sfx(this);
     const floorPlan = generateFloor(this.rng, this.floorNumber);
     this.world = new FloorBuilder(this).build(this.rng, floorPlan, this.theme);
-    decorateRooms(this, this.world, this.theme, this.rng);
+    this.roomLife = new RoomLife(this, this.world, this.theme);
+    decorateRooms(this, this.world, this.theme, this.rng, this.roomLife);
     this.ambient = new Ambient(this, this.theme.ambient);
     this.createActors();
     this.placeFloorIce();
@@ -271,6 +273,7 @@ export class GameScene extends Phaser.Scene {
     this.perks.update(time, delta);
     this.secrets.update(time);
     this.ambient.update(this.director.current, delta);
+    this.roomLife.update(this.director.current, this.player, time);
     this.hazards.update(time);
     this.targeting.update(this.inputController.autoFiring);
     const aim = this.player.isDead ? null : this.inputController.aimPoint();

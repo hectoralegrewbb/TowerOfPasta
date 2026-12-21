@@ -116,25 +116,54 @@ export const propArt = {
   sauce: { width: 9, height: 9, frames: 1, draw: (pc) => pc.ellipse(4.5, 4.5, 3.2, 3.2, pal.tomato).rect(3, 3, 2, 1, pal.tomatoLight).outline(pal.redDark) },
   flash: { width: 12, height: 12, frames: 2, draw: drawFlash },
   ring: { width: 14, height: 14, frames: 3, draw: drawRing },
-  coin: { width: 10, height: 10, frames: 2, draw: (pc, f) => {
-    pc.ellipse(5, 5, f ? 2 : 3.6, 3.6, pal.yellow);
-    if (!f) pc.rect(4, 3, 2, 4, pal.yellowDark);
+  // propina girando: de frente, tres cuartos, de canto y tres cuartos del otro lado
+  coin: { width: 10, height: 10, frames: 4, draw: (pc, f) => {
+    const rx = [3.6, 2.6, 1, 2.6][f];
+    pc.ellipse(5, 5, rx, 3.6, f === 2 ? pal.yellowDark : pal.yellow);
+    if (f === 0) pc.rect(4, 3, 2, 4, pal.yellowDark).set(3, 3, pal.white);
+    if (f === 1) pc.rect(4, 3, 1, 4, pal.yellowDark).set(4, 2, pal.white);
+    if (f === 3) pc.rect(5, 3, 1, 4, pal.yellowDark).set(6, 2, pal.white);
     pc.outline(pal.ink);
   } },
-  bill: { width: 14, height: 10, frames: 1, draw: (pc) => {
-    pc.rect(1, 2, 12, 6, pal.green).rect(5, 3, 4, 4, pal.greenLight).set(7, 5, pal.greenDark);
+  // billete que flamea con el aire
+  bill: { width: 14, height: 11, frames: 3, draw: (pc, f) => {
+    const lift = [[0, 0, 0], [1, 0, 0], [0, 0, 1]][f];
+    for (let x = 1; x < 13; x += 1) {
+      const dy = x < 5 ? lift[0] : x < 9 ? lift[1] : lift[2];
+      pc.rect(x, 2 + dy, 1, 6, pal.green);
+    }
+    pc.rect(5, 3, 4, 4, pal.greenLight).set(7, 5, pal.greenDark);
+    pc.set(2, 3 + lift[0], pal.greenLight);
     pc.outline(pal.ink);
   } },
-  croissant: { width: 14, height: 10, frames: 1, draw: (pc) => {
+  // medialuna recien horneada: brillito de manteca que recorre la masa
+  croissant: { width: 14, height: 10, frames: 3, draw: (pc, f) => {
     pc.ellipse(7, 6, 5.5, 3, pal.orange);
     pc.ellipse(7, 5, 3.5, 2.2, pal.yellow);
     pc.line(5, 3, 5, 8, pal.orangeDark).line(9, 3, 9, 8, pal.orangeDark);
+    pc.set([4, 7, 10][f], 4, pal.white);
     pc.outline(pal.ink);
   } },
-  pedestal: { width: 18, height: 10, frames: 1, draw: (pc) => {
+  pedestal: { width: 18, height: 10, frames: 2, draw: (pc, f) => {
     pc.ellipse(9, 4, 7.5, 2.5, pal.white);
     pc.rect(3, 4, 12, 4, pal.red).rect(3, 5, 12, 1, pal.white);
+    pc.rect(5 + f * 6, 6, 2, 1, pal.tomatoLight);
     pc.outline(pal.ink);
+  } },
+  // aura punteada bajo los items: los puntitos giran (cuatro cuadros)
+  itemHalo: { width: 30, height: 11, frames: 4, draw: (pc, f) => {
+    for (let i = 0; i < 16; i += 1) {
+      const a = (i / 16) * Math.PI * 2 + (f / 4) * (Math.PI / 8) * 2;
+      const color = i % 4 === 0 ? pal.white : i % 2 ? pal.yellow : pal.orange;
+      pc.set(Math.round(15 + Math.cos(a) * 14), Math.round(5 + Math.sin(a) * 4.5), color);
+    }
+  } },
+  shadowSmall: { width: 10, height: 4, frames: 1, draw: (pc) => pc.ellipse(5, 2, 5, 2, 'rgba(43,29,46,0.35)') },
+  // bocanada de vapor: se agranda y se deshace en pixeles
+  puff: { width: 6, height: 6, frames: 3, draw: (pc, f) => {
+    if (f === 0) pc.rect(2, 2, 2, 2, pal.white);
+    if (f === 1) pc.rect(1, 2, 4, 2, pal.white).rect(2, 1, 2, 4, pal.white);
+    if (f === 2) pc.set(1, 1, pal.white).set(4, 2, pal.white).set(2, 4, pal.white);
   } },
   closet: { width: 32, height: 32, frames: 2, draw: drawCloset },
   stairs: { width: 32, height: 32, frames: 1, draw: drawStairs },
@@ -147,7 +176,12 @@ export const propArt = {
 };
 
 export const propAnims = [
-  { key: 'coinSpin', texture: 'coin', frames: [0, 0, 1], rate: 6, repeat: -1 },
+  { key: 'coinSpin', texture: 'coin', frames: [0, 0, 1, 2, 3], rate: 9, repeat: -1 },
+  { key: 'billFlutter', texture: 'bill', frames: [0, 1, 0, 2], rate: 5, repeat: -1 },
+  { key: 'croissantShine', texture: 'croissant', frames: [0, 0, 0, 0, 1, 2], rate: 6, repeat: -1 },
+  { key: 'pedestalShine', texture: 'pedestal', frames: [0, 1], rate: 2, repeat: -1 },
+  { key: 'itemHaloSpin', texture: 'itemHalo', frames: [0, 1, 2, 3], rate: 6, repeat: -1 },
+  { key: 'puffAnim', texture: 'puff', frames: [0, 1, 2], rate: 6, repeat: 0 },
   { key: 'swingAnim', texture: 'swing', frames: [0, 1, 2], rate: 30, repeat: 0 },
   { key: 'poofAnim', texture: 'poof', frames: [0, 1, 2], rate: 14, repeat: 0 },
   { key: 'flashAnim', texture: 'flash', frames: [0, 1], rate: 30, repeat: 0 },
