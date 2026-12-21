@@ -109,6 +109,17 @@ Regla del piso: **rejillas del horno** en el piso. Cada tanto se ponen rojas y p
 | Bola de Fraile | Escupe un abanico de azúcar que se frena en el aire, espera y sale de nuevo directo hacia vos |
 | Jefe: La Pizza de Muzzarella | Porciones que salen girando y vuelven como boomerang, lluvia de aceitunas con marca, latigazo de muzza en abanico. Furiosa: anillos de pepperoni con hueco, latigazos cruzados y llama tostadoras |
 
+**Piso 5, La Bodega** (piedra oscura, barricas, estantes de botellas, tarimas)
+
+Regla del piso: **barriles rodando**. En los cuartos de pelea, cada tanto una fila sin obstáculos parpadea con una línea de puntos y después la cruza un barril rodando. No se devuelve con la sartén.
+
+| Enemigo | Ataque propio |
+|---|---|
+| Corcho | Se hincha (línea de puntos), sale volando hacia vos dejando gotas de vino quietas en el camino, rebota una vez y queda mareado |
+| Racimo de Uvas | Cada vez que le pegás se le cae una uva que te persigue un poco; cada tanto tira tres; al morir larga las que le quedan en ronda. Se le ven menos uvas a medida que pierde vida |
+| Copa de Vino | Tira tres chorros que avanzan en zigzag cruzándose |
+| Jefe: El Barril | Chorro de vino que gira alrededor, corchos que rebotan en las paredes y embestida rodando: al chocar la pared caen uvas del techo con marca. A la mitad se le saltan los aros (anillos con hueco), el chorro es doble y llama corchos |
+
 Todos los ataques se telegrafían: el enemigo tiembla, cambia de cara o de color antes de tirar.
 
 ## Los 8 pisos (propuesta)
@@ -119,7 +130,7 @@ Todos los ataques se telegrafían: el enemigo tiembla, cambia de cara o de color
 | 2 | La Cocina | Ají Picante, Ñoquis, Huevo Frito (hecho) | La Olla a Presión (hecho) |
 | 3 | Cámara frigorífica | Helado, Langostino, Cubito de Hielo (hecho) | El Pollo Congelado (hecho) |
 | 4 | Panadería y horno | Baguette, Tostadora, Bola de Fraile (hecho; la medialuna quedó como cura para no confundir) | La Pizza de Muzzarella (hecho) |
-| 5 | Bodega | Corchos que rebotan, uvas en racimo | El Barril |
+| 5 | Bodega | Corcho, Racimo de Uvas, Copa de Vino (hecho) | El Barril (hecho) |
 | 6 | Despensa | Fideos secos, latas | La Lasaña de 8 Capas |
 | 7 | Terraza | Palomas glotonas, parrilla | El Chori Supremo |
 | 8 | Oficina de Don Martino | La verdad de la pasta | Don Martino (¿y la máquina de pasta?) |

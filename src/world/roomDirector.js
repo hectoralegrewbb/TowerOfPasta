@@ -6,6 +6,7 @@ import { setDoorsClosed } from './floorBuilder.js';
 import { enemies as enemyDefs, roomBudget } from '../data/enemies.js';
 import { Enemy } from '../entities/enemy.js';
 import { pixelUpper } from '../core/pixelText.js';
+import { BarrelRoller } from '../systems/barrelRoller.js';
 import { items } from '../data/items.js';
 
 export class RoomDirector {
@@ -32,6 +33,7 @@ export class RoomDirector {
       }),
     };
     services.events.on('enemy:killed', (enemy) => this.onEnemyKilled(enemy));
+    this.roller = new BarrelRoller(scene, { world, combat: services.combat, sfx: services.sfx, player: services.player });
   }
 
   get startRoom() {
@@ -60,6 +62,8 @@ export class RoomDirector {
     const combatRoom = r.type === roomTypes.enemy || r.type === roomTypes.boss;
     if (combatRoom && !r.cleared && !this.locked && this.playerInside(r)) this.lock(r);
     if (r.enemies) r.enemies.forEach((e) => e.update(time, delta));
+    const rolling = this.s.theme.rollingBarrels;
+    if (rolling && this.locked && r.type === roomTypes.enemy) this.roller.update(r, time, rolling.everyMs);
     if (this.locked && r.spawned && this.aliveEnemies().length === 0) this.clear(r);
   }
 
@@ -237,6 +241,7 @@ export class RoomDirector {
     setDoorsClosed(room, false);
     this.s.combat.clearEnemyBullets();
     this.s.telegraphs.clear();
+    this.roller.reset();
     this.s.sfx.play('clear');
     this.s.haptics.play('clear');
     const cx = room.originX + roomWidth / 2;

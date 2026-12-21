@@ -59,7 +59,8 @@ export class Combat {
   spawnBullet(group, x, y, texture, angle, speed, lifeMs) {
     const bullet = group.get(x, y, texture);
     if (!bullet) return null;
-    bullet.setActive(true).setVisible(true).setTexture(texture).clearTint().setAlpha(1);
+    if (bullet.anims) bullet.anims.stop(); // una bala reciclada puede venir animada (el barril rodando)
+    bullet.setActive(true).setVisible(true).setTexture(texture).clearTint().setAlpha(1).setFlipX(false);
     bullet.body.enable = true;
     bullet.body.reset(x, y);
     bullet.body.setCircle(Math.max(2, Math.floor(bullet.width / 2) - 1), 1, 1);
@@ -70,6 +71,7 @@ export class Combat {
     bullet.bounces = 0;
     bullet.onEnd = null;
     bullet.effect = null;
+    bullet.heavy = false;
     bullet.expiresAt = this.scene.time.now + lifeMs;
     bullet.setScale(0.5);
     this.scene.tweens.add({ targets: bullet, scale: 1, duration: 80 });
@@ -231,7 +233,7 @@ export class Combat {
       landed = true;
     });
     this.enemyBullets.getChildren().forEach((bullet) => {
-      if (!bullet.active || !inArc(bullet.x, bullet.y, 6)) return;
+      if (!bullet.active || bullet.heavy || !inArc(bullet.x, bullet.y, 6)) return; // un barril no se devuelve
       const x = bullet.x;
       const y = bullet.y;
       this.killBullet(bullet, false, false);

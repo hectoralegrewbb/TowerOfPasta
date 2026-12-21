@@ -278,5 +278,64 @@ Object.assign(enemies, {
   },
 });
 
+// ---------- Piso 5: La Bodega ----------
+Object.assign(enemies, {
+  corcho: {
+    name: 'Corcho',
+    texture: 'corcho',
+    anim: 'corchoHop',
+    behavior: 'cork',
+    hp: 4,
+    speed: 50,
+    windupMs: 750,
+    flySpeed: 280,
+    contactDamage: 1,
+    body: { w: 8, h: 8, offsetX: 3, offsetY: 7 },
+    color: 0xd6a46a,
+    cost: 2,
+  },
+  racimo: {
+    name: 'Racimo de Uvas',
+    texture: 'racimo',
+    anim: 'racimoIdle',
+    behavior: 'grapes',
+    hp: 7,
+    speed: 28,
+    shotEveryMs: 3000,
+    contactDamage: 1,
+    body: { w: 12, h: 10, offsetX: 4, offsetY: 13 },
+    color: 0x7b4bb8,
+    cost: 3,
+  },
+  copa: {
+    name: 'Copa de Vino',
+    texture: 'copa',
+    anim: 'copaSway',
+    behavior: 'waveShooter',
+    hp: 4,
+    speed: 40,
+    shotSpeed: 80,
+    shotEveryMs: 2400,
+    contactDamage: 1,
+    body: { w: 9, h: 6, offsetX: 3, offsetY: 11 },
+    color: 0x8e2a52,
+    cost: 2,
+  },
+  barril: {
+    name: 'El Barril',
+    texture: 'barril',
+    anim: 'barrilIdle',
+    behavior: 'barrilBoss',
+    hp: 130,
+    speed: 26,
+    rollSpeed: 230,
+    contactDamage: 1,
+    body: { w: 34, h: 18, offsetX: 6, offsetY: 26 },
+    color: 0x8e2a52,
+    isBoss: true,
+    cost: 0,
+  },
+});
+
 // Cuantos "puntos" de enemigos entran en un cuarto segun el piso (cost de cada enemigo)
 export const roomBudget = (floor) => ({ min: 3 + floor, max: 4 + floor, maxCount: 7 });

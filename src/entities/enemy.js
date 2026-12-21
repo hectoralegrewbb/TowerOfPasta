@@ -56,6 +56,7 @@ export class Enemy extends Actor {
     }
     this.ctx.effects.splat(this.centerX, this.centerY, this.def.color, 3);
     this.ctx.sfx.play('hit');
+    if (this.behavior.onHit && this.hp > 0) this.behavior.onHit(amount);
     if (this.def.isBoss) this.ctx.events.emit('boss:hp', { name: this.def.name, pct: Math.max(0, this.hp / this.maxHp) });
     if (this.hp <= 0) this.die();
   }

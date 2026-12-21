@@ -88,7 +88,30 @@ export const floors = {
     // rejillas del horno en el piso: se ponen rojas y largan una llamarada
     heatVents: { min: 1, max: 2 },
   },
+  5: {
+    name: 'La Bodega',
+    tileset: 'tiles5',
+    tiles: {
+      floorA: '#7a6a7e',
+      floorB: '#6c5c70',
+      floorLine: '#54445a',
+      stain: ['#74586e', '#7e5f76'],
+      wall: '#5a4a5e',
+      wallDark: '#3a2c40',
+      wallLight: '#8a7a90',
+      wallTrim: '#8e2a52',
+      doorLine: '#8a7a90',
+      island: 'barrels',
+      crate: 'wineRack',
+      rug: 'planks',
+    },
+    enemyPool: ['corcho', 'racimo', 'copa'],
+    boss: 'barril',
+    bossTitle: 'EL BARRIL',
+    // cada tanto un barril cruza rodando el cuarto por una fila libre (aviso antes)
+    rollingBarrels: { everyMs: 6500 },
+  },
 };
 
 // Ultimo piso construido hasta ahora (al vencer su jefe termina la partida del prototipo).
-export const lastFloor = 4;
+export const lastFloor = 5;

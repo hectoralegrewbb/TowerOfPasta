@@ -3,6 +3,7 @@
 // Cocina: baldosas frias, azulejo blanco con guarda azul, hornallas y bolsas de harina.
 // Camara frigorifica: chapa celeste escarchada, bloques de hielo, cajas de pescado y rejillas.
 // Panaderia: baldosa de barro, horno de ladrillo, canastos de pan y tablas enharinadas.
+// Bodega: piedra oscura, barricas, estantes de botellas y tarimas de madera.
 import { pal } from './palette.js';
 import { tiles } from '../config/constants.js';
 
@@ -50,6 +51,15 @@ const islands = {
     pc.rect(0, 2, 16, 1, '#e08850');
     pc.rect(0, 1, 1, 15, pal.ink).rect(15, 1, 1, 15, pal.ink).rect(0, 0, 16, 1, pal.ink).rect(0, 15, 16, 1, pal.ink);
   },
+  barrels: (pc) => {
+    // barrica vista de arriba, sobre caballete
+    pc.rect(0, 12, 16, 4, '#3a2c40');
+    pc.ellipse(8, 7.5, 7.5, 7, '#9a5a2e');
+    pc.ellipse(8, 7.5, 5.5, 5, '#c07a44');
+    pc.ellipse(8, 7.5, 7.5, 7, pal.steelDark, (x, y) => Math.hypot(x + 0.5 - 8, y + 0.5 - 7.5) > 6.4);
+    pc.rect(5, 6, 6, 1, '#6b3a1a').rect(5, 9, 6, 1, '#6b3a1a');
+    pc.outline(pal.ink);
+  },
 };
 
 const crates = {
@@ -93,6 +103,15 @@ const crates = {
     pc.rect(1, 8, 14, 1, pal.brown).rect(1, 14, 14, 1, pal.brownDark);
     pc.outline(pal.ink);
   },
+  wineRack: (pc) => {
+    // estante con botellas acostadas
+    pc.rect(1, 2, 14, 13, '#6b3a1a');
+    [[4, 5], [8, 5], [12, 5], [4, 10], [8, 10], [12, 10]].forEach(([x, y]) => {
+      pc.ellipse(x, y, 1.8, 1.8, '#2e5a3a').set(x, y, '#8e2a52');
+    });
+    pc.rect(1, 7, 14, 1, '#9a5a2e').rect(1, 12, 14, 1, '#9a5a2e');
+    pc.outline(pal.ink);
+  },
 };
 
 const rugs = {
@@ -118,6 +137,12 @@ const rugs = {
     pc.rect(0, 0, 16, 16, '#c98a4e');
     [4, 9, 14].forEach((y) => pc.rect(0, y, 16, 1, '#a86a34'));
     pc.ellipse(7, 7, 4, 2.5, '#fff2d6').set(12, 11, '#fff2d6').set(3, 13, '#fff2d6');
+  },
+  planks: (pc) => {
+    // tarima de madera oscura
+    pc.rect(0, 0, 16, 16, '#6b3a1a');
+    [5, 10, 15].forEach((y) => pc.rect(0, y, 16, 1, '#4a2410'));
+    pc.set(3, 2, '#9a5a2e').set(11, 7, '#9a5a2e').set(6, 12, '#9a5a2e');
   },
 };
 

@@ -8,6 +8,8 @@ import { freezerBehaviors } from './freezerBehaviors.js';
 import { polloBoss } from './polloBoss.js';
 import { bakeryBehaviors } from './bakeryBehaviors.js';
 import { pizzaBoss } from './pizzaBoss.js';
+import { cellarBehaviors } from './cellarBehaviors.js';
+import { barrilBoss } from './barrilBoss.js';
 
 
 // Persigue, y de cerca se agacha y se tira encima (telegrafiado).
@@ -156,4 +158,4 @@ function bouncer(enemy, ctx) {
   };
 }
 
-export const behaviors = { chaser, shooter, bouncer, pomodoroBoss, ollaBoss, polloBoss, pizzaBoss, ...kitchenBehaviors, ...freezerBehaviors, ...bakeryBehaviors };
+export const behaviors = { chaser, shooter, bouncer, pomodoroBoss, ollaBoss, polloBoss, pizzaBoss, barrilBoss, ...kitchenBehaviors, ...freezerBehaviors, ...bakeryBehaviors, ...cellarBehaviors };
