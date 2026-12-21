@@ -117,6 +117,7 @@ export class GameScene extends Phaser.Scene {
     };
     place(this.theme.icePatches, (x, y) => this.hazards.ice(x, y, { permanent: true }));
     place(this.theme.heatVents, (x, y) => this.hazards.vent(x, y));
+    place(this.theme.mouseTraps, (x, y) => this.hazards.trap(x, y));
   }
 
   createColliders() {

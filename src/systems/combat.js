@@ -131,8 +131,10 @@ export class Combat {
     bullet.speed = speed;
     bullet.born = this.scene.time.now;
     // cada bala lleva su copia del movimiento (algunos guardan estado, como stopGo y wave)
-    bullet.motion = opts.motion ? JSON.parse(JSON.stringify({ ...opts.motion, boomerang: null })) : null;
+    // (los que apuntan a un enemigo, boomerang y orbit, guardan la referencia al duenio)
+    bullet.motion = opts.motion ? JSON.parse(JSON.stringify({ ...opts.motion, boomerang: null, orbit: null })) : null;
     if (bullet.motion && opts.motion.boomerang) bullet.motion.boomerang = opts.motion.boomerang;
+    if (bullet.motion && opts.motion.orbit) bullet.motion.orbit = { ...opts.motion.orbit };
     bullet.onEnd = opts.onEnd || null;
     bullet.bounces = opts.bounces || 0;
     bullet.effect = opts.effect || null;
@@ -158,6 +160,20 @@ export class Combat {
         const turned = Phaser.Math.Angle.RotateTo(now, back, 6 * dt);
         v.setToPolar(turned, Math.min(bullet.speed * 1.25, v.length() + 260 * dt));
         if (Phaser.Math.Distance.Between(bullet.x, bullet.y, owner.centerX, owner.centerY) < 10) this.killBullet(bullet, false, false);
+      }
+    }
+    if (m.orbit) {
+      // gira alrededor de su duenio un rato y despues sale hacia el cocinero
+      const o = m.orbit;
+      const owner = o.owner;
+      const alive = owner && owner.active && !owner.isDead;
+      if (alive && time - bullet.born < o.ms) {
+        o.angle += o.speed * dt;
+        bullet.body.reset(owner.centerX + Math.cos(o.angle) * o.radius, owner.centerY - 4 + Math.sin(o.angle) * o.radius);
+      } else if (!o.released) {
+        o.released = true;
+        const a = Phaser.Math.Angle.Between(bullet.x, bullet.y, this.player.centerX, this.player.centerY);
+        bullet.body.velocity.setToPolar(a + (Math.random() - 0.5) * 0.5, o.releaseSpeed);
       }
     }
     if (m.stopGo) {
@@ -194,6 +210,13 @@ export class Combat {
     if (!bullet.active || enemy.isDead || bullet.hitSet.has(enemy)) return;
     bullet.hitSet.add(enemy);
     const angle = Math.atan2(bullet.body.velocity.y, bullet.body.velocity.x);
+    // la lata frena las balas que le pegan de frente: hay que rodearla (o darle un sartenazo)
+    if (enemy.behavior.blocks && enemy.behavior.blocks(angle)) {
+      this.effects.impact(bullet.x, bullet.y);
+      this.sfx.play('deflect');
+      this.killBullet(bullet, false, false);
+      return;
+    }
     enemy.takeDamage(bullet.damage, angle, bullet.knockback);
     if (!bullet.pierce) this.killBullet(bullet, true);
   }
@@ -229,7 +252,7 @@ export class Combat {
     let landed = false;
     this.enemies.getChildren().forEach((enemy) => {
       if (enemy.isDead || !inArc(enemy.centerX, enemy.centerY, enemy.body.width / 2)) return;
-      enemy.takeDamage(tune.swingDamage * player.stats.damageMul, angle, 330);
+      enemy.takeDamage(tune.swingDamage * player.stats.damageMul, angle, 330, 'swing');
       landed = true;
     });
     this.enemyBullets.getChildren().forEach((bullet) => {

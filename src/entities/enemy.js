@@ -45,7 +45,7 @@ export class Enemy extends Actor {
     if (this.body.velocity.x !== 0) this.setFlipX(this.body.velocity.x < 0);
   }
 
-  takeDamage(amount, angle, force) {
+  takeDamage(amount, angle, force, source = 'shot') {
     if (this.isDead) return;
     this.hp -= amount;
     this.flash();
@@ -56,7 +56,7 @@ export class Enemy extends Actor {
     }
     this.ctx.effects.splat(this.centerX, this.centerY, this.def.color, 3);
     this.ctx.sfx.play('hit');
-    if (this.behavior.onHit && this.hp > 0) this.behavior.onHit(amount);
+    if (this.behavior.onHit && this.hp > 0) this.behavior.onHit(amount, source);
     if (this.def.isBoss) this.ctx.events.emit('boss:hp', { name: this.def.name, pct: Math.max(0, this.hp / this.maxHp) });
     if (this.hp <= 0) this.die();
   }

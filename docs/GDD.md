@@ -120,6 +120,17 @@ Regla del piso: **barriles rodando**. En los cuartos de pelea, cada tanto una fi
 | Copa de Vino | Tira tres chorros que avanzan en zigzag cruzándose |
 | Jefe: El Barril | Chorro de vino que gira alrededor, corchos que rebotan en las paredes y embestida rodando: al chocar la pared caen uvas del techo con marca. A la mitad se le saltan los aros (anillos con hueco), el chorro es doble y llama corchos |
 
+**Piso 6, La Despensa** (baldosa beige, estanterías con frascos, pilas de latas, arpillera)
+
+Regla del piso: **trampas para ratones**. Al pisarlas hacen "clic" y saltan un instante después: si seguís encima, duele. Con el dash pasás sin activarlas.
+
+| Enemigo | Ataque propio |
+|---|---|
+| Fideos Secos | Apuntan (línea de puntos) y largan una ráfaga de 6 fideos en fila, rapidísima |
+| Lata de Arvejas | La tapa le hace de escudo (arco de puntos): frena las balas de frente. Gira más lento de lo que la rodeás y se queda quieta al tirar; el sartenazo la da vuelta un rato. Tira 5 arvejas que rebotan una vez |
+| Bolsa de Arroz | Junta 8 granos que giran a su alrededor y al rato los suelta todos hacia vos |
+| Jefe: La Lasagna de 8 Capas | Cada octavo de vida pierde una capa (anillo de salsa) y se vuelve más rápida. Paredes de masa que cruzan el cuarto con un hueco, bechamel que cae con marca y deja charcos que frenan, lluvia de ragú. Con 4 capas o menos tira la capa de arriba, que explota, y llama fideos y arroz |
+
 Todos los ataques se telegrafían: el enemigo tiembla, cambia de cara o de color antes de tirar.
 
 ## Los 8 pisos (propuesta)
@@ -131,7 +142,7 @@ Todos los ataques se telegrafían: el enemigo tiembla, cambia de cara o de color
 | 3 | Cámara frigorífica | Helado, Langostino, Cubito de Hielo (hecho) | El Pollo Congelado (hecho) |
 | 4 | Panadería y horno | Baguette, Tostadora, Bola de Fraile (hecho; la medialuna quedó como cura para no confundir) | La Pizza de Muzzarella (hecho) |
 | 5 | Bodega | Corcho, Racimo de Uvas, Copa de Vino (hecho) | El Barril (hecho) |
-| 6 | Despensa | Fideos secos, latas | La Lasaña de 8 Capas |
+| 6 | Despensa | Fideos Secos, Lata de Arvejas, Bolsa de Arroz (hecho) | La Lasagna de 8 Capas (hecho) |
 | 7 | Terraza | Palomas glotonas, parrilla | El Chori Supremo |
 | 8 | Oficina de Don Martino | La verdad de la pasta | Don Martino (¿y la máquina de pasta?) |
 

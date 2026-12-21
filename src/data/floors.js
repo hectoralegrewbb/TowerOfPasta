@@ -111,7 +111,30 @@ export const floors = {
     // cada tanto un barril cruza rodando el cuarto por una fila libre (aviso antes)
     rollingBarrels: { everyMs: 6500 },
   },
+  6: {
+    name: 'La Despensa',
+    tileset: 'tiles6',
+    tiles: {
+      floorA: '#cdbd92',
+      floorB: '#bcab80',
+      floorLine: '#9a8a62',
+      stain: ['#c2b186', '#c7b78c'],
+      wall: '#6e8a5a',
+      wallDark: '#4a6040',
+      wallLight: '#9ab884',
+      wallTrim: '#e9d9a8',
+      doorLine: '#e9d9a8',
+      island: 'shelf',
+      crate: 'cans',
+      rug: 'burlap',
+    },
+    enemyPool: ['fideos', 'lata', 'arroz'],
+    boss: 'lasagna',
+    bossTitle: 'LA LASAGNA DE 8 CAPAS',
+    // trampas para ratones en el piso: si te paras encima, saltan
+    mouseTraps: { min: 2, max: 3 },
+  },
 };
 
 // Ultimo piso construido hasta ahora (al vencer su jefe termina la partida del prototipo).
-export const lastFloor = 5;
+export const lastFloor = 6;

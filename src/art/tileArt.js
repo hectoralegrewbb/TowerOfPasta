@@ -4,6 +4,7 @@
 // Camara frigorifica: chapa celeste escarchada, bloques de hielo, cajas de pescado y rejillas.
 // Panaderia: baldosa de barro, horno de ladrillo, canastos de pan y tablas enharinadas.
 // Bodega: piedra oscura, barricas, estantes de botellas y tarimas de madera.
+// Despensa: baldosa beige, estanterias con frascos, pilas de latas y alfombra de arpillera.
 import { pal } from './palette.js';
 import { tiles } from '../config/constants.js';
 
@@ -60,6 +61,16 @@ const islands = {
     pc.rect(5, 6, 6, 1, '#6b3a1a').rect(5, 9, 6, 1, '#6b3a1a');
     pc.outline(pal.ink);
   },
+  shelf: (pc) => {
+    // estanteria con frascos de conserva
+    pc.rect(0, 1, 16, 15, '#8a5a34');
+    pc.rect(1, 2, 14, 5, '#3a2416').rect(1, 9, 14, 5, '#3a2416');
+    [[3, 3, pal.red], [7, 3, pal.yellow], [11, 3, pal.green], [3, 10, pal.orange], [8, 10, pal.purple], [12, 10, pal.red]].forEach(([x, y, c]) => {
+      pc.rect(x, y + 1, 3, 3, c).rect(x, y, 3, 1, pal.steel);
+    });
+    pc.rect(0, 7, 16, 2, '#c07a44').rect(0, 14, 16, 2, '#c07a44');
+    pc.rect(0, 0, 16, 1, pal.ink).rect(0, 1, 1, 15, pal.ink).rect(15, 1, 1, 15, pal.ink);
+  },
 };
 
 const crates = {
@@ -112,6 +123,13 @@ const crates = {
     pc.rect(1, 7, 14, 1, '#9a5a2e').rect(1, 12, 14, 1, '#9a5a2e');
     pc.outline(pal.ink);
   },
+  cans: (pc) => {
+    // pila de latas
+    [[4, 9], [11, 9], [7.5, 3]].forEach(([x, y]) => {
+      pc.rect(x - 3, y, 7, 6, '#c7ced8').rect(x - 3, y + 2, 7, 2, pal.red).rect(x - 3, y, 7, 1, '#f2f5f8');
+    });
+    pc.outline(pal.ink);
+  },
 };
 
 const rugs = {
@@ -143,6 +161,12 @@ const rugs = {
     pc.rect(0, 0, 16, 16, '#6b3a1a');
     [5, 10, 15].forEach((y) => pc.rect(0, y, 16, 1, '#4a2410'));
     pc.set(3, 2, '#9a5a2e').set(11, 7, '#9a5a2e').set(6, 12, '#9a5a2e');
+  },
+  burlap: (pc) => {
+    // alfombra de arpillera
+    pc.rect(0, 0, 16, 16, '#b8955a');
+    for (let y = 0; y < 16; y += 2) for (let x = (y / 2) % 2; x < 16; x += 2) pc.set(x, y, '#a07e44');
+    pc.rect(0, 0, 16, 1, '#8a6a34').rect(0, 15, 16, 1, '#8a6a34');
   },
 };
 

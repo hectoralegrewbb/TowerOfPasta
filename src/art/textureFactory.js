@@ -11,10 +11,11 @@ import { introArt, introAnims } from './introArt.js';
 import { fxArt } from './fxArt.js';
 import { bakeryArt, bakeryAnims } from './bakeryArt.js';
 import { cellarArt, cellarAnims } from './cellarArt.js';
+import { pantryArt, pantryAnims } from './pantryArt.js';
 
 // Sets de arte de pisos y escenas nuevas (se agregan aca para que la carga los incluya).
-const extraArt = [introArt, fxArt, bakeryArt, cellarArt];
-const extraAnims = [...introAnims, ...bakeryAnims, ...cellarAnims];
+const extraArt = [introArt, fxArt, bakeryArt, cellarArt, pantryArt];
+const extraAnims = [...introAnims, ...bakeryAnims, ...cellarAnims, ...pantryAnims];
 import { tileSize, tileCount } from '../config/constants.js';
 import { floors } from '../data/floors.js';
 

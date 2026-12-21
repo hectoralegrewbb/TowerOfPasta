@@ -3,12 +3,16 @@
 //   hielo (piso 3): charco que resbala (patinas y te cuesta frenar). Los del cuarto son fijos;
 //   los que dejan el helado y el jefe se derriten.
 //   rejillas del horno (piso 4): se ponen rojas (aviso) y largan una llamarada que quema.
+//   bechamel (piso 6): como la yema, frena. Trampas para ratones (piso 6): si te paras encima, saltan.
 import { depths } from '../config/constants.js';
 
 const kinds = {
   yolk: { texture: 'puddle', rx: 13, ry: 6, lifeMs: 4200 },
   ice: { texture: 'icePatch', rx: 17, ry: 7.5, lifeMs: 7000 },
+  bechamel: { texture: 'bechamel', rx: 14, ry: 6, lifeMs: 5000 },
 };
+const trapArmMs = 260;
+const trapResetMs = 2200;
 const maxTemporary = 12;
 const vent = { idleMs: 2600, glowMs: 700, fireMs: 900 };
 const ventCycle = vent.idleMs + vent.glowMs + vent.fireMs;
@@ -20,6 +24,39 @@ export class Hazards {
     this.onHurt = onHurt;
     this.patches = [];
     this.vents = [];
+    this.traps = [];
+  }
+
+  bechamel(x, y) {
+    return this.add('bechamel', x, y);
+  }
+
+  trap(x, y) {
+    const sprite = this.scene.add.sprite(x, y, 'mouseTrap', 0).setDepth(depths.decals + 1);
+    this.traps.push({ sprite, x, y, state: 'open', at: 0 });
+  }
+
+  // Trampa: al pisarla hace "clic" y salta un instante despues; si seguis encima, duele.
+  updateTraps(time) {
+    const p = this.player;
+    this.traps.forEach((t) => {
+      const on = Math.abs(p.x - t.x) < 9 && Math.abs(p.y - (t.y + 3)) < 7 && !p.isDead;
+      if (t.state === 'open' && on && !p.isDashing) {
+        t.state = 'armed';
+        t.at = time + trapArmMs;
+        this.scene.sfx.play('clack');
+        t.sprite.setTint(0xff9a8a);
+      } else if (t.state === 'armed' && time > t.at) {
+        t.state = 'snapped';
+        t.at = time + trapResetMs;
+        t.sprite.clearTint().setFrame(1);
+        this.scene.sfx.play('lid');
+        if (on && p.hurt(1, t.x, t.y) && this.onHurt) this.onHurt();
+      } else if (t.state === 'snapped' && time > t.at) {
+        t.state = 'open';
+        t.sprite.setFrame(0);
+      }
+    });
   }
 
   vent(x, y) {
@@ -94,11 +131,12 @@ export class Hazards {
       const dx = (p.x - entry.sprite.x) / entry.def.rx;
       const dy = (p.y - 2 - entry.sprite.y) / entry.def.ry;
       if (dx * dx + dy * dy > 1) return;
-      if (entry.kind === 'yolk') slowed = true;
+      if (entry.kind === 'yolk' || entry.kind === 'bechamel') slowed = true;
       else onIce = true;
     });
     p.slowed = slowed && !p.isDashing;
     p.onIce = onIce;
     if (this.vents.length) this.updateVents(time);
+    if (this.traps.length) this.updateTraps(time);
   }
 }

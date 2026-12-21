@@ -337,5 +337,67 @@ Object.assign(enemies, {
   },
 });
 
+// ---------- Piso 6: La Despensa ----------
+Object.assign(enemies, {
+  fideos: {
+    name: 'Fideos Secos',
+    texture: 'fideos',
+    anim: 'fideosHop',
+    behavior: 'railgun',
+    hp: 4,
+    speed: 36,
+    windupMs: 750,
+    burst: 6,
+    shotSpeed: 250,
+    shotEveryMs: 2600,
+    contactDamage: 1,
+    body: { w: 10, h: 8, offsetX: 2, offsetY: 15 },
+    color: 0xf2d27a,
+    cost: 2,
+  },
+  lata: {
+    name: 'Lata de Arvejas',
+    texture: 'lata',
+    anim: 'lataIdle',
+    behavior: 'shieldCan',
+    hp: 6,
+    speed: 30,
+    turnRate: 0.75,
+    shotSpeed: 85,
+    shotEveryMs: 2600,
+    contactDamage: 1,
+    body: { w: 12, h: 8, offsetX: 3, offsetY: 10 },
+    color: 0x5bd16a,
+    cost: 3,
+  },
+  arroz: {
+    name: 'Bolsa de Arroz',
+    texture: 'arroz',
+    anim: 'arrozSlump',
+    behavior: 'riceOrbit',
+    hp: 5,
+    speed: 32,
+    grains: 8,
+    shotEveryMs: 3600,
+    contactDamage: 1,
+    body: { w: 12, h: 8, offsetX: 3, offsetY: 12 },
+    color: 0xf4efe2,
+    cost: 2,
+  },
+  lasagna: {
+    name: 'La Lasagna de 8 Capas',
+    texture: 'lasagna',
+    anim: 'lasagnaIdle',
+    behavior: 'lasagnaBoss',
+    hp: 140,
+    speed: 24,
+    contactDamage: 1,
+    body: { w: 44, h: 14, offsetX: 5, offsetY: 30 },
+    color: 0xf2d27a,
+    isBoss: true,
+    cost: 0,
+  },
+});
+
 // Cuantos "puntos" de enemigos entran en un cuarto segun el piso (cost de cada enemigo)
 export const roomBudget = (floor) => ({ min: 3 + floor, max: 4 + floor, maxCount: 7 });
