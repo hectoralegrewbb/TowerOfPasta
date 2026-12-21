@@ -100,7 +100,10 @@ export class Pickups {
       this.effects.floatText(pickup.x, pickup.y - 8, `+${value}`, '#ffd23f', 8);
       pickup.destroy();
     } else if (pickup.kind === 'heart') {
-      if (!this.player.heal(1)) return;
+      if (!this.player.heal(1)) {
+        this.denyFull(pickup);
+        return;
+      }
       this.sfx.play('heal');
       this.effects.floatText(pickup.x, pickup.y - 8, '¡Rico!', '#ff7eb6', 8);
       pickup.destroy();
@@ -111,7 +114,10 @@ export class Pickups {
 
   collectItem(pickup) {
     const item = items[pickup.itemId];
-    if (item.kind === 'heal' && this.player.stats.hp >= this.player.stats.maxHp) return;
+    if (item.kind === 'heal' && this.player.stats.hp >= this.player.stats.maxHp) {
+      this.denyFull(pickup);
+      return;
+    }
     if (pickup.price > 0) {
       if (this.player.coins < pickup.price) {
         if (this.scene.time.now > this.nextDeniedAt) {
@@ -130,6 +136,17 @@ export class Pickups {
     if (pickup.priceLabel) pickup.priceLabel.destroy();
     this.effects.burst(pickup.x, pickup.y, 0xffd23f, 10);
     pickup.destroy();
+  }
+
+  // Con la vida llena la comida que cura queda en el piso para despues: se avisa y se sacude.
+  denyFull(pickup) {
+    if (this.scene.time.now < this.nextDeniedAt) return;
+    this.nextDeniedAt = this.scene.time.now + 1600;
+    this.effects.floatText(pickup.x, pickup.y - 12, 'Vida llena: queda para después', '#ff9a8a', 8);
+    this.sfx.play('denied');
+    if (!this.scene.tweens.isTweening(pickup) || pickup.kind === 'heart') {
+      this.scene.tweens.add({ targets: pickup, angle: { from: -12, to: 12 }, duration: 70, yoyo: true, repeat: 2, onComplete: () => pickup.setAngle(0) });
+    }
   }
 
   // Cartel con nombre, descripcion y precio del item mas cercano. Queda fijo mientras estes cerca,

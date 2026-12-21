@@ -5,6 +5,7 @@ import { roomTypes } from './floorGenerator.js';
 import { setDoorsClosed } from './floorBuilder.js';
 import { enemies as enemyDefs, roomBudget } from '../data/enemies.js';
 import { Enemy } from '../entities/enemy.js';
+import { pixelUpper } from '../core/pixelText.js';
 import { items } from '../data/items.js';
 
 export class RoomDirector {
@@ -24,7 +25,10 @@ export class RoomDirector {
       hazards: services.hazards,
       spawnMinion: (id, x, y) => this.spawnEnemy(enemyDefs[id], x, y, 150),
       countMinions: () => this.aliveEnemies().filter((e) => !e.def.isBoss).length,
-      killMinions: () => this.aliveEnemies().filter((e) => !e.def.isBoss).forEach((e) => e.die()),
+      killMinions: () => this.aliveEnemies().filter((e) => !e.def.isBoss).forEach((e) => {
+        e.quiet = true; // al morir el jefe sus ayudantes se van sin partirse ni largar balas
+        e.die();
+      }),
     };
     services.events.on('enemy:killed', (enemy) => this.onEnemyKilled(enemy));
   }
@@ -133,7 +137,7 @@ export class RoomDirector {
   populateArrival(room, cx) {
     const { theme } = this.s;
     this.scene.add.image(cx, room.originY + 3 * tileSize, 'stairs').setDepth(depths.decals).setAlpha(0.85);
-    this.floorText(cx, room.originY + 9.8 * tileSize, `PISO ${this.world.plan.floorNumber}: ${theme.name.toUpperCase()}`, '#2253b8');
+    this.floorText(cx, room.originY + 9.8 * tileSize, `PISO ${this.world.plan.floorNumber}: ${pixelUpper(theme.name)}`, '#2253b8');
     this.floorText(cx, room.originY + 10.8 * tileSize, 'No hay vuelta atrás', '#6c7686');
   }
 

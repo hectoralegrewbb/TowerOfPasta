@@ -45,7 +45,7 @@ export class EndScene extends Phaser.Scene {
     if (summary.items.length) {
       this.add.text(cx, 164, `Items: ${summary.items.join(', ')}`, { ...style(8, pal.greenLight), wordWrap: { width: 340 } }).setOrigin(0.5);
     }
-    const prompt = this.add.text(cx, gameHeight - 18, 'CLICK O TOCÁ PARA OTRA PARTIDA', style(8, pal.white)).setOrigin(0.5);
+    const prompt = this.add.text(cx, gameHeight - 18, 'CLICK O TOCA PARA OTRA PARTIDA', style(8, pal.white)).setOrigin(0.5);
     this.tweens.add({ targets: prompt, alpha: 0.2, duration: 520, yoyo: true, repeat: -1 });
     this.time.delayedCall(700, () => {
       this.input.once('pointerdown', () => this.restart());

@@ -85,6 +85,19 @@ Cada enemigo tiene un ataque propio que se reconoce de lejos (estilo bullet hell
 | Huevo Frito | Escupe yemas que al caer dejan un charco pegajoso que te frena a la mitad |
 | Jefe: La Olla a Presión | Espiral de vapor de 4 brazos (5 enojada), tapa que rebota por el cuarto, hervor de fideos, llama ajíes |
 
+**Piso 3, La Cámara Frigorífica** (chapa celeste escarchada, bloques de hielo, cajas de pescado, rejillas)
+
+El piso suma dos reglas de frío:
+- **Hielo:** charcos que resbalan (el cocinero patina y le cuesta frenar). Cada cuarto de pelea trae de 1 a 3 fijos; el helado y el jefe dejan más, que se derriten a los 7 s. El dash no patina.
+- **Escarcha:** copos que no sacan vida pero suman frío (puntitos celestes sobre la cabeza). Tres seguidos te dejan dentro de un cubito 0,9 s: podés disparar pero no moverte. El frío baja solo si no te pegan más; un golpe rompe el hielo. El dash pasa a través de los copos.
+
+| Enemigo | Ataque propio |
+|---|---|
+| Helado de Frutilla | Se mantiene lejos y revolea una bocha que cae donde estabas: deja hielo y suelta un anillo de 6 copos de escarcha |
+| Langostino | Se enrosca (una línea de puntos marca hacia dónde sale) y sale disparado rebotando en las paredes; en cada rebote larga 3 escamas hacia vos |
+| Cubito de Hielo | Patina hacia vos y se pasa de largo; al romperse se parte en dos cubitos chicos y suelta 4 esquirlas en X |
+| Jefe: El Pollo Congelado | Fase 1, dentro del bloque de hielo: patina por el cuarto como un tejo dejando hielo, anillos de carámbanos con un hueco para pasar y soplido de escarcha. A la mitad de la vida se le rompe el hielo (anillo de esquirlas) y, descongelado, va más rápido y suma abanicos de plumas que se curvan y llama cubitos |
+
 Todos los ataques se telegrafían: el enemigo tiembla, cambia de cara o de color antes de tirar.
 
 ## Los 8 pisos (propuesta)
@@ -93,7 +106,7 @@ Todos los ataques se telegrafían: el enemigo tiembla, cambia de cara o de color
 |---|---|---|---|
 | 1 | El Salón | Banana, cebolla, albóndiga (hecho) | Pomodoro Furioso (hecho) |
 | 2 | La Cocina | Ají Picante, Ñoquis, Huevo Frito (hecho) | La Olla a Presión (hecho) |
-| 3 | Cámara frigorífica | Helados que congelan, langostinos | El Pollo Congelado |
+| 3 | Cámara frigorífica | Helado, Langostino, Cubito de Hielo (hecho) | El Pollo Congelado (hecho) |
 | 4 | Panadería y horno | Medialunas voladoras, baguettes | La Pizza de Muzzarella Gigante |
 | 5 | Bodega | Corchos que rebotan, uvas en racimo | El Barril |
 | 6 | Despensa | Fideos secos, latas | La Lasaña de 8 Capas |
@@ -125,7 +138,9 @@ Efectos sintéticos chiptune con WebAudio (sin archivos). Pendiente: música por
 - Agregar un enemigo = datos en `data/enemies.js` + un comportamiento (en `entities/`). Agregar un ítem = una entrada en `data/items.js`.
 - Agregar un piso = una entrada en `data/floors.js` (nombre, colores del tileset, obstáculos, enemigos y jefe) + su arte y sus comportamientos. Al subir la escalera se arma el piso siguiente con la misma partida (vida, propinas, arma e ítems); cada piso usa su propia semilla derivada de la de la partida.
 - Las balas enemigas aceptan trayectorias (`curve`, `accel`, `boomerang`, `spin`), rebotes y un efecto al terminar (ej. el charco de yema).
-- `?piso=2` arranca directo en ese piso para probarlo.
+- `?piso=N` arranca directo en ese piso para probarlo (hoy hasta el 3).
+- Los carteles en mayúscula van sin tilde: Press Start 2P dibuja las mayúsculas acentuadas achicadas y se leen como minúsculas (`core/pixelText.js`).
+- Con la vida llena, la comida que cura queda en el piso para después y avisa "Vida llena" al tocarla.
 
 ## Próximos pasos
 

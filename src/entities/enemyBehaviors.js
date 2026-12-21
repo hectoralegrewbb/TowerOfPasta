@@ -4,6 +4,8 @@ import { pomodoroBoss } from './pomodoroBoss.js';
 import { angleTo, distTo, moveAngle } from './steering.js';
 import { kitchenBehaviors } from './kitchenBehaviors.js';
 import { ollaBoss } from './ollaBoss.js';
+import { freezerBehaviors } from './freezerBehaviors.js';
+import { polloBoss } from './polloBoss.js';
 
 
 // Persigue, y de cerca se agacha y se tira encima (telegrafiado).
@@ -152,4 +154,4 @@ function bouncer(enemy, ctx) {
   };
 }
 
-export const behaviors = { chaser, shooter, bouncer, pomodoroBoss, ollaBoss, ...kitchenBehaviors };
+export const behaviors = { chaser, shooter, bouncer, pomodoroBoss, ollaBoss, polloBoss, ...kitchenBehaviors, ...freezerBehaviors };

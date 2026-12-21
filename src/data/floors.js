@@ -40,9 +40,32 @@ export const floors = {
     },
     enemyPool: ['aji', 'noqui', 'huevo'],
     boss: 'olla',
-    bossTitle: 'LA OLLA A PRESIÓN',
+    bossTitle: 'LA OLLA A PRESION',
+  },
+  3: {
+    name: 'La Cámara Frigorífica',
+    tileset: 'tiles3',
+    tiles: {
+      floorA: '#cfe6f2',
+      floorB: '#b6d4e6',
+      floorLine: '#8fb2c9',
+      stain: ['#c3dded', '#dcedf6'], // escarcha apenas marcada: que no parezca una bala
+      wall: '#9fc7e6',
+      wallDark: '#4f7fa8',
+      wallLight: '#e8f8ff',
+      wallTrim: '#ffffff',
+      doorLine: '#e8f8ff',
+      island: 'iceBlock',
+      crate: 'fishBox',
+      rug: 'grate',
+    },
+    enemyPool: ['helado', 'langostino', 'cubito'],
+    boss: 'pollo',
+    bossTitle: 'EL POLLO CONGELADO',
+    // charcos de hielo fijos por cuarto de pelea: resbalan (el cocinero patina)
+    icePatches: { min: 1, max: 3 },
   },
 };
 
 // Ultimo piso construido hasta ahora (al vencer su jefe termina la partida del prototipo).
-export const lastFloor = 2;
+export const lastFloor = 3;

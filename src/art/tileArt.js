@@ -1,6 +1,7 @@
 // Tileset de cada piso, dibujado con los colores y obstaculos de su tema (data/floors.js).
 // Salon: baldosas calidas, azulejo rojo, mesadas y cajones de tomate.
 // Cocina: baldosas frias, azulejo blanco con guarda azul, hornallas y bolsas de harina.
+// Camara frigorifica: chapa celeste escarchada, bloques de hielo, cajas de pescado y rejillas.
 import { pal } from './palette.js';
 import { tiles } from '../config/constants.js';
 
@@ -31,6 +32,15 @@ const islands = {
     pc.rect(0, 15, 16, 1, pal.steelDark);
     pc.rect(0, 1, 1, 15, pal.ink).rect(15, 1, 1, 15, pal.ink).rect(0, 0, 16, 1, pal.ink);
   },
+  iceBlock: (pc) => {
+    // bloque de hielo: tapa clara arriba, frente mas oscuro, brillos y una rajadura
+    pc.rect(0, 1, 16, 9, '#e8f8ff');
+    pc.rect(0, 10, 16, 6, '#8ccfee');
+    pc.rect(0, 15, 16, 1, '#4f9ccc');
+    pc.line(2, 3, 5, 2, pal.white).line(9, 7, 12, 5, pal.white);
+    pc.line(11, 10, 12, 13, '#4f9ccc').line(12, 13, 10, 15, '#4f9ccc');
+    pc.rect(0, 1, 1, 15, '#4f9ccc').rect(15, 1, 1, 15, '#4f9ccc').rect(0, 0, 16, 1, '#4f9ccc');
+  },
 };
 
 const crates = {
@@ -55,6 +65,17 @@ const crates = {
     pc.rect(5, 9, 6, 1, pal.blue).rect(5, 11, 4, 1, pal.creamDark);
     pc.outline(pal.ink);
   },
+  fishBox: (pc) => {
+    // caja de telgopor con colas de pescado asomando y escarcha
+    pc.rect(1, 6, 14, 9, pal.white);
+    pc.rect(1, 6, 14, 1, '#e8f8ff').rect(1, 13, 14, 2, '#bfe8ff');
+    pc.rect(5, 9, 6, 2, '#8ccfee');
+    [[4, 4], [11, 3]].forEach(([x, y]) => {
+      pc.rect(x - 1, y, 3, 2, pal.steelMid).set(x - 2, y - 1, pal.steelMid).set(x + 2, y - 1, pal.steelMid);
+    });
+    pc.set(3, 7, pal.white).set(12, 8, '#bfe8ff');
+    pc.outline(pal.ink);
+  },
 };
 
 const rugs = {
@@ -67,6 +88,13 @@ const rugs = {
     pc.rect(0, 0, 16, 16, pal.blueDark);
     for (let y = 1; y < 16; y += 3) pc.rect(0, y, 16, 1, pal.blue);
     pc.rect(0, 0, 16, 1, pal.blueLight).rect(0, 15, 16, 1, pal.ink);
+  },
+  grate: (pc) => {
+    // rejilla de desagote metalica
+    pc.rect(0, 0, 16, 16, pal.steelDark);
+    for (let x = 1; x < 16; x += 3) pc.rect(x, 1, 1, 14, pal.inkSoft);
+    pc.rect(0, 0, 16, 1, pal.steel).rect(0, 15, 16, 1, pal.inkSoft);
+    pc.set(4, 4, '#e8f8ff').set(10, 11, '#e8f8ff');
   },
 };
 
@@ -119,7 +147,8 @@ function makeDrawers(t) {
     },
     [tiles.doorway]: (pc) => {
       pc.rect(0, 0, 16, 16, t.floorLine);
-      pc.rect(0, 0, 16, 1, pal.creamDark).rect(0, 15, 16, 1, pal.creamDark);
+      const edge = t.doorLine || pal.creamDark;
+      pc.rect(0, 0, 16, 1, edge).rect(0, 15, 16, 1, edge);
     },
     [tiles.rug]: rugs[t.rug],
   };

@@ -47,6 +47,13 @@ const presets = {
   splat: [{ type: 'triangle', from: 260, to: 90, duration: 0.15, volume: 0.6 }, { noise: true, duration: 0.06, volume: 0.3 }],
   steam: [{ noise: true, duration: 0.5, volume: 0.45, filter: 4000 }],
   lid: [{ type: 'square', from: 1200, to: 800, duration: 0.12, volume: 0.4 }, { type: 'square', from: 1500, to: 1000, duration: 0.12, delay: 0.1, volume: 0.3 }],
+  chill: [{ type: 'triangle', from: 1600, to: 2200, duration: 0.08, volume: 0.3 }],
+  freeze: [{ type: 'square', from: 1800, to: 600, duration: 0.25, volume: 0.35 }, { noise: true, duration: 0.2, volume: 0.3, filter: 6000 }],
+  crack: [{ noise: true, duration: 0.16, volume: 0.6, filter: 5000 }, { type: 'square', from: 900, to: 300, duration: 0.1, volume: 0.3 }],
+  scoop: [{ type: 'triangle', from: 300, to: 520, duration: 0.12, volume: 0.45 }],
+  clack: [{ type: 'square', from: 700, to: 500, duration: 0.04, volume: 0.35 }, { type: 'square', from: 900, duration: 0.04, delay: 0.05, volume: 0.3 }],
+  slide: [{ noise: true, duration: 0.35, volume: 0.35, filter: 7000 }],
+  cluck: [{ type: 'square', from: 500, to: 900, duration: 0.08, volume: 0.35 }, { type: 'square', from: 700, to: 400, duration: 0.1, delay: 0.09, volume: 0.35 }],
   death: [{ type: 'sawtooth', from: 440, to: 55, duration: 0.8, volume: 0.6 }],
 };
 

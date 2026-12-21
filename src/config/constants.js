@@ -66,6 +66,10 @@ export const playerTuning = {
   swingArc: Math.PI * 0.62,
   swingDamage: 2,
   hitbox: { w: 10, h: 8, offsetX: 3, offsetY: 8 },
+  iceGrip: 2.6, // sobre hielo la velocidad se acerca a la pedida de a poco (patina)
+  frostToFreeze: 3, // copos de escarcha seguidos que te congelan
+  frostDecayMs: 2600,
+  freezeMs: 900,
 };
 
 export const roomTuning = {

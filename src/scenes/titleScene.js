@@ -26,7 +26,7 @@ export class TitleScene extends Phaser.Scene {
         lineSpacing: 5,
       })
       .setOrigin(0.5);
-    const prompt = this.add.text(gameWidth / 2, 194, 'CLICK O TOCÁ PARA EMPEZAR', style(8, pal.white, 3)).setOrigin(0.5);
+    const prompt = this.add.text(gameWidth / 2, 194, 'CLICK O TOCA PARA EMPEZAR', style(8, pal.white, 3)).setOrigin(0.5);
     this.tweens.add({ targets: prompt, alpha: 0.2, duration: 520, yoyo: true, repeat: -1 });
     this.addCast();
     // En celular, el primer toque tambien pone pantalla completa (necesita un gesto del usuario).

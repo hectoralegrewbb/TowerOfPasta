@@ -1,45 +1,65 @@
-// Peligros del piso: charcos de yema que frenan al cocinero. Duran unos segundos y se secan.
+// Peligros del piso que tocan al cocinero:
+//   yema (piso 2): charco pegajoso que frena. Dura unos segundos y se seca.
+//   hielo (piso 3): charco que resbala (patinas y te cuesta frenar). Los del cuarto son fijos;
+//   los que dejan el helado y el jefe se derriten.
 import { depths } from '../config/constants.js';
 
-const puddleLifeMs = 4200;
-const maxPuddles = 10;
+const kinds = {
+  yolk: { texture: 'puddle', rx: 13, ry: 6, lifeMs: 4200 },
+  ice: { texture: 'icePatch', rx: 17, ry: 7.5, lifeMs: 7000 },
+};
+const maxTemporary = 12;
 
 export class Hazards {
   constructor(scene, player) {
     this.scene = scene;
     this.player = player;
-    this.puddles = [];
+    this.patches = [];
   }
 
   puddle(x, y) {
-    const sprite = this.scene.add.image(x, y, 'puddle').setDepth(depths.decals + 1).setScale(0.3);
-    this.scene.tweens.add({ targets: sprite, scale: 1, duration: 180, ease: 'Back.Out' });
-    const entry = { sprite, expiresAt: this.scene.time.now + puddleLifeMs };
-    this.puddles.push(entry);
-    if (this.puddles.length > maxPuddles) this.remove(this.puddles[0]);
+    return this.add('yolk', x, y);
+  }
+
+  ice(x, y, { permanent = false } = {}) {
+    return this.add('ice', x, y, permanent);
+  }
+
+  add(kind, x, y, permanent = false) {
+    const def = kinds[kind];
+    const sprite = this.scene.add.image(x, y, def.texture).setDepth(depths.decals + 1);
+    if (!permanent) {
+      sprite.setScale(0.3);
+      this.scene.tweens.add({ targets: sprite, scale: 1, duration: 180, ease: 'Back.Out' });
+    }
+    const entry = { kind, def, sprite, permanent, expiresAt: permanent ? Infinity : this.scene.time.now + def.lifeMs };
+    this.patches.push(entry);
+    const temporary = this.patches.filter((p) => !p.permanent);
+    if (temporary.length > maxTemporary) this.remove(temporary[0]);
+    return entry;
   }
 
   remove(entry) {
-    this.puddles = this.puddles.filter((p) => p !== entry);
+    this.patches = this.patches.filter((p) => p !== entry);
     this.scene.tweens.add({ targets: entry.sprite, alpha: 0, duration: 300, onComplete: () => entry.sprite.destroy() });
   }
 
   update(time) {
     let slowed = false;
+    let onIce = false;
     const p = this.player;
-    this.puddles.slice().forEach((entry) => {
+    this.patches.slice().forEach((entry) => {
       if (time > entry.expiresAt) {
         this.remove(entry);
         return;
       }
-      const dx = (p.x - entry.sprite.x) / 13;
-      const dy = (p.y - 2 - entry.sprite.y) / 6;
-      if (dx * dx + dy * dy <= 1) slowed = true;
+      const dx = (p.x - entry.sprite.x) / entry.def.rx;
+      const dy = (p.y - 2 - entry.sprite.y) / entry.def.ry;
+      if (dx * dx + dy * dy > 1) return;
+      if (entry.kind === 'yolk') slowed = true;
+      else onIce = true;
     });
     p.slowed = slowed && !p.isDashing;
-  }
-
-  clear() {
-    this.puddles.slice().forEach((entry) => this.remove(entry));
+    p.onIce = onIce;
   }
 }

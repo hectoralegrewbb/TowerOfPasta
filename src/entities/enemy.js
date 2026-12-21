@@ -72,7 +72,7 @@ export class Enemy extends Actor {
     if (this.healthBar) this.healthBar.destroy();
     this.healthBar = null;
     if (this.behavior.onDeath) this.behavior.onDeath();
-    const burst = this.def.deathBurst;
+    const burst = this.quiet ? null : this.def.deathBurst; // quiet: se va sin efectos (murio el jefe)
     if (burst) {
       // algunos enemigos revientan y largan balas al morir (rompe el "mato y me quedo quieto")
       const offset = Math.random() * Math.PI;

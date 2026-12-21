@@ -4,6 +4,7 @@ import { characterArt, characterAnims } from './characterArt.js';
 import { propArt, propAnims } from './propArt.js';
 import { iconArt } from './iconArt.js';
 import { kitchenArt, kitchenAnims } from './kitchenArt.js';
+import { freezerArt, freezerAnims } from './freezerArt.js';
 import { drawTile } from './tileArt.js';
 import { tileSize, tileCount } from '../config/constants.js';
 import { floors } from '../data/floors.js';
@@ -48,8 +49,8 @@ function registerAnims(scene, list) {
 
 export function createAllTextures(scene) {
   Object.values(floors).forEach((floor) => registerTileset(scene, floor.tileset, floor.tiles));
-  [characterArt, propArt, iconArt, kitchenArt].forEach((set) => {
+  [characterArt, propArt, iconArt, kitchenArt, freezerArt].forEach((set) => {
     Object.entries(set).forEach(([key, def]) => registerSheet(scene, key, def));
   });
-  registerAnims(scene, [...characterAnims, ...propAnims, ...kitchenAnims]);
+  registerAnims(scene, [...characterAnims, ...propAnims, ...kitchenAnims, ...freezerAnims]);
 }

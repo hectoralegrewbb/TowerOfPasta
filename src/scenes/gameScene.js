@@ -41,6 +41,7 @@ export class GameScene extends Phaser.Scene {
     const floorPlan = generateFloor(this.rng, this.floorNumber);
     this.world = new FloorBuilder(this).build(this.rng, floorPlan, this.theme);
     this.createActors();
+    this.placeFloorIce();
     if (carry) this.applyCarry(carry);
     this.createColliders();
     this.director = new RoomDirector(this, this.world, {
@@ -99,6 +100,19 @@ export class GameScene extends Phaser.Scene {
     });
   }
 
+  // Piso 3: charcos de hielo fijos en los cuartos de pelea (lejos de las puertas).
+  placeFloorIce() {
+    const spec = this.theme.icePatches;
+    if (!spec) return;
+    this.world.rooms.filter((r) => r.type === 'enemy' || r.type === 'boss').forEach((room) => {
+      const cells = room.layout.openCells.filter(([x, y]) => x > 3 && x < 18 && y > 2 && y < 10);
+      const count = room.type === 'boss' ? spec.max : this.rng.int(spec.min, spec.max);
+      this.rng.shuffle(cells).slice(0, count).forEach(([x, y]) => {
+        this.hazards.ice(room.originX + (x + 0.5) * 16, room.originY + (y + 0.5) * 16, { permanent: true });
+      });
+    });
+  }
+
   createColliders() {
     const { physics } = this;
     const { solidLayer, pitLayer, doors } = this.world;
@@ -127,7 +141,7 @@ export class GameScene extends Phaser.Scene {
     this.tweens.add({ targets: stairs, scale: 1, duration: 500, ease: 'Back.Out', onComplete: () => {
       stairs.ready = true;
     } });
-    this.effects.floatText(x, y - 28, '¡Escalera al piso 2!', '#ffd23f', 8);
+    this.effects.floatText(x, y - 28, `¡Escalera al piso ${this.floorNumber + 1}!`, '#ffd23f', 8);
   }
 
   climbStairs() {

@@ -30,11 +30,17 @@ export class Player extends Actor {
     this.isDead = false;
     this.isClimbing = false;
     this.slowed = false;
+    this.onIce = false;
+    this.frost = 0;
+    this.frostDecayAt = 0;
+    this.frozenUntil = 0;
     this.lastSafe = { x, y };
     this.lastGhostAt = 0;
     this.body.setCollideWorldBounds(true);
     this.play('chefIdle');
     this.held = new HeldWeapon(scene, this);
+    this.frozenBlock = scene.add.image(x, y, 'frozenBlock').setOrigin(0.5, 1).setVisible(false);
+    this.frostPips = [0, 1, 2].map(() => scene.add.image(x, y, 'frostPip').setVisible(false));
   }
 
   get weapon() {
@@ -60,6 +66,8 @@ export class Player extends Actor {
     this.aimAngle = input.aimAngle(this.centerX, this.centerY, this.aimAngle);
     if (this.isDashing) {
       this.updateDash(time);
+    } else if (this.isFrozen(time)) {
+      this.body.setVelocity(0, 0); // congelado: no camina ni hace dash, pero puede disparar
     } else {
       this.updateWalk(input);
       if (input.dashPressed) this.tryDash(input, time);
@@ -74,18 +82,78 @@ export class Player extends Actor {
     }
     this.setFlipX(Math.cos(this.aimAngle) < 0);
     this.updateBlink(time);
+    this.updateFrost(time);
   }
 
   // El arma se actualiza siempre, aunque el jugador no reciba input (escalera, muerte).
   preUpdate(time, delta) {
     super.preUpdate(time, delta);
     this.held.update();
+    this.frozenBlock.setPosition(this.x, this.y + 1).setDepth(this.depth + 0.5);
+    this.frostPips.forEach((pip, i) => pip.setPosition(this.x - 5 + i * 5, this.y - 25).setDepth(this.depth + 0.6));
+  }
+
+  isFrozen(time) {
+    return time < this.frozenUntil;
+  }
+
+  // Copo de escarcha: no saca vida, pero tres seguidos te dejan hecho un cubito un instante.
+  addFrost() {
+    const time = this.scene.time.now;
+    if (this.isDashing || this.isDead || this.isFrozen(time)) return false;
+    this.frost += 1;
+    this.frostDecayAt = time + tune.frostDecayMs;
+    this.services.sfx.play('chill');
+    if (this.frost >= tune.frostToFreeze) this.freeze(time);
+    return true;
+  }
+
+  freeze(time) {
+    this.frost = 0;
+    this.frozenUntil = time + tune.freezeMs;
+    this.body.setVelocity(0, 0);
+    this.anims.stop();
+    this.setFrame(0);
+    this.frozenBlock.setVisible(true).setScale(0.6);
+    this.scene.tweens.add({ targets: this.frozenBlock, scale: 1, duration: 120, ease: 'Back.Out' });
+    this.services.sfx.play('freeze');
+    this.services.haptics.play('hurt');
+    this.services.effects.floatText(this.x, this.y - 30, '¡BRRR!', '#bfe8ff');
+  }
+
+  thaw() {
+    this.frozenUntil = 0;
+    this.frozenBlock.setVisible(false);
+    this.services.sfx.play('crack');
+    this.services.effects.burst(this.x, this.y - 10, 0xbfe8ff, 10);
+  }
+
+  updateFrost(time) {
+    if (this.frozenBlock.visible && !this.isFrozen(time)) this.thaw();
+    if (this.frost > 0 && time > this.frostDecayAt) {
+      this.frost -= 1;
+      this.frostDecayAt = time + tune.frostDecayMs / 2;
+    }
+    this.frostPips.forEach((pip, i) => pip.setVisible(i < this.frost));
+    const chilled = this.frost > 0 || this.isFrozen(time);
+    if (chilled && !this.tintFill) this.setTint(this.isFrozen(time) ? 0x9fdcff : [0xffffff, 0xd8f0ff, 0xb5e2ff][this.frost]);
+    else if (!chilled && this.isTinted && !this.tintFill) this.clearTint();
   }
 
   updateWalk(input) {
     if (this.isKnocked()) return;
     const speed = tune.speed * this.stats.speedMul * (this.slowed ? 0.5 : 1);
-    this.body.setVelocity(input.move.x * speed, input.move.y * speed);
+    const tx = input.move.x * speed;
+    const ty = input.move.y * speed;
+    if (this.onIce) {
+      // sobre hielo patina: la velocidad se acerca de a poco a la pedida y cuesta frenar
+      const dt = Math.min(0.05, this.scene.game.loop.delta / 1000);
+      const k = Math.min(1, dt * tune.iceGrip);
+      const v = this.body.velocity;
+      this.body.setVelocity(v.x + (tx - v.x) * k, v.y + (ty - v.y) * k);
+    } else {
+      this.body.setVelocity(tx, ty);
+    }
     const moving = input.move.x !== 0 || input.move.y !== 0;
     this.play(moving ? 'chefWalk' : 'chefIdle', true);
     if (!this.overPit()) this.lastSafe = { x: this.x, y: this.y };
@@ -128,6 +196,8 @@ export class Player extends Actor {
 
   destroy(fromScene) {
     if (this.held) this.held.destroy();
+    if (this.frozenBlock) this.frozenBlock.destroy();
+    if (this.frostPips) this.frostPips.forEach((pip) => pip.destroy());
     super.destroy(fromScene);
   }
 
@@ -145,6 +215,7 @@ export class Player extends Actor {
     if (this.isInvulnerable(time)) return false;
     this.stats.hp = Math.max(0, this.stats.hp - amount);
     this.invulnUntil = time + tune.hurtInvulnMs;
+    if (this.isFrozen(time)) this.thaw(); // el golpe rompe el hielo
     this.knock(Phaser.Math.Angle.Between(fromX, fromY, this.centerX, this.centerY), 260, 170);
     this.flash(90);
     this.services.events.emit('player:hurt', this.stats.hp);
@@ -172,6 +243,8 @@ export class Player extends Actor {
   }
 
   die() {
+    if (this.frozenBlock.visible) this.thaw();
+    this.frost = 0;
     this.isDead = true;
     this.body.setVelocity(0, 0);
     this.anims.stop();

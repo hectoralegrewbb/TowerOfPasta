@@ -32,6 +32,12 @@ export class Combat {
     physics.add.overlap(this.playerBullets, this.enemies, (bullet, enemy) => this.bulletHitsEnemy(bullet, enemy));
     physics.add.overlap(this.enemyBullets, player, (a, b) => {
       const bullet = a === player ? b : a;
+      if (bullet.effect === 'frost') {
+        // escarcha: no saca vida, suma frio (tres seguidos te congelan)
+        player.addFrost();
+        this.killBullet(bullet, true);
+        return;
+      }
       if (player.hurt(1, bullet.x, bullet.y)) this.onPlayerHurt();
       this.killBullet(bullet, true);
     });
@@ -63,6 +69,7 @@ export class Combat {
     bullet.motion = null;
     bullet.bounces = 0;
     bullet.onEnd = null;
+    bullet.effect = null;
     bullet.expiresAt = this.scene.time.now + lifeMs;
     bullet.setScale(0.5);
     this.scene.tweens.add({ targets: bullet, scale: 1, duration: 80 });
@@ -113,6 +120,7 @@ export class Combat {
   //   curve (rad/s, gira la direccion), accel (px/s2, + acelera / - frena hasta minSpeed),
   //   boomerang ({ owner, turnMs }: vuelve a quien la tiro), spin (rad/s, solo visual).
   // opts.bounces: rebotes en paredes antes de romperse. opts.onEnd(x, y): al terminar (charco, etc.).
+  // opts.effect: 'frost' = escarcha que no saca vida pero congela de a poco.
   fireEnemy(x, y, angle, speed, texture, opts = {}) {
     const bullet = this.spawnBullet(this.enemyBullets, x, y, texture, angle, speed, opts.lifeMs || 4000);
     if (!bullet) return null;
@@ -123,6 +131,7 @@ export class Combat {
     bullet.motion = opts.motion || null;
     bullet.onEnd = opts.onEnd || null;
     bullet.bounces = opts.bounces || 0;
+    bullet.effect = opts.effect || null;
     if (bullet.bounces) bullet.body.setBounce(1, 1);
     return bullet;
   }
