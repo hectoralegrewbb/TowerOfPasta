@@ -43,6 +43,8 @@ Sos el cocinero del **Fetuchinni Mamma Mia**, el gran restaurante de pasta que o
 | Sonido | M o el parlante de arriba | Parlante de arriba |
 | Pantalla completa | F o el ícono de arriba | Se activa al tocar el título (Android) o con el ícono |
 
+En celular cada dedo se sigue por separado: si el navegador pierde el fin de un toque (gesto del sistema, notificación), el dedo se suelta igual y el stick no queda trabado. Si tenés el pulgar apoyado al subir de piso, sigue moviendo en el piso nuevo. Los botones aceptan un toque que casi les pega, la esquina de arriba a la derecha (sonido, pantalla, mapa) no dispara, y el sartenazo apunta solo al enemigo o bala más cercana si no estás apuntando con el dedo.
+
 El dash te hace invulnerable mientras dura y te deja cruzar pozos (pisos rotos). Si terminás encima de uno, volvés al último lugar firme.
 
 ## Armas e ítems (utensilios de cocina)
@@ -95,6 +97,24 @@ El dash te hace invulnerable mientras dura y te deja cruzar pozos (pisos rotos).
 | Ñoqui del 29 | Tenedor + Levadura | Buscan y crecen más |
 | Puño de la Nonna | Guante + Palo de amasar | Sartenazo enorme, devuelve doble |
 | Familia unida | Ravioli mascota + Delantal | Un segundo ravioli |
+| A todo o nada | Ají del diablo + Olla a presión | Al límite pegás x2,8 |
+| Cocina blindada | Tapa de olla + Tabla | +1 escudo y la tabla frena 2 golpes por cuarto |
+| Almuerzo de domingo | Guiso + Bife | Cada piso nuevo arrancás con la vida llena |
+
+### Vida, escudo y riesgo
+
+| Ítem | Efecto | Precio |
+|---|---|---|
+| Guiso de la abuela | +1 corazón y te cura todo | 12 |
+| Bife de chorizo | +2 corazones, pero vas 12% más lento | 11 |
+| Tapa de olla | +1 corazón de escudo | 9 |
+| Papel aluminio | ½ escudo ya y 40% de ganar ½ al limpiar cada cuarto | 8 |
+| Ají del diablo | -1 corazón, +50% de daño | 6 |
+| Receta de la nonna | -2 corazones, disparás 30% más rápido y +25% de daño | 7 |
+| Olla a presión | Con 1 corazón o menos pegás el doble (aviso "¡AL LÍMITE!" y chispas rojas) | 8 |
+
+- **Escudo:** se muestra como tapitas plateadas después de los corazones. Se gasta antes que la vida, no se cura con medialunas y tiene tope de 3 tapitas.
+- **Perder corazones:** nunca te deja con menos de 1 corazón de vida máxima.
 
 ### Cuartos secretos
 
@@ -214,6 +234,7 @@ Todos los ataques se telegrafían: el enemigo tiembla, cambia de cara o de color
 - **Menú:** solo el nombre del juego sobre una sartén gigante que brilla (destello cada 2,6 s y chispitas). Botones Jugar, Opciones (sonido, vibración, pantalla completa, ver la intro) y FAQ (6 preguntas). Teclado, mouse y dedo.
 - **Intro (solo la primera partida, se puede saltar o repetir):** una mano sostiene el telegrama de despido, lo aprieta; salís en un día de tormenta a buscar respuestas; en la puerta del restaurante hay restos de comida; juntás valor y entrás.
 - **Manchas:** al morir, cada enemigo deja de 1 a 4 manchas de su color (el jefe más y al doble), elegidas entre 6 formas al azar y repartidas alrededor.
+- **Escalera entre pisos (sin diálogo, se puede saltar):** el cocinero sube una escalera con los colores del piso que viene y entra por la puerta. Cada piso le pone lo suyo: Cocina vapor y un ñoqui espía; Cámara escalones con escarcha, estalactitas, nieve, aliento helado y un temblor; Panadería harina y calor del horno; Bodega oscuridad con la luz alrededor del cocinero y un corcho; Despensa frascos, ajos y una lata; Terraza cielo en la puerta, hojas al viento y una paloma; Oficina alfombra roja, papeles y la silueta de Don Martino.
 - **Premios:** propinas, medialunas e ítems nunca caen sobre sólidos ni pozos: buscan el piso libre más cercano.
 
 ## Dirección de arte
@@ -232,6 +253,8 @@ Todos los ataques se telegrafían: el enemigo tiembla, cambia de cara o de color
 
 - **Pared de arriba decorada** según el piso (algunas cosas animadas): Salón cuadro con bandera y apliques, Cocina sartenes y cuchillos, Cámara estalactitas que gotean y termómetro, Panadería panes y pala, Bodega velas y botellas, Despensa frascos y ajos, Terraza guirnalda de lamparitas y jardinera, Oficina retrato de Martino y reloj.
 - **Sombra plana** de 3 px bajo la pared de arriba y 2 px al costado (sin degradé).
+- **Vida en el cuarto:** las ollas largan vapor, las hornallas (Cocina) y hornos (Panadería) chisporrotean, lo metálico y vidriado de la pared brilla de a ratos, la bandera flamea, las plantas y los ajos se mecen y el cocinero levanta polvito al caminar. Los muebles tienen sombra plana de 3 px.
+- **Premios vivos:** la propina gira en 4 cuadros, el billete flamea, la medialuna tiene un brillito, todas con sombra; los ítems tienen un aura de puntitos que gira y brillos. Al juntar, la copia sube de a píxel y se deshace en un brillo. En el HUD el número de propinas salta y la monedita gira; con 1 corazón o menos el último late.
 - **Partículas de ambiente** del cuarto actual, de a píxel entero: polvo (Salón, Bodega, Despensa), vapor (Cocina), nieve (Cámara), harina (Panadería), hojas con viento (Terraza), papelitos (Oficina).
 
 ## Audio
