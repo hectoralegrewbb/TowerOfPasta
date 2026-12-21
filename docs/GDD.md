@@ -131,6 +131,17 @@ Regla del piso: **trampas para ratones**. Al pisarlas hacen "clic" y saltan un i
 | Bolsa de Arroz | Junta 8 granos que giran a su alrededor y al rato los suelta todos hacia vos |
 | Jefe: La Lasagna de 8 Capas | Cada octavo de vida pierde una capa (anillo de salsa) y se vuelve más rápida. Paredes de masa que cruzan el cuarto con un hueco, bechamel que cae con marca y deja charcos que frenan, lluvia de ragú. Con 4 capas o menos tira la capa de arriba, que explota, y llama fideos y arroz |
 
+**Piso 7, La Terraza** (baldosa colorada, parrillas, macetas con malvones, deck de madera)
+
+Regla del piso: **ráfagas de viento**. Una flecha blanca parpadea en el cuarto marcando para dónde va a soplar y después el viento empuja al cocinero un rato (se ven rayitas cruzando el cuarto).
+
+| Enemigo | Ataque propio |
+|---|---|
+| Paloma Glotona | Vuela (cruza pozos), revolotea y se tira en picada. Si te toca te roba 2 propinas y se escapa; si la bajás las suelta con una de yapa. Sin propinas, te picotea |
+| Chorizo Parrillero | Se infla y escupe dos gotas de grasa que caen donde estás (marca) y quedan prendidas fuego un rato |
+| Morrón Asado | Se acerca, tiembla y larga un soplete de llamas corto que gira despacio hacia vos |
+| Jefe: El Chori Supremo | Abanicos de chimichurri que se curvan, ristra de chorizos que gira como un molinete y después sale hacia vos, embestida de pan. Furioso: rejas de fuego que cruzan el cuarto con un hueco y llama palomas |
+
 Todos los ataques se telegrafían: el enemigo tiembla, cambia de cara o de color antes de tirar.
 
 ## Los 8 pisos (propuesta)
@@ -143,7 +154,7 @@ Todos los ataques se telegrafían: el enemigo tiembla, cambia de cara o de color
 | 4 | Panadería y horno | Baguette, Tostadora, Bola de Fraile (hecho; la medialuna quedó como cura para no confundir) | La Pizza de Muzzarella (hecho) |
 | 5 | Bodega | Corcho, Racimo de Uvas, Copa de Vino (hecho) | El Barril (hecho) |
 | 6 | Despensa | Fideos Secos, Lata de Arvejas, Bolsa de Arroz (hecho) | La Lasagna de 8 Capas (hecho) |
-| 7 | Terraza | Palomas glotonas, parrilla | El Chori Supremo |
+| 7 | Terraza | Paloma Glotona, Chorizo Parrillero, Morrón Asado (hecho) | El Chori Supremo (hecho) |
 | 8 | Oficina de Don Martino | La verdad de la pasta | Don Martino (¿y la máquina de pasta?) |
 
 ## Menú, carga e intro

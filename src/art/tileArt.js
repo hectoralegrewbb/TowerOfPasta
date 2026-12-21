@@ -5,6 +5,7 @@
 // Panaderia: baldosa de barro, horno de ladrillo, canastos de pan y tablas enharinadas.
 // Bodega: piedra oscura, barricas, estantes de botellas y tarimas de madera.
 // Despensa: baldosa beige, estanterias con frascos, pilas de latas y alfombra de arpillera.
+// Terraza: baldosa colorada, parrillas, macetas y deck de madera.
 import { pal } from './palette.js';
 import { tiles } from '../config/constants.js';
 
@@ -71,6 +72,15 @@ const islands = {
     pc.rect(0, 7, 16, 2, '#c07a44').rect(0, 14, 16, 2, '#c07a44');
     pc.rect(0, 0, 16, 1, pal.ink).rect(0, 1, 1, 15, pal.ink).rect(15, 1, 1, 15, pal.ink);
   },
+  grill: (pc) => {
+    // parrilla de ladrillo con brasas y la rejilla
+    pc.rect(0, 6, 16, 10, '#a84a32');
+    for (let y = 9; y < 16; y += 3) pc.rect(0, y, 16, 1, '#7a3020');
+    pc.rect(0, 1, 16, 6, pal.ink);
+    [[3, 4], [7, 3], [11, 4], [13, 2]].forEach(([x, y]) => pc.set(x, y, pal.orange).set(x + 1, y, pal.red));
+    for (let x = 1; x < 16; x += 3) pc.rect(x, 1, 1, 6, pal.steelMid);
+    pc.rect(0, 0, 16, 1, pal.ink).rect(0, 1, 1, 15, pal.ink).rect(15, 1, 1, 15, pal.ink).rect(0, 15, 16, 1, pal.ink);
+  },
 };
 
 const crates = {
@@ -130,6 +140,13 @@ const crates = {
     });
     pc.outline(pal.ink);
   },
+  plantPot: (pc) => {
+    // maceta de barro con malvones
+    pc.rect(4, 9, 8, 6, '#c86a4a').rect(3, 8, 10, 2, '#e08850');
+    pc.ellipse(8, 6, 5, 3.5, pal.greenDark).ellipse(7, 5, 3.5, 2.5, pal.green);
+    [[5, 3], [10, 4], [8, 2]].forEach(([x, y]) => pc.rect(x, y, 2, 2, pal.red));
+    pc.outline(pal.ink);
+  },
 };
 
 const rugs = {
@@ -167,6 +184,12 @@ const rugs = {
     pc.rect(0, 0, 16, 16, '#b8955a');
     for (let y = 0; y < 16; y += 2) for (let x = (y / 2) % 2; x < 16; x += 2) pc.set(x, y, '#a07e44');
     pc.rect(0, 0, 16, 1, '#8a6a34').rect(0, 15, 16, 1, '#8a6a34');
+  },
+  deck: (pc) => {
+    // deck de madera clara
+    pc.rect(0, 0, 16, 16, '#c9965e');
+    [3, 7, 11, 15].forEach((x) => pc.rect(x, 0, 1, 16, '#a07440'));
+    pc.set(1, 5, '#e0b47c').set(9, 12, '#e0b47c');
   },
 };
 

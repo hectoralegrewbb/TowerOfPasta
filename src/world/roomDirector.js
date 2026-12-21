@@ -7,6 +7,7 @@ import { enemies as enemyDefs, roomBudget } from '../data/enemies.js';
 import { Enemy } from '../entities/enemy.js';
 import { pixelUpper } from '../core/pixelText.js';
 import { BarrelRoller } from '../systems/barrelRoller.js';
+import { Wind } from '../systems/wind.js';
 import { items } from '../data/items.js';
 
 export class RoomDirector {
@@ -25,6 +26,7 @@ export class RoomDirector {
       events: services.events,
       hazards: services.hazards,
       telegraphs: services.telegraphs,
+      pickups: services.pickups,
       spawnMinion: (id, x, y) => this.spawnEnemy(enemyDefs[id], x, y, 150),
       countMinions: () => this.aliveEnemies().filter((e) => !e.def.isBoss).length,
       killMinions: () => this.aliveEnemies().filter((e) => !e.def.isBoss).forEach((e) => {
@@ -34,6 +36,7 @@ export class RoomDirector {
     };
     services.events.on('enemy:killed', (enemy) => this.onEnemyKilled(enemy));
     this.roller = new BarrelRoller(scene, { world, combat: services.combat, sfx: services.sfx, player: services.player });
+    this.wind = new Wind(scene, services.player, services.sfx);
   }
 
   get startRoom() {
@@ -64,6 +67,8 @@ export class RoomDirector {
     if (r.enemies) r.enemies.forEach((e) => e.update(time, delta));
     const rolling = this.s.theme.rollingBarrels;
     if (rolling && this.locked && r.type === roomTypes.enemy) this.roller.update(r, time, rolling.everyMs);
+    const wind = this.s.theme.wind;
+    if (wind && this.locked) this.wind.update(r, time, wind);
     if (this.locked && r.spawned && this.aliveEnemies().length === 0) this.clear(r);
   }
 
@@ -242,6 +247,7 @@ export class RoomDirector {
     this.s.combat.clearEnemyBullets();
     this.s.telegraphs.clear();
     this.roller.reset();
+    this.wind.reset();
     this.s.sfx.play('clear');
     this.s.haptics.play('clear');
     const cx = room.originX + roomWidth / 2;

@@ -31,6 +31,7 @@ export class Player extends Actor {
     this.isClimbing = false;
     this.slowed = false;
     this.onIce = false;
+    this.wind = null;
     this.frost = 0;
     this.frostDecayAt = 0;
     this.frozenUntil = 0;
@@ -143,8 +144,9 @@ export class Player extends Actor {
   updateWalk(input) {
     if (this.isKnocked()) return;
     const speed = tune.speed * this.stats.speedMul * (this.slowed ? 0.5 : 1);
-    const tx = input.move.x * speed;
-    const ty = input.move.y * speed;
+    // el viento de la terraza empuja aunque no te muevas
+    const tx = input.move.x * speed + (this.wind ? this.wind.x : 0);
+    const ty = input.move.y * speed + (this.wind ? this.wind.y : 0);
     if (this.onIce) {
       // sobre hielo patina: la velocidad se acerca de a poco a la pedida y cuesta frenar
       const dt = Math.min(0.05, this.scene.game.loop.delta / 1000);

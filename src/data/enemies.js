@@ -399,5 +399,66 @@ Object.assign(enemies, {
   },
 });
 
+// ---------- Piso 7: La Terraza ----------
+Object.assign(enemies, {
+  paloma: {
+    name: 'Paloma Glotona',
+    texture: 'paloma',
+    anim: 'palomaFlap',
+    behavior: 'pigeon',
+    hp: 3,
+    speed: 70,
+    swoopSpeed: 220,
+    steals: 2,
+    flying: true,
+    contactDamage: 0, // no lastima al tocarte: te roba propinas
+    body: { w: 11, h: 8, offsetX: 3, offsetY: 5 },
+    color: 0x9aa3b4,
+    cost: 2,
+  },
+  chorizo: {
+    name: 'Chorizo Parrillero',
+    texture: 'chorizo',
+    anim: 'chorizoWalk',
+    behavior: 'greaseSpitter',
+    hp: 5,
+    speed: 38,
+    shotEveryMs: 2700,
+    contactDamage: 1,
+    body: { w: 13, h: 7, offsetX: 3, offsetY: 6 },
+    color: 0xb8442e,
+    cost: 2,
+  },
+  morron: {
+    name: 'Morrón Asado',
+    texture: 'morron',
+    anim: 'morronSmoke',
+    behavior: 'flamethrower',
+    hp: 5,
+    speed: 46,
+    burnMs: 1300,
+    turnRate: 0.9,
+    shotEveryMs: 2200,
+    contactDamage: 1,
+    body: { w: 11, h: 8, offsetX: 2, offsetY: 8 },
+    color: 0xe63946,
+    cost: 2,
+  },
+  chori: {
+    name: 'El Chori Supremo',
+    texture: 'chori',
+    anim: 'choriIdle',
+    behavior: 'choriBoss',
+    hp: 150,
+    speed: 30,
+    chargeSpeed: 260,
+    contactDamage: 1,
+    body: { w: 46, h: 12, offsetX: 6, offsetY: 22 },
+    color: 0xb8442e,
+    isBoss: true,
+    cost: 0,
+  },
+});
+
 // Cuantos "puntos" de enemigos entran en un cuarto segun el piso (cost de cada enemigo)
 export const roomBudget = (floor) => ({ min: 3 + floor, max: 4 + floor, maxCount: 7 });

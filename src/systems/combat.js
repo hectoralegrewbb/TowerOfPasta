@@ -42,7 +42,13 @@ export class Combat {
       this.killBullet(bullet, true);
     });
     physics.add.overlap(player, this.enemies, (p, enemy) => {
-      if (!enemy.isDead && enemy.isAwake(this.scene.time.now) && player.hurt(enemy.contactDamage, enemy.centerX, enemy.centerY)) {
+      if (enemy.isDead || !enemy.isAwake(this.scene.time.now)) return;
+      // algunos no lastiman al tocarte: hacen otra cosa (la paloma te roba propinas)
+      if (enemy.contactDamage === 0) {
+        if (enemy.behavior.onTouch) enemy.behavior.onTouch();
+        return;
+      }
+      if (player.hurt(enemy.contactDamage, enemy.centerX, enemy.centerY)) {
         this.onPlayerHurt();
         // el enemigo tambien rebota, asi no se queda pegado encima
         if (!enemy.def.isBoss) enemy.knock(Phaser.Math.Angle.Between(player.centerX, player.centerY, enemy.centerX, enemy.centerY), 200, 220);

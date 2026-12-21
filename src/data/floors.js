@@ -134,7 +134,30 @@ export const floors = {
     // trampas para ratones en el piso: si te paras encima, saltan
     mouseTraps: { min: 2, max: 3 },
   },
+  7: {
+    name: 'La Terraza',
+    tileset: 'tiles7',
+    tiles: {
+      floorA: '#cf7454',
+      floorB: '#c06648',
+      floorLine: '#9a4c32',
+      stain: ['#c66c4e', '#ca7052'],
+      wall: '#e8e0d0',
+      wallDark: '#9a9080',
+      wallLight: '#ffffff',
+      wallTrim: '#5aa0d8',
+      doorLine: '#e8e0d0',
+      island: 'grill',
+      crate: 'plantPot',
+      rug: 'deck',
+    },
+    enemyPool: ['paloma', 'chorizo', 'morron'],
+    boss: 'chori',
+    bossTitle: 'EL CHORI SUPREMO',
+    // rafagas de viento: empujan al cocinero un rato (una flecha avisa para donde)
+    wind: { everyMs: 7000, gustMs: 2600, force: 55 },
+  },
 };
 
 // Ultimo piso construido hasta ahora (al vencer su jefe termina la partida del prototipo).
-export const lastFloor = 6;
+export const lastFloor = 7;

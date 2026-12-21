@@ -10,6 +10,7 @@ const kinds = {
   yolk: { texture: 'puddle', rx: 13, ry: 6, lifeMs: 4200 },
   ice: { texture: 'icePatch', rx: 17, ry: 7.5, lifeMs: 7000 },
   bechamel: { texture: 'bechamel', rx: 14, ry: 6, lifeMs: 5000 },
+  fire: { texture: 'floorFire', rx: 7, ry: 5, lifeMs: 3200 },
 };
 const trapArmMs = 260;
 const trapResetMs = 2200;
@@ -29,6 +30,13 @@ export class Hazards {
 
   bechamel(x, y) {
     return this.add('bechamel', x, y);
+  }
+
+  // fuego de grasa (piso 7): quema si lo pisas
+  fire(x, y) {
+    const entry = this.add('fire', x, y);
+    entry.sprite.setOrigin(0.5, 0.75).play('floorFireBurn');
+    return entry;
   }
 
   trap(x, y) {
@@ -102,7 +110,7 @@ export class Hazards {
 
   add(kind, x, y, permanent = false) {
     const def = kinds[kind];
-    const sprite = this.scene.add.image(x, y, def.texture).setDepth(depths.decals + 1);
+    const sprite = this.scene.add.sprite(x, y, def.texture).setDepth(depths.decals + 1);
     if (!permanent) {
       sprite.setScale(0.3);
       this.scene.tweens.add({ targets: sprite, scale: 1, duration: 180, ease: 'Back.Out' });
@@ -122,6 +130,7 @@ export class Hazards {
   update(time) {
     let slowed = false;
     let onIce = false;
+    let burned = false;
     const p = this.player;
     this.patches.slice().forEach((entry) => {
       if (time > entry.expiresAt) {
@@ -132,10 +141,12 @@ export class Hazards {
       const dy = (p.y - 2 - entry.sprite.y) / entry.def.ry;
       if (dx * dx + dy * dy > 1) return;
       if (entry.kind === 'yolk' || entry.kind === 'bechamel') slowed = true;
+      else if (entry.kind === 'fire') burned = true;
       else onIce = true;
     });
     p.slowed = slowed && !p.isDashing;
     p.onIce = onIce;
+    if (burned && !p.isDead && p.hurt(1, p.x, p.y + 6) && this.onHurt) this.onHurt();
     if (this.vents.length) this.updateVents(time);
     if (this.traps.length) this.updateTraps(time);
   }

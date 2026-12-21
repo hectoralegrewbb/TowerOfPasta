@@ -128,7 +128,7 @@ export class GameScene extends Phaser.Scene {
     physics.add.collider(this.player, doors);
     physics.add.collider(this.player, pitLayer, null, () => !this.player.isDashing);
     physics.add.collider(enemies, solidLayer);
-    physics.add.collider(enemies, pitLayer);
+    physics.add.collider(enemies, pitLayer, null, (enemy) => !enemy.def.flying); // los que vuelan cruzan pozos
     physics.add.collider(enemies, doors);
     physics.add.collider(enemies, enemies);
     this.stairs = physics.add.staticGroup();
