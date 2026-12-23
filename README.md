@@ -6,7 +6,7 @@ Diseño base: [docs/GDD.md](docs/GDD.md).
 
 ## Estado
 
-Torre completa jugable, **pisos 1 a 8** (El Salón, La Cocina, La Cámara Frigorífica, La Panadería, La Bodega, La Despensa, La Terraza y La Oficina de Don Martino) con escena final: cuartos generados al azar, puertas que se traban, 5 enemigos + jefe por piso (cada uno con su ataque propio y una regla del piso), tienda, alacena, 17 armas, 34 pasivos, 16 sinergias, dash y sartenazo. Menú, pantalla de carga e intro. Controles de PC y de celular.
+Torre completa jugable, **pisos 1 a 8** (El Salón, La Cocina, La Cámara Frigorífica, La Panadería, La Bodega, La Despensa, La Terraza y La Oficina de Don Martino) con escena final: cuartos generados al azar, puertas que se traban, 5 enemigos + jefe por piso (cada uno con su ataque propio y una regla del piso), tienda, alacena, 17 armas, 37 pasivos, 16 sinergias, dash y sartenazo. Menú, pantalla de carga e intro. Controles de PC y de celular.
 
 ## Cómo correrlo
 
