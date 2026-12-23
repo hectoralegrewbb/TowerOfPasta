@@ -9,6 +9,7 @@ export class AskOnTouch {
     this.bus = bus;
     this.touching = new Map(); // id -> { lastAt, declined, onYes }
     this.openId = null;
+    this.muted = false; // con la mochila abierta no se pregunta nada
     bus.on('prompt:answer', ({ id, accepted }) => this.onAnswer(id, accepted));
   }
 
@@ -19,7 +20,7 @@ export class AskOnTouch {
     entry.lastAt = now;
     entry.onYes = ask.onYes;
     this.touching.set(ask.id, entry);
-    if (entry.declined || this.openId) return;
+    if (entry.declined || this.openId || this.muted) return;
     this.openId = ask.id;
     this.bus.emit('prompt:open', ask);
   }
@@ -27,6 +28,11 @@ export class AskOnTouch {
   // Marca algo como "ya dijo que no": no pregunta hasta que se aleje y vuelva.
   decline(id) {
     this.touching.set(id, { declined: true, lastAt: this.scene.time.now });
+  }
+
+  mute(value) {
+    this.muted = value;
+    if (value && this.openId) this.cancel(this.openId);
   }
 
   onAnswer(id, accepted) {

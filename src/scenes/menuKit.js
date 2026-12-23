@@ -94,6 +94,7 @@ const faqPages = [
   ['¿Para qué son las propinas?', 'Para comprar armas y ayudas en la tienda de cada piso. Con la vida llena, la medialuna también te da una propina.'],
   ['¿Cómo devuelvo balas?', 'Con el sartenazo: las balas que tocan la sartén salen para el otro lado y le pegan a la comida.'],
   ['¿Qué es una sinergia?', 'Algunos ítems combinan: si juntás los dos correctos, aparece el cartel de sinergia y ganás un bonus extra.'],
+  ['¿Puedo sacarme un ítem?', 'Sí. Con el cuarto en calma abrí la mochila (I o el ícono de arriba), elegí y soltalo. Queda en el piso por si te arrepentís.'],
   ['¿Hay cuartos secretos?', 'Uno por piso. Buscá una pared rajada en un cuarto limpio y dale un sartenazo.'],
 ];
 
