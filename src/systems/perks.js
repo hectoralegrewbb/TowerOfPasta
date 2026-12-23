@@ -4,6 +4,7 @@
 import { depths } from '../config/constants.js';
 import { items, addArmor, maxArmor } from '../data/items.js';
 import { synergies } from '../data/synergies.js';
+import { KitchenPerks } from './kitchenPerks.js';
 
 const burnTickMs = 450;
 const burnTicks = 4;
@@ -23,6 +24,7 @@ export class Perks {
     this.lastFireAt = 0;
     this.pets = [];
     this.petAngle = 0;
+    this.kitchen = new KitchenPerks(scene, { player, combat, effects, sfx, events, pickups, perks: this });
     combat.perks = this;
     events.on('item:taken', () => this.onItemTaken());
     events.on('enemy:killed', (enemy) => this.onEnemyKilled(enemy));
@@ -50,10 +52,13 @@ export class Perks {
     const s = this.stats;
     if (s.pierce) bullet.pierce = true;
     if (s.bounces) {
-      bullet.bounces = s.bounces;
+      bullet.bounces += s.bounces;
       bullet.body.setBounce(1, 1);
     }
-    if (s.seek || s.grow) bullet.motion = { seek: s.seek, grow: s.grow, baseDamage: bullet.damage };
+    if (s.seek || s.grow) {
+      const own = bullet.motion || {};
+      bullet.motion = { ...own, seek: s.seek + (own.seek || 0), grow: s.grow, baseDamage: bullet.damage };
+    }
   }
 
   // Daño final de un tiro (critico y enfriado) y estados que deja.
@@ -67,11 +72,18 @@ export class Perks {
       this.effects.floatText(enemy.centerX, enemy.centerY - enemy.height - 4, '¡CRÍTICO!', '#ffd23f', 8);
       this.effects.shake(0.004, 70);
     }
+    if (bullet.status) this.applyStatus(bullet.status, enemy);
     if (!enemy.def.isBoss || Math.random() < 0.5) {
       if (s.burnChance && Math.random() < s.burnChance) this.burn(enemy);
       if (s.chillChance && Math.random() < s.chillChance) this.chill(enemy);
     }
     return damage;
+  }
+
+  // Estados que trae el arma (soplete, cubetera).
+  applyStatus({ burn = 0, chill = 0 }, enemy) {
+    if (burn && Math.random() < burn) this.burn(enemy);
+    if (chill && Math.random() < chill) this.chill(enemy);
   }
 
   burn(enemy) {
@@ -249,5 +261,6 @@ export class Perks {
     this.updateDashFire(time);
     this.updatePets(time, dt);
     this.updateRage(time);
+    this.kitchen.update();
   }
 }

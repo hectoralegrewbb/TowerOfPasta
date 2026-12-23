@@ -57,6 +57,21 @@ El dash te hace invulnerable mientras dura y te deja cruzar pozos (pisos rotos).
 | Pimentero | Escopeta de pimienta, 4 granos en abanico |
 | Lanza-albóndigas | Lenta y pesada, atraviesa enemigos |
 | Batidor eléctrico | Ráfaga rapidísima de poco daño |
+| Sifón de soda | Chorro que empuja, alcance corto |
+| Mezzaluna | Va, corta y vuelve a la mano |
+| Manga pastelera | Crema lenta que busca al enemigo |
+| Soplete | Muy corto, atraviesa y prende fuego |
+| Rallador | Tres virutas que rebotan |
+| Mortero de ajo | Explota y alcanza a los de al lado |
+| Brocheta | Un tiro largo que ensarta a todos |
+| Licuadora | Uno a la mira y cinco en remolino |
+| Pinza de pasta | Dos tiros que se cruzan en zigzag |
+| Centrífuga | Lechuga que te rodea y sale hacia la mira |
+| Huevera | El huevo se parte en cáscaras |
+| Cubetera | Dos cubitos que enfrían |
+| Sacacorchos | Lento, taladra varias veces al que toca |
+
+**Cambiar de arma:** con otra arma en la mano, el juego pregunta antes de cambiarla. La que soltás queda en el lugar.
 
 **Sartenazo:** siempre disponible, aparte del arma. Golpe en arco que pega fuerte y **devuelve las balas enemigas**.
 
@@ -115,6 +130,23 @@ El dash te hace invulnerable mientras dura y te deja cruzar pozos (pisos rotos).
 
 - **Escudo:** se muestra como tapitas plateadas después de los corazones. Se gasta antes que la vida, no se cura con medialunas y tiene tope de 3 tapitas.
 - **Perder corazones:** nunca te deja con menos de 1 corazón de vida máxima.
+
+### Alacena ampliada (efectos en `src/systems/kitchenPerks.js`)
+
+| Ítem | Efecto | Precio |
+|---|---|---|
+| Cubito de caldo | Cada 12 enemigos vencidos, ½ corazón | 9 |
+| Polvo de hornear | 35% de que un enemigo explote al morir | 10 |
+| Servilleta de tela | Al recibir un golpe borra las balas y aleja a todos | 8 |
+| Timer de cocina | Uno de cada 6 disparos pega el triple | 9 |
+| Bandeja de plata | El dash barre las balas que toca | 9 |
+| Libreta del almacén | La tienda cobra 30% menos | 5 |
+| Vinagre | El que te toca recibe 3 de daño | 7 |
+| Dulce de leche | Los enemigos arrancan cada cuarto a media velocidad | 8 |
+| Masa madre | +4% de daño por cuarto limpio, hasta 60% | 10 |
+| Frasco de propinas | +1% de daño por propina guardada, hasta 40% | 8 |
+
+Sinergias nuevas: Mano de panadero (masa madre + levadura), Cuenta corriente (libreta + frasco), Flambeado (polvo + encendedor) y Mozo estrella (bandeja + servilleta).
 
 ### Cuartos secretos
 
@@ -213,6 +245,29 @@ Regla del piso: **sellos de DESPEDIDO**. Cada tanto cae del techo un sello gigan
 
 **Final.** Al vencerlo no hay escalera: escena final en tres partes (la máquina rota y la verdad: Martino la usaba para que la comida trabajara gratis y así no pagar sueldos; te paga el mes y te da las llaves; Fetuchinni reabre al sol con la comida trabajando con sueldo). Después el resumen dice "¡COBRASTE!".
 
+### Comensales nuevos (dos más por piso)
+
+| Piso | Enemigo | Ataque propio |
+|---|---|---|
+| 1 | Aceituna Saltarina | Salta hacia donde vas y al caer escupe carozos en ronda |
+| 1 | Queso Agujereado | Se planta y tira cuatro chorros en cruz que giran |
+| 2 | Papa Frita | Van de a dos, corren de costado y tiran tres dardos |
+| 2 | Cabeza de Ajo | Siembra dientes que quedan de mina; al morir suelta tres que corren |
+| 3 | Merluza Helada | Se alinea con vos, avisa y cruza el cuarto dejando hielo |
+| 3 | Palito de Agua | Se derrite y reaparece cerca (la marca avisa) con un anillo de escarcha |
+| 4 | Churro Relleno | Chorro de dulce de leche que deja un camino pegajoso |
+| 4 | Tortita Negra | Rueda por el borde y tira granas hacia adentro |
+| 5 | Queso Roquefort | Te sigue dejando nubes de olor que cierran el paso |
+| 5 | Champán Agitado | Sale propulsado hacia vos regando espuma hacia atrás |
+| 6 | Frasco de Pickles | Tres pepinitos que rebotan por el cuarto |
+| 6 | Galletita de Agua | Avanza en escalera soltando migas; se parte en dos mitades |
+| 7 | Provoleta | Hebra de queso que te engancha y te trae; ahí salpica |
+| 7 | Choclo Pochoclero | Pochoclos que llueven alrededor, cada uno con su marca |
+| 8 | Factura Vencida | Intereses que te persiguen un rato |
+| 8 | Empanada Secretaria | Renglones de letras con un espacio para pasar |
+
+Datos en `src/data/guestEnemies.js`, comportamientos en `src/entities/guestBehaviorsA.js` (pisos 1 a 4) y `guestBehaviorsB.js` (5 a 8). El ciclo caminar, avisar y atacar está en `guestSteps.js`.
+
 Todos los ataques se telegrafían: el enemigo tiembla, cambia de cara o de color antes de tirar.
 
 ## Los 8 pisos (propuesta)
@@ -293,7 +348,7 @@ Todo el sonido se genera por código con WebAudio (sin archivos ni descargas).
 - El alto lógico es siempre un cuarto (22×13 tiles de 16 px = 352×208); el ancho se estira hasta 480 según la pantalla, así no quedan barras negras. Los costados que sobran se tapan y ahí van los pulgares y la interfaz, anclada a las esquinas.
 - Un solo tilemap por piso con 3 capas (piso, pozos, sólidos); la cámara se desliza de cuarto en cuarto.
 - Estructura modular: `art/` (dibujo), `data/` (armas, enemigos, ítems), `world/` (generación y director de cuartos), `entities/` (jugador, enemigos y sus comportamientos), `systems/` (combate, ítems, efectos, input), `scenes/`.
-- Agregar un enemigo = datos en `data/enemies.js` + un comportamiento (en `entities/`). Agregar un ítem = una entrada en `data/items.js`.
+- Agregar un enemigo = datos en `data/enemies.js` + un comportamiento (en `entities/`). Agregar un ítem = una entrada en `data/items.js`. Agregar un arma = una entrada en `data/weapons.js` (con `item` se ofrece sola en la torre) + su arte en `art/weaponArt.js`.
 - Agregar un piso = una entrada en `data/floors.js` (nombre, colores del tileset, obstáculos, enemigos y jefe) + su arte y sus comportamientos. Al subir la escalera se arma el piso siguiente con la misma partida (vida, propinas, arma e ítems); cada piso usa su propia semilla derivada de la de la partida.
 - Las balas enemigas aceptan trayectorias (`curve`, `accel`, `boomerang`, `spin`), rebotes y un efecto al terminar (ej. el charco de yema).
 - `?piso=N` arranca directo en ese piso para probarlo (hoy hasta el 3).

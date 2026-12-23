@@ -1,7 +1,10 @@
 // Enemigos de comida. behavior apunta a una estrategia de entities/enemyBehaviors.js.
 // body: caja de colision relativa al frame (w, h, offsetX, offsetY).
 
+import { guestEnemies } from './guestEnemies.js';
+
 export const enemies = {
+  ...guestEnemies,
   banana: {
     name: 'Banana Loca',
     texture: 'banana',

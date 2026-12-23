@@ -84,6 +84,19 @@ export class Pickups {
     return sprite;
   }
 
+  // La libreta del almacen baja los precios, tambien los de lo que ya esta exhibido.
+  discounted(price) {
+    return price > 0 ? Math.max(1, Math.round(price * (1 - this.player.stats.discount))) : 0;
+  }
+
+  refreshPrices() {
+    this.group.getChildren().forEach((pickup) => {
+      if (!pickup.active || !pickup.basePrice) return;
+      pickup.price = this.discounted(pickup.basePrice);
+      if (pickup.priceLabel) pickup.priceLabel.setText(`${pickup.price}`);
+    });
+  }
+
   spawnItem(itemId, rawX, rawY, price = 0) {
     const { x, y } = this.freeSpot(rawX, rawY);
     const item = items[itemId];
@@ -91,7 +104,8 @@ export class Pickups {
     const sprite = this.group.create(x, y, item.icon);
     sprite.kind = 'item';
     sprite.itemId = itemId;
-    sprite.price = price;
+    sprite.basePrice = price;
+    sprite.price = this.discounted(price);
     sprite.readyAt = this.scene.time.now + 400;
     sprite.setDepth(depths.actorsBase + y + 1);
     sprite.restY = y;
@@ -99,7 +113,7 @@ export class Pickups {
     this.scene.tweens.add({ targets: sprite, y: y - 3, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
     if (price > 0) {
       sprite.priceLabel = this.scene.add
-        .text(x, y + 16, `${price}`, { fontFamily, fontSize: '8px', color: '#ffd23f', stroke: '#2b1d2e', strokeThickness: 3 })
+        .text(x, y + 16, `${sprite.price}`, { fontFamily, fontSize: '8px', color: '#ffd23f', stroke: '#2b1d2e', strokeThickness: 3 })
         .setOrigin(0.5)
         .setDepth(depths.overlay);
     }
@@ -188,9 +202,26 @@ export class Pickups {
         return;
       }
       this.player.coins -= pickup.price;
+    } else if (item.kind === 'weapon' && this.player.weaponId !== 'sarten' && !pickup.confirmed) {
+      // con otra arma en la mano, cambiarla se confirma: no se pierde por pasar caminando
+      this.asks.touch({
+        id: `weapon-${pickup.itemId}`,
+        title: `¿Usar ${item.name}?`,
+        yes: 'CAMBIAR',
+        no: 'NO',
+        onYes: () => {
+          if (!pickup.active) return;
+          pickup.confirmed = true;
+          this.collectItem(pickup);
+        },
+      });
+      return;
     }
+    const oldWeapon = this.player.weaponId;
     this.player.applyItem(item);
     this.events.emit('item:taken', item);
+    this.refreshPrices();
+    if (item.kind === 'weapon' && oldWeapon !== 'sarten' && oldWeapon !== item.weaponId) this.dropWeapon(oldWeapon, pickup);
     if (pickup.price > 0) this.sfx.play('buy');
     else this.sfx.play(item.kind === 'heal' ? 'heal' : 'item');
     this.haptics.play('item');
@@ -199,6 +230,13 @@ export class Pickups {
     this.effects.burst(pickup.x, pickup.y, 0xffd23f, 10);
     this.fx.collected(pickup);
     pickup.destroy();
+  }
+
+  // La que soltas queda en el lugar, por si te arrepentis.
+  dropWeapon(weaponId, pickup) {
+    const dropped = this.spawnItem(weaponId, pickup.x, pickup.restY || pickup.y);
+    dropped.readyAt = 0;
+    this.asks.decline(`weapon-${weaponId}`);
   }
 
   // Con la vida llena los fideos de la tienda no se compran: se avisa y se sacuden.

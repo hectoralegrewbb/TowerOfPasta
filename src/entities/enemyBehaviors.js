@@ -16,6 +16,8 @@ import { terraceBehaviors } from './terraceBehaviors.js';
 import { choriBoss } from './choriBoss.js';
 import { officeBehaviors } from './officeBehaviors.js';
 import { martinoBoss } from './martinoBoss.js';
+import { guestBehaviorsA } from './guestBehaviorsA.js';
+import { guestBehaviorsB } from './guestBehaviorsB.js';
 
 
 // Persigue, y de cerca se agacha y se tira encima (telegrafiado).
@@ -164,4 +166,4 @@ function bouncer(enemy, ctx) {
   };
 }
 
-export const behaviors = { chaser, shooter, bouncer, pomodoroBoss, ollaBoss, polloBoss, pizzaBoss, barrilBoss, lasagnaBoss, choriBoss, martinoBoss, ...officeBehaviors, ...kitchenBehaviors, ...freezerBehaviors, ...bakeryBehaviors, ...cellarBehaviors, ...pantryBehaviors, ...terraceBehaviors };
+export const behaviors = { chaser, shooter, bouncer, pomodoroBoss, ollaBoss, polloBoss, pizzaBoss, barrilBoss, lasagnaBoss, choriBoss, martinoBoss, ...officeBehaviors, ...kitchenBehaviors, ...freezerBehaviors, ...bakeryBehaviors, ...cellarBehaviors, ...pantryBehaviors, ...terraceBehaviors, ...guestBehaviorsA, ...guestBehaviorsB };

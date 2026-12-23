@@ -1,5 +1,10 @@
 // Armas a distancia. La sarten es la inicial; las demas salen del armario o la tienda.
-// lifeMs define el alcance (velocidad x vida). spread en radianes.
+// lifeMs define el alcance (velocidad x vida). spread en radianes. item: como se ofrece en la torre.
+// Opcionales: pattern ('swirl' reparte en ronda), motion (trayectorias de Combat.moveBullet),
+// returnMs (vuelve a la mano), orbit (gira alrededor tuyo y sale hacia la mira), bounces, pierce,
+// rehitMs (vuelve a pegarle al mismo cada tanto), status { burn, chill } (probabilidad),
+// blast { radius, damage } (explota al terminar), split { count, texture, damage } (se parte), face (el
+// dibujo mira hacia donde va).
 
 export const weapons = {
   sarten: {
@@ -64,5 +69,83 @@ export const weapons = {
     spread: 0.16,
     knockback: 45,
     sfx: 'shootRapid',
+  },
+  // ---------- cajon de utensilios ----------
+  sifon: {
+    name: 'Sifón de soda', icon: 'iconSifon', held: 'heldSifon', bullet: 'sodaDrop', trailColor: 0x8ecae6,
+    damage: 0.36, fireDelayMs: 80, speed: 250, lifeMs: 330, count: 1, spread: 0.24, knockback: 150, sfx: 'shootWater',
+    item: { desc: 'Chorro que empuja todo', price: 9 },
+  },
+  mezzaluna: {
+    name: 'Mezzaluna', icon: 'iconMezzaluna', held: 'heldMezzaluna', bullet: 'blade', trailColor: 0xd7dde5,
+    damage: 1.5, fireDelayMs: 620, speed: 240, lifeMs: 2600, count: 1, spread: 0, knockback: 90, sfx: 'shootBlade',
+    pierce: true, returnMs: 420, bounces: 2, rehitMs: 420, motion: { spin: 18 },
+    item: { desc: 'Va, corta y vuelve a tu mano', price: 11 },
+  },
+  manga: {
+    name: 'Manga pastelera', icon: 'iconManga', held: 'heldManga', bullet: 'cream', trailColor: 0xfff6e8,
+    damage: 1.05, fireDelayMs: 330, speed: 150, lifeMs: 1400, count: 1, spread: 0.3, knockback: 60, sfx: 'shootCream',
+    motion: { seek: 3.4 },
+    item: { desc: 'Crema que busca al enemigo', price: 10 },
+  },
+  soplete: {
+    name: 'Soplete', icon: 'iconSoplete', held: 'heldSoplete', bullet: 'torchFlame', trailColor: 0x8ecae6,
+    damage: 0.42, fireDelayMs: 75, speed: 210, lifeMs: 260, count: 1, spread: 0.3, knockback: 20, sfx: 'shootFlame',
+    pierce: true, status: { burn: 0.12 },
+    item: { desc: 'Cortito, atraviesa y prende fuego', price: 11 },
+  },
+  rallador: {
+    name: 'Rallador', icon: 'iconRallador', held: 'heldRallador', bullet: 'shaving', trailColor: 0xffd23f,
+    damage: 0.55, fireDelayMs: 310, speed: 230, lifeMs: 900, count: 3, spread: 0.34, knockback: 55, sfx: 'shootGrate',
+    bounces: 2, motion: { spin: 10 },
+    item: { desc: 'Virutas que rebotan', price: 10 },
+  },
+  mortero: {
+    name: 'Mortero de ajo', icon: 'iconMortero', held: 'heldMortero', bullet: 'garlicBomb', trailColor: 0xffe7b3,
+    damage: 0.8, fireDelayMs: 800, speed: 165, lifeMs: 760, count: 1, spread: 0, knockback: 120, recoil: 70, kick: 4, sfx: 'shootMortar',
+    blast: { radius: 38, damage: 2.3 }, motion: { spin: 6 },
+    item: { desc: 'Explota y alcanza a los de al lado', price: 12 },
+  },
+  brocheta: {
+    name: 'Brocheta', icon: 'iconBrocheta', held: 'heldBrocheta', bullet: 'skewer', trailColor: 0xd68c55,
+    damage: 4, fireDelayMs: 920, speed: 430, lifeMs: 800, count: 1, spread: 0, knockback: 180, recoil: 80, kick: 5, sfx: 'shootSkewer',
+    pierce: true, face: true,
+    item: { desc: 'Una sola, larga, ensarta a todos', price: 12 },
+  },
+  licuadora: {
+    name: 'Licuadora', icon: 'iconLicuadora', held: 'heldLicuadora', bullet: 'smoothie', trailColor: 0xff7eb6,
+    damage: 1.05, fireDelayMs: 380, speed: 170, lifeMs: 760, count: 6, spread: 0, knockback: 70, sfx: 'shootBlend',
+    pattern: 'swirl', motion: { curve: 1.6 },
+    item: { desc: 'Remolino para todos lados', price: 10 },
+  },
+  pinza: {
+    name: 'Pinza de pasta', icon: 'iconPinza', held: 'heldPinza', bullet: 'noodleShot', trailColor: 0xffd23f,
+    damage: 1.05, fireDelayMs: 340, speed: 210, lifeMs: 900, count: 2, spread: 0, knockback: 70, sfx: 'shootTong',
+    motion: { wave: { amp: 15, freq: 10 } },
+    item: { desc: 'Dos tiros que se cruzan', price: 9 },
+  },
+  centrifuga: {
+    name: 'Centrífuga', icon: 'iconCentrifuga', held: 'heldCentrifuga', bullet: 'lettuce', trailColor: 0xa6f08f,
+    damage: 1.05, fireDelayMs: 640, speed: 200, lifeMs: 2100, count: 3, spread: 0, knockback: 80, sfx: 'shootLeaf',
+    orbit: { radius: 24, speed: 8, ms: 750, releaseSpeed: 260 }, rehitMs: 380, pierce: true,
+    item: { desc: 'Lechuga que te rodea y sale disparada', price: 11 },
+  },
+  huevera: {
+    name: 'Huevera', icon: 'iconHuevera', held: 'heldHuevera', bullet: 'eggShot', trailColor: 0xfff6e8,
+    damage: 1.3, fireDelayMs: 500, speed: 195, lifeMs: 620, count: 1, spread: 0, knockback: 90, sfx: 'shootEgg',
+    split: { count: 5, texture: 'eggShell', damage: 0.6 }, motion: { spin: 8 },
+    item: { desc: 'El huevo se parte en cáscaras', price: 10 },
+  },
+  cubetera: {
+    name: 'Cubetera', icon: 'iconCubetera', held: 'heldCubetera', bullet: 'iceCube', trailColor: 0xbfe8ff,
+    damage: 0.8, fireDelayMs: 390, speed: 205, lifeMs: 760, count: 2, spread: 0.2, knockback: 60, sfx: 'shootIce',
+    bounces: 1, status: { chill: 0.5 },
+    item: { desc: 'Cubitos que enfrían', price: 10 },
+  },
+  sacacorchos: {
+    name: 'Sacacorchos', icon: 'iconSacacorchos', held: 'heldSacacorchos', bullet: 'corkscrew', trailColor: 0xa3adbb,
+    damage: 0.85, fireDelayMs: 720, speed: 85, lifeMs: 1900, count: 1, spread: 0, knockback: 15, sfx: 'shootScrew',
+    pierce: true, rehitMs: 130, face: true,
+    item: { desc: 'Lento, taladra a lo que toca', price: 11 },
   },
 };

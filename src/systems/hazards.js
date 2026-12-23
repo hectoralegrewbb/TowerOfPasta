@@ -10,6 +10,7 @@ const kinds = {
   yolk: { texture: 'puddle', rx: 13, ry: 6, lifeMs: 4200 },
   ice: { texture: 'icePatch', rx: 17, ry: 7.5, lifeMs: 7000 },
   bechamel: { texture: 'bechamel', rx: 14, ry: 6, lifeMs: 5000 },
+  dulce: { texture: 'dulcePuddle', rx: 13, ry: 6, lifeMs: 4600 },
   fire: { texture: 'floorFire', rx: 7, ry: 5, lifeMs: 3200 },
 };
 const trapArmMs = 260;
@@ -100,6 +101,11 @@ export class Hazards {
     return Math.abs(p.x - v.x) < 10 + extra && Math.abs(p.y - (v.y + 4)) < 9 + extra;
   }
 
+  // dulce de leche del churro (piso 4): frena como la yema
+  dulce(x, y) {
+    return this.add('dulce', x, y);
+  }
+
   puddle(x, y) {
     return this.add('yolk', x, y);
   }
@@ -140,7 +146,7 @@ export class Hazards {
       const dx = (p.x - entry.sprite.x) / entry.def.rx;
       const dy = (p.y - 2 - entry.sprite.y) / entry.def.ry;
       if (dx * dx + dy * dy > 1) return;
-      if (entry.kind === 'yolk' || entry.kind === 'bechamel') slowed = true;
+      if (['yolk', 'bechamel', 'dulce'].includes(entry.kind)) slowed = true;
       else if (entry.kind === 'fire') burned = true;
       else onIce = true;
     });
