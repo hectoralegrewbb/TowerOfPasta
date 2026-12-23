@@ -1,6 +1,8 @@
 // Items de cocina. kind 'weapon' cambia el arma; 'passive' modifica stats; 'heal' cura al tocarlo.
 // apply recibe las stats del jugador y las modifica (sin tocar otras cosas).
 
+import { weapons } from './weapons.js';
+
 // La vida nunca baja de 1 corazon por un item; si estabas lleno, quedas lleno con el nuevo tope.
 function loseHearts(s, hearts) {
   s.maxHp = Math.max(2, s.maxHp - hearts * 2);
@@ -317,6 +319,107 @@ export const items = {
       s.rageMul = Math.max(s.rageMul, 2);
     },
   },
+  // ---------- alacena ampliada (efectos en systems/kitchenPerks.js) ----------
+  caldo: {
+    name: 'Cubito de caldo',
+    desc: 'Cada 12 enemigos vencidos curás medio corazón',
+    icon: 'iconCaldo',
+    kind: 'passive',
+    price: 9,
+    apply: (s) => {
+      s.healEveryKills = 12;
+    },
+  },
+  polvoHornear: {
+    name: 'Polvo de hornear',
+    desc: 'A veces los enemigos explotan al morir',
+    icon: 'iconPolvoHornear',
+    kind: 'passive',
+    price: 10,
+    apply: (s) => {
+      s.deathBlast += 0.35;
+    },
+  },
+  servilleta: {
+    name: 'Servilleta de tela',
+    desc: 'Si te pegan, borra las balas y aleja a todos',
+    icon: 'iconServilleta',
+    kind: 'passive',
+    price: 8,
+    apply: (s) => {
+      s.napkin = true;
+    },
+  },
+  timer: {
+    name: 'Timer de cocina',
+    desc: 'Cada 6 disparos, uno pega el triple',
+    icon: 'iconTimer',
+    kind: 'passive',
+    price: 9,
+    apply: (s) => {
+      s.timerShots = 6;
+    },
+  },
+  bandeja: {
+    name: 'Bandeja de plata',
+    desc: 'El dash barre las balas que toca',
+    icon: 'iconBandeja',
+    kind: 'passive',
+    price: 9,
+    apply: (s) => {
+      s.dashSweep = true;
+    },
+  },
+  libreta: {
+    name: 'Libreta del almacén',
+    desc: 'Te fían: la tienda cobra 30% menos',
+    icon: 'iconLibreta',
+    kind: 'passive',
+    price: 5,
+    apply: (s) => {
+      s.discount = Math.max(s.discount, 0.3);
+    },
+  },
+  vinagre: {
+    name: 'Vinagre',
+    desc: 'El que te toca recibe 3 de daño',
+    icon: 'iconVinagre',
+    kind: 'passive',
+    price: 7,
+    apply: (s) => {
+      s.thorns += 3;
+    },
+  },
+  dulceLeche: {
+    name: 'Dulce de leche',
+    desc: 'Los enemigos arrancan pegoteados',
+    icon: 'iconDulceLeche',
+    kind: 'passive',
+    price: 8,
+    apply: (s) => {
+      s.stickyStart = true;
+    },
+  },
+  masaMadre: {
+    name: 'Masa madre',
+    desc: '+4% de daño por cuarto limpio, hasta 60%',
+    icon: 'iconMasaMadre',
+    kind: 'passive',
+    price: 10,
+    apply: (s) => {
+      s.doughPerRoom += 0.04;
+    },
+  },
+  frasco: {
+    name: 'Frasco de propinas',
+    desc: '+1% de daño por propina guardada, hasta 40%',
+    icon: 'iconFrasco',
+    kind: 'passive',
+    price: 8,
+    apply: (s) => {
+      s.coinPower = Math.max(s.coinPower, 0.4);
+    },
+  },
   fideos: {
     name: 'Plato de fideos',
     desc: 'Cura 1 corazón',
@@ -327,6 +430,11 @@ export const items = {
     noPool: true,
   },
 };
+
+// Las armas con "item" en weapons.js se ofrecen solas, con el mismo id.
+Object.entries(weapons).forEach(([id, weapon]) => {
+  if (weapon.item) items[id] = { name: weapon.name, desc: weapon.item.desc, icon: weapon.icon, kind: 'weapon', weaponId: id, price: weapon.item.price };
+});
 
 // cada item sabe su id (lo usan las sinergias y el pase de piso)
 Object.entries(items).forEach(([id, item]) => {

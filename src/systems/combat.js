@@ -1,5 +1,6 @@
 // Balas del jugador y de los enemigos, el sartenazo (que tambien devuelve balas) y los choques.
 import { depths, playerTuning as tune } from '../config/constants.js';
+import { shotAngles, dressBullet } from './shotPatterns.js';
 
 export class Combat {
   constructor(scene, { effects, sfx, haptics, events }) {
@@ -32,6 +33,12 @@ export class Combat {
     physics.add.overlap(this.playerBullets, this.enemies, (bullet, enemy) => this.bulletHitsEnemy(bullet, enemy));
     physics.add.overlap(this.enemyBullets, player, (a, b) => {
       const bullet = a === player ? b : a;
+      if (bullet.onTouch) {
+        // hace otra cosa en vez de lastimar (la provoleta te engancha)
+        if (!player.isInvulnerable(this.scene.time.now)) bullet.onTouch(player, bullet);
+        this.killBullet(bullet, true);
+        return;
+      }
       if (bullet.effect === 'frost') {
         // escarcha: no saca vida, suma frio (tres seguidos te congelan)
         player.addFrost();
@@ -50,6 +57,7 @@ export class Combat {
       }
       if (player.hurt(enemy.contactDamage, enemy.centerX, enemy.centerY)) {
         this.onPlayerHurt();
+        if (this.perks) this.perks.kitchen.onTouched(enemy);
         // el enemigo tambien rebota, asi no se queda pegado encima
         if (!enemy.def.isBoss) enemy.knock(Phaser.Math.Angle.Between(player.centerX, player.centerY, enemy.centerX, enemy.centerY), 200, 220);
       }
@@ -77,6 +85,10 @@ export class Combat {
     bullet.bounces = 0;
     bullet.onEnd = null;
     bullet.effect = null;
+    bullet.onTouch = null;
+    bullet.status = null;
+    bullet.rehitMs = 0;
+    bullet.face = false;
     bullet.heavy = false;
     bullet.expiresAt = this.scene.time.now + lifeMs;
     bullet.setScale(0.5);
@@ -100,29 +112,35 @@ export class Combat {
     const { x: ox, y: oy } = player.held.muzzle();
     player.held.kick(w.kick || 2);
     this.effects.muzzle(ox, oy, angle);
-    const close = this.pointBlank(player, ox, oy);
+    const close = w.pattern || w.orbit || w.returnMs ? null : this.pointBlank(player, ox, oy);
     const extra = player.stats.extraShots || 0; // el colador suma tiros mas chicos
     const count = w.count + extra;
     const spread = w.spread + extra * 0.14;
-    const shotDamage = w.damage * player.powerMul() * (extra ? 0.7 : 1);
+    const lucky = this.perks ? this.perks.kitchen.shotBonus(ox, oy) : 1; // timer de cocina
+    const shotDamage = w.damage * player.powerMul() * (extra ? 0.7 : 1) * lucky;
+    const angles = shotAngles(w, angle, count, spread, player);
     for (let i = 0; i < count; i += 1) {
-      const t = count > 1 ? i / (count - 1) - 0.5 : 0;
-      const a = angle + t * spread + (Math.random() - 0.5) * (count > 1 ? 0.08 : w.spread);
-      const speed = w.speed * (count > 1 ? 0.9 + Math.random() * 0.2 : 1);
+      const a = angles[i];
+      const speed = w.speed * (count > 1 && !w.motion ? 0.9 + Math.random() * 0.2 : 1);
       if (close) {
         // A quemarropa: el enemigo esta entre la mano y la boca del arma, el tiro pega directo.
         close.takeDamage(shotDamage, a, w.knockback);
+        if (w.status && this.perks) this.perks.applyStatus(w.status, close);
+        if (w.blast) this.blast(close.centerX, close.centerY, w.blast.radius, w.blast.damage * player.powerMul());
         this.effects.impact(close.centerX, close.centerY);
         continue;
       }
       const bullet = this.spawnBullet(this.playerBullets, ox, oy, w.bullet, a, speed, w.lifeMs);
       if (!bullet) continue;
       bullet.damage = shotDamage;
+      bullet.speed = speed;
       bullet.knockback = w.knockback;
       bullet.pierce = Boolean(w.pierce);
       bullet.hitSet = new Set();
       bullet.trail = w.trailColor;
       bullet.born = this.scene.time.now;
+      dressBullet(this, bullet, w, player, { index: i, count, angle: a });
+      if (lucky > 1) bullet.setTint(0xffd23f);
       if (this.perks) this.perks.decorateBullet(bullet);
     }
     this.sfx.play(w.sfx);
@@ -130,11 +148,23 @@ export class Combat {
     if (w.recoil) player.recoil(angle, w.recoil);
   }
 
+  // Explosion chica del lado del cocinero (mortero de ajo, polvo de hornear).
+  blast(x, y, radius, damage) {
+    this.effects.boom(x, y, radius);
+    this.sfx.play('blast');
+    this.enemies.getChildren().slice().forEach((enemy) => {
+      if (enemy.isDead || Phaser.Math.Distance.Between(x, y, enemy.centerX, enemy.centerY) > radius + enemy.body.width / 2) return;
+      enemy.takeDamage(damage, Phaser.Math.Angle.Between(x, y, enemy.centerX, enemy.centerY), 170, 'blast');
+      if (this.player.stats.blastBurns && this.perks) this.perks.burn(enemy);
+    });
+  }
+
   // Bala enemiga. opts.motion define trayectorias de "bullet hell":
   //   curve (rad/s, gira la direccion), accel (px/s2, + acelera / - frena hasta minSpeed),
   //   boomerang ({ owner, turnMs }: vuelve a quien la tiro), spin (rad/s, solo visual).
   // opts.bounces: rebotes en paredes antes de romperse. opts.onEnd(x, y): al terminar (charco, etc.).
   // opts.effect: 'frost' = escarcha que no saca vida pero congela de a poco.
+  // opts.onTouch(player, bullet): reemplaza el daño al tocar al cocinero.
   fireEnemy(x, y, angle, speed, texture, opts = {}) {
     const bullet = this.spawnBullet(this.enemyBullets, x, y, texture, angle, speed, opts.lifeMs || 4000);
     if (!bullet) return null;
@@ -150,6 +180,7 @@ export class Combat {
     bullet.onEnd = opts.onEnd || null;
     bullet.bounces = opts.bounces || 0;
     bullet.effect = opts.effect || null;
+    bullet.onTouch = opts.onTouch || null;
     if (bullet.bounces) bullet.body.setBounce(1, 1);
     return bullet;
   }
@@ -169,7 +200,7 @@ export class Combat {
       } else {
         const back = Phaser.Math.Angle.Between(bullet.x, bullet.y, owner.centerX, owner.centerY);
         const now = Math.atan2(v.y, v.x);
-        const turned = Phaser.Math.Angle.RotateTo(now, back, 6 * dt);
+        const turned = Phaser.Math.Angle.RotateTo(now, back, (m.boomerang.turn || 6) * dt);
         v.setToPolar(turned, Math.min(bullet.speed * 1.25, v.length() + 260 * dt));
         if (Phaser.Math.Distance.Between(bullet.x, bullet.y, owner.centerX, owner.centerY) < 10) this.killBullet(bullet, false, false);
       }
@@ -184,8 +215,11 @@ export class Combat {
         bullet.body.reset(owner.centerX + Math.cos(o.angle) * o.radius, owner.centerY - 4 + Math.sin(o.angle) * o.radius);
       } else if (!o.released) {
         o.released = true;
-        const a = Phaser.Math.Angle.Between(bullet.x, bullet.y, this.player.centerX, this.player.centerY);
-        bullet.body.velocity.setToPolar(a + (Math.random() - 0.5) * 0.5, o.releaseSpeed);
+        // las del cocinero se juntan en su mira (a 90 px); las enemigas salen hacia el
+        const a = owner === this.player
+          ? Phaser.Math.Angle.Between(bullet.x, bullet.y, owner.centerX + Math.cos(owner.aimAngle) * 90, owner.centerY - 4 + Math.sin(owner.aimAngle) * 90)
+          : Phaser.Math.Angle.Between(bullet.x, bullet.y, this.player.centerX, this.player.centerY) + (Math.random() - 0.5) * 0.5;
+        bullet.body.velocity.setToPolar(a, o.releaseSpeed);
       }
     }
     if (m.stopGo) {
@@ -329,6 +363,11 @@ export class Combat {
           this.killBullet(bullet, true);
           return;
         }
+        if (bullet.rehitMs && time > bullet.nextRehitAt) {
+          bullet.nextRehitAt = time + bullet.rehitMs;
+          bullet.hitSet.clear();
+        }
+        if (bullet.face) bullet.setRotation(Math.atan2(bullet.body.velocity.y, bullet.body.velocity.x));
         if (bullet.motion) this.moveBullet(bullet, time, dt);
         else if (leaveTrail && bullet.trail) this.effects.trail(bullet.x, bullet.y, bullet.trail);
       });
