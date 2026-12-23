@@ -42,6 +42,22 @@ export class Player extends Actor {
       rageMul: 1, // olla a presion: multiplicador de dano con 1 corazon o menos
       roomShieldCharges: 0,
       floorHeal: false,
+      // alacena ampliada (los usa systems/kitchenPerks.js)
+      healEveryKills: 0,
+      killCount: 0,
+      deathBlast: 0,
+      blastBurns: false,
+      napkin: false,
+      timerShots: 0,
+      shotCount: 0,
+      dashSweep: false,
+      dashCooldownMul: 1,
+      discount: 0,
+      thorns: 0,
+      stickyStart: false,
+      doughPerRoom: 0,
+      doughBonus: 0,
+      coinPower: 0,
       synergies: [],
     };
     this.shieldCharges = 0;
@@ -78,7 +94,7 @@ export class Player extends Actor {
   }
 
   dashCooldownPct(time) {
-    const total = tune.dashCooldownMs * this.stats.cooldownMul;
+    const total = tune.dashCooldownMs * this.stats.cooldownMul * this.stats.dashCooldownMul;
     return Phaser.Math.Clamp(1 - (this.dashReadyAt - time) / total, 0, 1);
   }
 
@@ -203,7 +219,7 @@ export class Player extends Actor {
     this.dashDir = { x: dir.x / len, y: dir.y / len };
     this.isDashing = true;
     this.dashUntil = time + tune.dashMs;
-    this.dashReadyAt = this.dashUntil + tune.dashCooldownMs * this.stats.cooldownMul;
+    this.dashReadyAt = this.dashUntil + tune.dashCooldownMs * this.stats.cooldownMul * this.stats.dashCooldownMul;
     this.anims.stop();
     this.setFrame(5);
     this.body.setVelocity(this.dashDir.x * tune.dashSpeed, this.dashDir.y * tune.dashSpeed);
@@ -276,7 +292,9 @@ export class Player extends Actor {
   }
 
   powerMul() {
-    return this.stats.damageMul * (this.isRaging() ? this.stats.rageMul : 1);
+    const s = this.stats;
+    const savings = Math.min(s.coinPower, this.coins * 0.01); // frasco de propinas
+    return s.damageMul * (this.isRaging() ? s.rageMul : 1) * (1 + s.doughBonus + savings);
   }
 
   // Empujon hacia atras al pegar fuerte (sartenazo, armas pesadas). No pisa un dash.
@@ -295,7 +313,7 @@ export class Player extends Actor {
     if (item.kind === 'weapon') this.weaponId = item.weaponId;
     if (item.kind === 'passive') item.apply(this.stats, this);
     if (item.kind === 'heal') this.heal(item.heal);
-    if (item.kind !== 'heal') this.inventory.push(item);
+    if (item.kind !== 'heal' && !this.inventory.includes(item)) this.inventory.push(item);
   }
 
   die() {

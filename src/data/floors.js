@@ -20,7 +20,7 @@ export const floors = {
     },
     decor: ['decoFlag', 'decoSconce'],
     ambient: { kind: 'motes', color: 0xfff0d6, count: 14 },
-    enemyPool: ['banana', 'onion', 'meatball'],
+    enemyPool: ['banana', 'onion', 'meatball', 'aceituna', 'gruyere'],
     boss: 'pomodoro',
     bossTitle: 'POMODORO FURIOSO',
   },
@@ -43,7 +43,7 @@ export const floors = {
     decor: ['decoPans', 'decoKnives'],
     counterSparks: true, // hornallas
     ambient: { kind: 'steam', color: 0xffffff, count: 12 },
-    enemyPool: ['aji', 'noqui', 'huevo'],
+    enemyPool: ['aji', 'noqui', 'huevo', 'papa', 'ajo'],
     boss: 'olla',
     bossTitle: 'LA OLLA A PRESION',
   },
@@ -66,7 +66,7 @@ export const floors = {
     },
     decor: ['decoIcicles', 'decoThermo'],
     ambient: { kind: 'snow', color: 0xffffff, count: 26 },
-    enemyPool: ['helado', 'langostino', 'cubito'],
+    enemyPool: ['helado', 'langostino', 'cubito', 'merluza', 'palito'],
     boss: 'pollo',
     bossTitle: 'EL POLLO CONGELADO',
     // charcos de hielo fijos por cuarto de pelea: resbalan (el cocinero patina)
@@ -92,7 +92,7 @@ export const floors = {
     decor: ['decoBread', 'decoPeel'],
     counterSparks: true, // hornos
     ambient: { kind: 'flour', color: 0xfff6e8, count: 20 },
-    enemyPool: ['baguette', 'tostadora', 'bolaFraile'],
+    enemyPool: ['baguette', 'tostadora', 'bolaFraile', 'churro', 'tortita'],
     boss: 'pizza',
     bossTitle: 'LA PIZZA DE MUZZARELLA',
     // rejillas del horno en el piso: se ponen rojas y largan una llamarada
@@ -117,7 +117,7 @@ export const floors = {
     },
     decor: ['decoCandle', 'decoBottles'],
     ambient: { kind: 'motes', color: 0xffd23f, count: 12 },
-    enemyPool: ['corcho', 'racimo', 'copa'],
+    enemyPool: ['corcho', 'racimo', 'copa', 'roquefort', 'champan'],
     boss: 'barril',
     bossTitle: 'EL BARRIL',
     // cada tanto un barril cruza rodando el cuarto por una fila libre (aviso antes)
@@ -142,7 +142,7 @@ export const floors = {
     },
     decor: ['decoJars', 'decoGarlic'],
     ambient: { kind: 'motes', color: 0xe9c98a, count: 14 },
-    enemyPool: ['fideos', 'lata', 'arroz'],
+    enemyPool: ['fideos', 'lata', 'arroz', 'pickles', 'galletita'],
     boss: 'lasagna',
     bossTitle: 'LA LASAGNA DE 8 CAPAS',
     // trampas para ratones en el piso: si te paras encima, saltan
@@ -167,7 +167,7 @@ export const floors = {
     },
     decor: ['decoLights', 'decoPlanter'],
     ambient: { kind: 'leaves', color: 0x5bd16a, count: 10 },
-    enemyPool: ['paloma', 'chorizo', 'morron'],
+    enemyPool: ['paloma', 'chorizo', 'morron', 'provoleta', 'choclo'],
     boss: 'chori',
     bossTitle: 'EL CHORI SUPREMO',
     // rafagas de viento: empujan al cocinero un rato (una flecha avisa para donde)
@@ -192,7 +192,7 @@ export const floors = {
     },
     decor: ['decoPortrait', 'decoClock'],
     ambient: { kind: 'paper', color: 0xfff6e8, count: 8 },
-    enemyPool: ['avion', 'ravioli', 'taza'],
+    enemyPool: ['avion', 'ravioli', 'taza', 'factura', 'empanada'],
     boss: 'martino',
     bossTitle: 'DON MARTINO',
     // sellos de DESPEDIDO que caen del techo (marca roja antes)

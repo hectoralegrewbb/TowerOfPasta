@@ -24,6 +24,11 @@ export class AskOnTouch {
     this.bus.emit('prompt:open', ask);
   }
 
+  // Marca algo como "ya dijo que no": no pregunta hasta que se aleje y vuelva.
+  decline(id) {
+    this.touching.set(id, { declined: true, lastAt: this.scene.time.now });
+  }
+
   onAnswer(id, accepted) {
     if (id !== this.openId) return;
     this.openId = null;

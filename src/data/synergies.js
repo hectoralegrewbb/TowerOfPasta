@@ -118,4 +118,41 @@ export const synergies = [
       s.floorHeal = true;
     },
   },
+  {
+    id: 'panadero',
+    name: 'Mano de panadero',
+    needs: ['masaMadre', 'levadura'],
+    desc: 'La masa madre crece el doble de rápido',
+    apply: (s) => {
+      s.doughPerRoom += 0.04;
+    },
+  },
+  {
+    id: 'cuentaCorriente',
+    name: 'Cuenta corriente',
+    needs: ['libreta', 'frasco'],
+    desc: 'La tienda a mitad de precio y el frasco llega a 60%',
+    apply: (s) => {
+      s.discount = 0.5;
+      s.coinPower = 0.6;
+    },
+  },
+  {
+    id: 'flambeado',
+    name: 'Flambeado',
+    needs: ['polvoHornear', 'mechero'],
+    desc: 'Las explosiones prenden fuego',
+    apply: (s) => {
+      s.blastBurns = true;
+    },
+  },
+  {
+    id: 'mozoEstrella',
+    name: 'Mozo estrella',
+    needs: ['bandeja', 'servilleta'],
+    desc: 'El dash recarga mucho antes',
+    apply: (s) => {
+      s.dashCooldownMul *= 0.65;
+    },
+  },
 ];

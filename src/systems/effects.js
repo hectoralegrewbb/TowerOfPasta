@@ -139,6 +139,29 @@ export class Effects {
     ring.once('animationcomplete', () => ring.destroy());
   }
 
+  // Onda de una explosion: anillo de pixeles que se abre hasta el radio real del daño.
+  boom(x, y, radius) {
+    this.burst(x, y, 0xffd23f, 12);
+    const ring = this.scene.add.graphics().setDepth(depths.effects);
+    const start = this.scene.time.now;
+    const tick = this.scene.time.addEvent({ delay: 16, loop: true, callback: () => {
+      const t = Math.min(1, (this.scene.time.now - start) / 200);
+      ring.clear();
+      if (t >= 1) {
+        tick.remove(false);
+        ring.destroy();
+        return;
+      }
+      ring.fillStyle(t < 0.5 ? 0xfff6e8 : 0xff9f1c, 1);
+      const r = 6 + (radius - 6) * t;
+      for (let k = 0; k < 20; k += 1) {
+        const a = (k / 20) * Math.PI * 2;
+        ring.fillRect(Math.round(x + Math.cos(a) * r) - 1, Math.round(y + Math.sin(a) * r) - 1, 3 - Math.floor(t * 2), 3 - Math.floor(t * 2));
+      }
+    } });
+    this.shake(0.005, 90);
+  }
+
   trail(x, y, color) {
     if (this.motion?.matches) return;
     const dot = this.scene.add.image(x, y, 'dust').setTint(color).setAlpha(0.6).setDepth(depths.bullets - 1);
