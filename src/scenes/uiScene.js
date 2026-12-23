@@ -5,6 +5,8 @@ import { roomWidth, fontFamily, colors } from '../config/constants.js';
 import { TouchControls } from '../systems/touchControls.js';
 import { MiniMap } from './miniMap.js';
 import { PromptBox } from './promptBox.js';
+import { BackpackPanel } from './backpackPanel.js';
+import { uiBlock } from '../systems/uiBlock.js';
 
 const textStyle = (size, color = '#fff6e8') => ({ fontFamily, fontSize: `${size}px`, color, stroke: '#2b1d2e', strokeThickness: 3 });
 const margin = 5;
@@ -27,6 +29,7 @@ export class UIScene extends Phaser.Scene {
     this.touch = new TouchControls(this);
     this.createPortraitHint();
     this.prompt = new PromptBox(this, bus);
+    this.bag = new BackpackPanel(this, game);
     bus.on('map:update', ({ rooms, current }) => this.miniMap.draw(rooms, current));
     bus.on('boss:hp', ({ name, pct }) => this.showBoss(name, pct));
     bus.on('boss:hide', () => this.bossBar.setVisible(false));
@@ -37,7 +40,10 @@ export class UIScene extends Phaser.Scene {
     this.input.keyboard.on('keydown-F', () => this.toggleFullscreen());
     const onResize = () => this.layout();
     this.scale.on('resize', onResize);
-    this.events.once('shutdown', () => this.scale.off('resize', onResize));
+    this.events.once('shutdown', () => {
+      this.scale.off('resize', onResize);
+      uiBlock.set('hudIcons', null);
+    });
     this.layout();
     if (game.director.current) this.miniMap.draw(game.world.rooms, game.director.current);
   }
@@ -59,6 +65,8 @@ export class UIScene extends Phaser.Scene {
     this.soundIcon.on('pointerdown', () => this.gameScene.sfx.toggle());
     this.fullIcon = this.add.image(0, 0, 'fullscreenOn').setInteractive({ useHandCursor: true });
     this.fullIcon.on('pointerup', () => this.toggleFullscreen());
+    this.bagIcon = this.add.image(0, 0, 'bagIcon').setInteractive({ useHandCursor: true });
+    this.bagIcon.on('pointerup', () => this.bag.toggle());
     this.miniMap = new MiniMap(this, 0, 0);
   }
 
@@ -78,6 +86,9 @@ export class UIScene extends Phaser.Scene {
     this.weaponIcon.setPosition(width - margin - 8, margin + 7);
     this.fullIcon.setPosition(width - margin - 6, margin + 22);
     this.soundIcon.setPosition(width - margin - 22, margin + 22);
+    this.bagIcon.setPosition(width - margin - 38, margin + 22);
+    uiBlock.set('hudIcons', { x: width - margin - 47, y: margin + 14, w: 47 + margin, h: 17 });
+    this.bag.close();
     this.miniMap.moveTo(width - margin, margin + 32);
     this.bossBar.setPosition(width / 2, height - 10);
     this.portrait.setPosition(width / 2, height / 2);
@@ -175,11 +186,13 @@ export class UIScene extends Phaser.Scene {
     if (this.toast) this.toast.destroy();
     const y = 58;
     const box = this.add.container(this.scale.width / 2, y - 40);
-    const width = Math.max(title.length, desc.length) * 8 + 40;
-    box.add(this.add.rectangle(0, 0, width, 30, 0x2b1d2e, 0.92).setStrokeStyle(2, 0xffd23f));
-    box.add(this.add.image(-width / 2 + 14, 0, icon));
-    box.add(this.add.text(-width / 2 + 26, -6, title, textStyle(8, '#ffd23f')).setOrigin(0, 0.5));
-    box.add(this.add.text(-width / 2 + 26, 6, desc, textStyle(8)).setOrigin(0, 0.5));
+    // si la descripcion no entra en la pantalla, sigue en otra linea
+    const width = Math.min(this.scale.width - 12, Math.max(title.length, desc.length) * 8 + 40);
+    const titleText = this.add.text(-width / 2 + 26, -12, title, textStyle(8, '#ffd23f')).setOrigin(0, 0);
+    const descText = this.add.text(-width / 2 + 26, 0, desc, { ...textStyle(8), wordWrap: { width: width - 34 } }).setOrigin(0, 0);
+    const height = Math.max(30, descText.height + 19);
+    box.add(this.add.rectangle(0, -15, width, height, 0x2b1d2e, 0.92).setOrigin(0.5, 0).setStrokeStyle(2, 0xffd23f));
+    box.add([this.add.image(-width / 2 + 14, 0, icon), titleText, descText]);
     this.toast = box;
     this.tweens.add({ targets: box, y, duration: 220, ease: 'Back.Out' });
     this.tweens.add({ targets: box, alpha: 0, delay: 2600, duration: 300, onComplete: () => box.destroy() });
@@ -225,6 +238,7 @@ export class UIScene extends Phaser.Scene {
     this.swingIcon.setAlpha(state.swingPct >= 1 ? 1 : 0.2 + state.swingPct * 0.4);
     this.soundIcon.setTexture(state.sound ? 'speakerOn' : 'speakerOff');
     this.fullIcon.setTexture(this.scale.isFullscreen ? 'fullscreenOff' : 'fullscreenOn');
+    this.bag.update();
     this.touch.update();
     this.touch.setCooldowns(state.dashPct, state.swingPct);
     if (this.touch.visible !== this.lastTouchVisible) {

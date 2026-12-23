@@ -80,6 +80,7 @@ export const sfxPresets = {
   coin: [{ wave: 'p25', from: 988, duration: 0.05, volume: 0.2 }, { wave: 'p25', from: 1319, duration: 0.16, delay: 0.05, volume: 0.2 }],
   item: [{ wave: 'p25', notes: [523, 659, 784, 1047, 1319], step: 0.07, duration: 0.1, volume: 0.26 }, { wave: 'triangle', from: 1568, duration: 0.4, delay: 0.35, volume: 0.24, vibrato: 14 }],
   buy: [{ noise: 'crunch', band: 'bandpass', filter: 2400, q: 4, duration: 0.05, volume: 0.425 }, { wave: 'triangle', from: 2093, duration: 0.4, delay: 0.08, volume: 0.204 }, { wave: 'sine', from: 2637, duration: 0.45, delay: 0.12, volume: 0.145 }, { wave: 'p25', notes: [784, 988, 1175], step: 0.07, duration: 0.1, delay: 0.16, volume: 0.17 }],
+  dropItem: [{ wave: 'p25', notes: [784, 587, 392], step: 0.06, duration: 0.09, volume: 0.24 }, { noise: 'crunch', filter: 1100, duration: 0.05, delay: 0.18, volume: 0.34 }],
   heal: [{ wave: 'triangle', notes: [440, 554, 659, 880], step: 0.06, duration: 0.16, volume: 0.272 }],
   denied: [{ wave: 'p50', notes: [175, 131], step: 0.1, duration: 0.09, volume: 0.24 }],
   doorClose: [{ wave: 'triangle', from: 130, to: 52, duration: 0.2, volume: 0.7 }, { noise: 'crunch', filter: 1100, duration: 0.07, volume: 0.4 }, { noise: 'crunch', band: 'bandpass', filter: 2700, q: 5, duration: 0.04, delay: 0.12, volume: 0.5 }],

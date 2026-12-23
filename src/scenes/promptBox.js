@@ -6,7 +6,7 @@ import { makeButton, textStyle } from './menuKit.js';
 import { uiBlock } from '../systems/uiBlock.js';
 import { haptics } from '../systems/haptics.js';
 
-const boxW = 220;
+const minBoxW = 220;
 const boxH = 50;
 
 export class PromptBox {
@@ -33,12 +33,13 @@ export class PromptBox {
     const { width } = this.scene.scale;
     const cx = Math.round(width / 2);
     const top = 40; // arriba al centro: no tapa al cocinero ni los botones tactiles de abajo
+    const title = this.scene.add.text(cx, top + 10, ask.title, textStyle(8, pal.yellow)).setOrigin(0.5).setDepth(91);
+    const boxW = Math.max(minBoxW, Math.ceil(title.width / 2) * 2 + 16); // los nombres largos ensanchan el cartel
     const left = cx - boxW / 2;
     const g = this.scene.add.graphics().setDepth(90);
     g.fillStyle(hex(pal.ink)).fillRect(left + 2, top + 2, boxW, boxH);
     g.fillStyle(hex(pal.ink), 0.92).fillRect(left, top, boxW, boxH);
     g.fillStyle(hex(pal.yellow)).fillRect(left, top, boxW, 1).fillRect(left, top + boxH - 1, boxW, 1).fillRect(left, top, 1, boxH).fillRect(left + boxW - 1, top, 1, boxH);
-    const title = this.scene.add.text(cx, top + 10, ask.title, textStyle(8, pal.yellow)).setOrigin(0.5).setDepth(91);
     const yes = makeButton(this.scene, cx - 52, top + 32, 96, ask.yes, () => this.answer(true));
     const no = makeButton(this.scene, cx + 52, top + 32, 96, ask.no, () => this.answer(false));
     yes.selected = true;

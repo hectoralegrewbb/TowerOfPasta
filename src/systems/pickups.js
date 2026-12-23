@@ -97,13 +97,15 @@ export class Pickups {
     });
   }
 
-  spawnItem(itemId, rawX, rawY, price = 0) {
+  // dropped: lo solto el cocinero. No lleva pedestal y para volver a agarrarlo siempre pregunta.
+  spawnItem(itemId, rawX, rawY, price = 0, { dropped = false } = {}) {
     const { x, y } = this.freeSpot(rawX, rawY);
     const item = items[itemId];
-    this.scene.add.sprite(x, y + 8, 'pedestal').play('pedestalShine').setDepth(depths.actorsBase + y);
+    if (!dropped) this.scene.add.sprite(x, y + 8, 'pedestal').play('pedestalShine').setDepth(depths.actorsBase + y);
     const sprite = this.group.create(x, y, item.icon);
     sprite.kind = 'item';
     sprite.itemId = itemId;
+    sprite.dropped = dropped;
     sprite.basePrice = price;
     sprite.price = this.discounted(price);
     sprite.readyAt = this.scene.time.now + 400;
@@ -202,12 +204,11 @@ export class Pickups {
         return;
       }
       this.player.coins -= pickup.price;
-    } else if (item.kind === 'weapon' && this.player.weaponId !== 'sarten' && !pickup.confirmed) {
-      // con otra arma en la mano, cambiarla se confirma: no se pierde por pasar caminando
+    } else if (this.needsConfirm(pickup, item)) {
       this.asks.touch({
-        id: `weapon-${pickup.itemId}`,
-        title: `¿Usar ${item.name}?`,
-        yes: 'CAMBIAR',
+        id: `take-${pickup.itemId}`,
+        title: `¿${item.kind === 'weapon' ? 'Usar' : 'Agarrar'} ${item.name}?`,
+        yes: item.kind === 'weapon' ? 'USAR' : 'AGARRAR',
         no: 'NO',
         onYes: () => {
           if (!pickup.active) return;
@@ -232,11 +233,40 @@ export class Pickups {
     pickup.destroy();
   }
 
-  // La que soltas queda en el lugar, por si te arrepentis.
+  // Con otra arma en la mano, cambiarla se confirma: no se pierde por pasar caminando. Lo que soltaste
+  // a proposito tampoco vuelve solo.
+  needsConfirm(pickup, item) {
+    if (pickup.confirmed) return false;
+    return pickup.dropped || (item.kind === 'weapon' && this.player.weaponId !== 'sarten');
+  }
+
+  // Al cambiar de arma, la vieja queda en el lugar, por si te arrepentis.
   dropWeapon(weaponId, pickup) {
-    const dropped = this.spawnItem(weaponId, pickup.x, pickup.restY || pickup.y);
-    dropped.readyAt = 0;
-    this.asks.decline(`weapon-${weaponId}`);
+    this.placeDropped(weaponId, pickup.x, pickup.restY || pickup.y);
+  }
+
+  placeDropped(itemId, x, y) {
+    const sprite = this.spawnItem(itemId, x, y, 0, { dropped: true });
+    sprite.readyAt = 0;
+    this.asks.decline(`take-${itemId}`);
+    return sprite;
+  }
+
+  // Lugar al lado del cocinero, dentro del cuarto y sin otro item encima.
+  dropSpot(room) {
+    const { x: px, y: py } = this.player;
+    const inside = (x, y) => x > room.originX + 24 && x < room.originX + roomWidth - 24 && y > room.originY + 32 && y < room.originY + roomHeight - 28;
+    const taken = (x, y) => this.group.getChildren().some((p) => p.active && p.kind === 'item' && Phaser.Math.Distance.Between(p.x, p.restY, x, y) < 22);
+    for (let radius = 26; radius <= 98; radius += 24) {
+      const steps = Math.round(radius / 4);
+      for (let i = 0; i < steps; i += 1) {
+        const a = (i / steps) * Math.PI * 2;
+        const x = px + Math.cos(a) * radius;
+        const y = py - 6 + Math.sin(a) * radius;
+        if (inside(x, y) && !this.blockedTile(Math.floor(x / 16), Math.floor(y / 16)) && !taken(x, y)) return { x: Math.round(x), y: Math.round(y) };
+      }
+    }
+    return { x: px, y: py - 6 };
   }
 
   // Con la vida llena los fideos de la tienda no se compran: se avisa y se sacuden.

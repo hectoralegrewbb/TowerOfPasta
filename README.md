@@ -34,6 +34,7 @@ Parámetros de URL:
 | Marcar blanco | — | Tocá un enemigo |
 | Dash | Espacio o Shift | Botón de dash |
 | Sartenazo (devuelve balas) | Click derecho, Q o E | Botón de sartén |
+| Mochila (ver y soltar ítems) | I o Tab. Flechas y Enter, o el mouse | El ícono del bolso, arriba a la derecha |
 | Silenciar todo | M o el parlante | El parlante |
 | Pantalla completa | F o el ícono | Al tocar el título, o el ícono |
 
