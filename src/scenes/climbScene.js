@@ -5,6 +5,7 @@
 import { floors } from '../data/floors.js';
 import { pal, hex } from '../art/palette.js';
 import { Sfx } from '../systems/sfx.js';
+import { playSong } from '../systems/music.js';
 import { textStyle } from './menuKit.js';
 import { climbMoods } from './climbMoods.js';
 
@@ -22,7 +23,7 @@ export class ClimbScene extends Phaser.Scene {
   create(data) {
     this.next = data;
     this.theme = floors[data.floor];
-    this.sfx = new Sfx(this);
+    this.sfx = new Sfx(this, { boss: this.theme.boss });
     this.done = false;
     this.cx = Math.round(this.scale.width / 2);
     this.cameras.main.setBackgroundColor(pal.ink).fadeIn(250, 26, 18, 32);
@@ -142,7 +143,7 @@ export class ClimbScene extends Phaser.Scene {
     this.chef.play('chefIdle');
     this.time.delayedCall(startPauseMs, () => {
       this.chef.play('chefWalk');
-      this.sfx.play('stairs');
+      playSong(this, 'escalera', { fade: 0.1 }); // un tiempo de la musica por escalon
     });
     for (let i = 1; i <= stepCount + 1; i += 1) {
       this.time.delayedCall(this.beat(i), () => {
