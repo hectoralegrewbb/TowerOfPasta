@@ -9,6 +9,7 @@ import { Combat } from '../systems/combat.js';
 import { Effects } from '../systems/effects.js';
 import { Pickups } from '../systems/pickups.js';
 import { Sfx } from '../systems/sfx.js';
+import { FloorMusic, stopSong } from '../systems/music.js';
 import { haptics } from '../systems/haptics.js';
 import { InputController } from '../systems/inputController.js';
 import { touchState } from '../systems/touchState.js';
@@ -45,7 +46,8 @@ export class GameScene extends Phaser.Scene {
 
     this.asks = new AskOnTouch(this, this.bus); // preguntar antes de subir o comprar
     this.effects = new Effects(this);
-    this.sfx = new Sfx(this);
+    this.sfx = new Sfx(this, { boss: this.theme.boss });
+    this.floorMusic = new FloorMusic(this, this.bus, this.floorNumber, this.theme.finalFloor);
     const floorPlan = generateFloor(this.rng, this.floorNumber);
     this.world = new FloorBuilder(this).build(this.rng, floorPlan, this.theme);
     this.roomLife = new RoomLife(this, this.world, this.theme);
@@ -191,6 +193,7 @@ export class GameScene extends Phaser.Scene {
     if (this.ended || !stairs || !stairs.ready || this.player.isDead) return;
     this.ended = true;
     this.sfx.play('stairs');
+    stopSong(this, 0.8);
     this.player.body.setVelocity(0, 0);
     this.player.isDead = true; // congela controles
     this.player.isClimbing = true;

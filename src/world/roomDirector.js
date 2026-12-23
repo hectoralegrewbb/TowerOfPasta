@@ -97,6 +97,7 @@ export class RoomDirector {
     });
     if (!room.populated) this.populate(room);
     this.s.events.emit('map:update', { rooms: this.world.rooms, current: room });
+    this.s.events.emit('room:entered', room);
   }
 
   // El cuarto va centrado; si la pantalla es mas ancha, los costados los tapa la interfaz.
@@ -275,7 +276,7 @@ export class RoomDirector {
     this.roller.reset();
     this.wind.reset();
     this.stamps.reset();
-    this.s.sfx.play('clear');
+    this.s.sfx.play(room.type === roomTypes.boss ? 'bossClear' : 'clear');
     this.s.haptics.play('clear');
     this.s.events.emit('room:cleared', room);
     const cx = room.originX + roomWidth / 2;

@@ -3,6 +3,7 @@
 // 3. Fetuchinni reabre al sol, con la comida trabajando en blanco.  Tocar avanza; SALTAR va al resumen.
 import { pal } from '../art/palette.js';
 import { Sfx } from '../systems/sfx.js';
+import { playSong } from '../systems/music.js';
 import { haptics } from '../systems/haptics.js';
 import { textStyle } from './menuKit.js';
 
@@ -93,6 +94,7 @@ export class FinaleScene extends Phaser.Scene {
   }
 
   truth() {
+    playSong(this, 'intro', { fade: 1 });
     const { martino } = this.office();
     this.say('La máquina de pasta quedó hecha chatarra.');
     this.later(1600, () => {
@@ -106,6 +108,7 @@ export class FinaleScene extends Phaser.Scene {
   }
 
   payday() {
+    playSong(this, 'tienda', { fade: 1 });
     const { martino, chef } = this.office();
     const talk = this.bubble(martino.x - 20, martino.y - 46, 'Está bien, está bien.\nTomá tu sueldo.', pal.cream);
     const envelope = this.add2(this.add.image(martino.x, martino.y - 10, 'payEnvelope'));
@@ -139,6 +142,7 @@ export class FinaleScene extends Phaser.Scene {
 
   reopen() {
     const cx = this.cx;
+    playSong(this, 'final', { fade: 0.4 });
     this.add2(this.add.image(cx, 0, 'sunnyFacade').setOrigin(0.5, 0));
     this.add2(this.add.text(cx, 35, 'FETUCHINNI', textStyle(8, pal.ink, 0)).setOrigin(0.5));
     this.add2(this.add.image(cx, 66, 'restaurantDoors', 2).setOrigin(0.5, 0));

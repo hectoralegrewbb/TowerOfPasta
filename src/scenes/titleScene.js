@@ -4,6 +4,7 @@ import { touchState } from '../systems/touchState.js';
 import { floors } from '../data/floors.js';
 import { pal } from '../art/palette.js';
 import { Sfx } from '../systems/sfx.js';
+import { playSong } from '../systems/music.js';
 import { settings } from '../core/settings.js';
 import { makeButton, ButtonList, openOptions, openFaq, textStyle } from './menuKit.js';
 
@@ -18,6 +19,7 @@ export class TitleScene extends Phaser.Scene {
     this.starting = false;
     this.sfx = new Sfx(this);
     this.cameras.main.setBackgroundColor(pal.ink).fadeIn(250, 26, 18, 32);
+    playSong(this, 'titulo');
     this.drawPan(cx);
     const top = this.add.text(cx, 24, 'TOWER OF', textStyle(16, pal.cream, 5)).setOrigin(0.5);
     const pasta = this.add.text(cx, 50, 'PASTA', textStyle(32, pal.yellow, 6)).setOrigin(0.5);

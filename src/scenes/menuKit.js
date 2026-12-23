@@ -66,13 +66,13 @@ export class ButtonList {
       b.paint();
     });
     this.index = i;
-    if (!silent && this.sfx) this.sfx.play('hit');
+    if (!silent && this.sfx) this.sfx.play('menuMove');
   }
 
   pick(i) {
     this.select(i, true);
     const b = this.buttons[i];
-    if (this.sfx) this.sfx.play('coin');
+    if (this.sfx) this.sfx.play('menuPick');
     haptics.play('tap');
     // saltito de 1 px: respuesta inmediata al toque
     b.text.setY(b.y + 1);
@@ -116,6 +116,7 @@ export function openOptions(scene, { sfx, onClose, onReplayIntro }) {
   const yesNo = (on) => (on ? 'SI' : 'NO');
   const labels = {
     sound: () => `SONIDO: ${yesNo(sfx.enabled)}`,
+    music: () => `MUSICA: ${yesNo(sfx.musicEnabled)}`,
     haptics: () => `VIBRACION: ${yesNo(haptics.enabled)}`,
     full: () => `PANTALLA COMPLETA: ${yesNo(scene.scale.isFullscreen)}`,
   };
@@ -126,21 +127,25 @@ export function openOptions(scene, { sfx, onClose, onReplayIntro }) {
     onClose();
   };
   const buttons = [
-    makeButton(scene, cx, 56, 200, labels.sound(), (b) => {
+    makeButton(scene, cx, 48, 200, labels.sound(), (b) => {
       sfx.toggle();
       b.setLabel(labels.sound());
     }),
-    makeButton(scene, cx, 80, 200, labels.haptics(), (b) => {
+    makeButton(scene, cx, 70, 200, labels.music(), (b) => {
+      sfx.toggleMusic();
+      b.setLabel(labels.music());
+    }),
+    makeButton(scene, cx, 92, 200, labels.haptics(), (b) => {
       haptics.toggle();
       haptics.play('item');
       b.setLabel(labels.haptics());
     }),
-    makeButton(scene, cx, 104, 200, labels.full(), (b) => {
+    makeButton(scene, cx, 114, 200, labels.full(), (b) => {
       if (scene.scale.isFullscreen) scene.scale.stopFullscreen();
       else scene.scale.startFullscreen();
       scene.time.delayedCall(250, () => b.text.active && b.setLabel(labels.full()));
     }),
-    makeButton(scene, cx, 128, 200, 'VER LA INTRO', () => {
+    makeButton(scene, cx, 136, 200, 'VER LA INTRO', () => {
       settings.introSeen = false;
       list.destroy();
       panel.close();

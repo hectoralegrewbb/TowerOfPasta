@@ -231,7 +231,7 @@ Todos los ataques se telegrafían: el enemigo tiembla, cambia de cara o de color
 ## Menú, carga e intro
 
 - **Carga:** una olla hierve y una barra de fideos se llena. Sube rápido hasta ~72% y después va más lenta, con un consejo de juego; mientras tanto se dibuja de verdad todo el arte.
-- **Menú:** solo el nombre del juego sobre una sartén gigante que brilla (destello cada 2,6 s y chispitas). Botones Jugar, Opciones (sonido, vibración, pantalla completa, ver la intro) y FAQ (6 preguntas). Teclado, mouse y dedo.
+- **Menú:** solo el nombre del juego sobre una sartén gigante que brilla (destello cada 2,6 s y chispitas). Botones Jugar, Opciones (sonido, música, vibración, pantalla completa, ver la intro) y FAQ (6 preguntas). Teclado, mouse y dedo.
 - **Intro (solo la primera partida, se puede saltar o repetir):** una mano sostiene el telegrama de despido, lo aprieta; salís en un día de tormenta a buscar respuestas; en la puerta del restaurante hay restos de comida; juntás valor y entrás.
 - **Manchas:** es comida, salpica. Al morir, cada enemigo deja de 3 a 6 manchas de su color (el jefe de 7 a 11, las dos primeras al doble) en cualquier dirección hasta 24 px (jefe 46 px), más cerca que lejos, con giro de a 90° y espejado al azar, más 4 a 9 gotitas sueltas que llegan más lejos.
 - **Preguntar antes de actuar:** pararse en la escalera pregunta "¿Subir al piso N?" (SUBIR / TODAVÍA NO) y pararse en un ítem a la venta pregunta "¿Comprar por N propinas?" (COMPRAR / NO). Se contesta con el dedo, el mouse o Enter/Escape. Si decís que no, no vuelve a preguntar hasta que te alejes y vuelvas. Los ítems gratis se siguen agarrando solos. La pregunta va arriba al centro, sin tapar al cocinero ni los botones táctiles; tocarla no dispara.
@@ -260,7 +260,32 @@ Todos los ataques se telegrafían: el enemigo tiembla, cambia de cara o de color
 
 ## Audio
 
-Efectos sintéticos chiptune con WebAudio (sin archivos). Pendiente: música por piso (SunoBoard u 8-bits-music) y efectos con más personalidad.
+Todo el sonido se genera por código con WebAudio (sin archivos ni descargas).
+
+**La melodía de la casa.** Una tarantela en la menor (mi fa mi do la, sol# la si mi). Suena entera en el título y vuelve disfrazada: a oscuras en la intro, furiosa con los jefes, en mayor cuando cobrás y arrastrada cuando te despiden.
+
+| Momento | Tema | Idea |
+|---|---|---|
+| Título | `titulo` | Tarantela con dos mandolinas |
+| Intro | `intro` | La misma melodía lenta, bajo la tormenta |
+| 1 El Salón | `salon` | Tarantela a contratiempo |
+| 2 La Cocina | `cocina` | Rápido, con cuchillos picando |
+| 3 La Cámara | `camara` | Campanitas de hielo |
+| 4 La Panadería | `panaderia` | Shuffle cálido |
+| 5 La Bodega | `bodega` | Vals borracho, las notas patinan |
+| 6 La Despensa | `despensa` | En puntas de pie |
+| 7 La Terraza | `terraza` | Cumbia de domingo |
+| 8 La Oficina | `oficina` | Tango |
+| Tienda | `tienda` | Bolero de la Nonna |
+| Jefes 1 a 7 | `jefe` | La tarantela al doble de velocidad |
+| Don Martino | `martino` | Tango y tarantela a la vez |
+| Escalera | `escalera` | Un tiempo por escalón, resuelve al abrir la puerta |
+| Final / despido | `final`, `despedido` | En mayor / arrastrada |
+
+- **Capas:** explorando suena liviano. Al trabarse las puertas entran la batería completa y la segunda voz, sin cortar el tema. Al limpiar, se vuelven a ir.
+- **Efectos:** cada jefe entra con su propia voz (`roar_` + jefe), los golpes repetidos varían de altura y los importantes agachan la música.
+- **Opciones:** SONIDO silencia todo; MUSICA apaga solo la música.
+- **Dónde tocar:** partituras en `src/audio/songs/` (el formato está explicado arriba de `src/audio/chipSong.js`), efectos en `src/data/sfxPresets.js`, qué suena en cada momento en `src/systems/music.js`.
 
 ## Técnica
 
@@ -279,6 +304,6 @@ Efectos sintéticos chiptune con WebAudio (sin archivos). Pendiente: música por
 
 1. Que pruebes la torre entera y ajustemos sensación: velocidad, cadencia, dificultad.
 2. Pisos 1 a 8 con su tileset, enemigos, jefe y final (hecho).
-3. Música y más sonido.
+3. Música por piso, jefes y efectos nuevos (hecho).
 4. Cuartos especiales (secretos, desafíos), ítems activos y sinergias.
 5. Historia: escenas cortas con Don Martino entre pisos.
