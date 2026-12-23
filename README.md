@@ -34,13 +34,14 @@ Parámetros de URL:
 | Marcar blanco | — | Tocá un enemigo |
 | Dash | Espacio o Shift | Botón de dash |
 | Sartenazo (devuelve balas) | Click derecho, Q o E | Botón de sartén |
-| Sonido | M o el parlante | El parlante |
+| Silenciar todo | M o el parlante | El parlante |
 | Pantalla completa | F o el ícono | Al tocar el título, o el ícono |
 
 ## Estructura
 
 ```
 src/
+  audio/      motor chiptune y partituras (audio/songs)
   art/        arte por código: paleta, pintor de píxeles, personajes, tiles, íconos
   config/     medidas y valores de ajuste
   core/       RNG con semilla

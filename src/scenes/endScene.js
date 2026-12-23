@@ -1,5 +1,6 @@
 // Fin de la partida: despedido (muerte) o juego ganado (despues del final).
 import { fontFamily } from '../config/constants.js';
+import { playSong } from '../systems/music.js';
 import { pal } from '../art/palette.js';
 
 const style = (size, color, stroke = 3) => ({ fontFamily, fontSize: `${size}px`, color, stroke: '#2b1d2e', strokeThickness: stroke, align: 'center' });
@@ -18,6 +19,7 @@ export class EndScene extends Phaser.Scene {
 
   create(summary) {
     this.cameras.main.setBackgroundColor(pal.ink).fadeIn(300, 26, 18, 32);
+    playSong(this, summary.win ? 'final' : 'despedido', { fade: 0.8, level: 1 });
     const cx = this.scale.width / 2;
     const gameHeight = this.scale.height;
     const beatGame = summary.win && summary.floor >= 8;

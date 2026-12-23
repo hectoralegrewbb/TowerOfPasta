@@ -4,6 +4,7 @@
 // Tocar avanza a la escena siguiente; SALTAR la termina.
 import { pal } from '../art/palette.js';
 import { Sfx } from '../systems/sfx.js';
+import { playSong } from '../systems/music.js';
 import { haptics } from '../systems/haptics.js';
 import { Effects } from '../systems/effects.js';
 import { settings } from '../core/settings.js';
@@ -18,6 +19,7 @@ export class IntroScene extends Phaser.Scene {
     this.floor = data.floor || 1;
     this.sfx = new Sfx(this);
     this.effects = new Effects(this);
+    playSong(this, 'intro', { fade: 0.8 });
     this.cx = Math.round(this.scale.width / 2);
     this.layer = [];
     this.timers = [];
@@ -92,7 +94,7 @@ export class IntroScene extends Phaser.Scene {
       // la maquina de escribir: letra por letra
       [...line].forEach((ch, k) => this.later(250 + i * 420 + k * 18, () => {
         t.setText(t.text + ch);
-        if (k % 3 === 0) this.sfx.play('clack');
+        if (k % 3 === 0) this.sfx.play('typeKey');
       }));
     });
     this.later(400, () => this.say('Llegó un telegrama.'));
@@ -101,12 +103,12 @@ export class IntroScene extends Phaser.Scene {
 
   crumple() {
     const paper = this.add2(this.add.image(this.cx, 96, 'telegram', 1));
-    this.sfx.play('crack');
+    this.sfx.play('paper');
     haptics.play('hurt');
     this.jolt(paper);
     this.later(650, () => {
       paper.setFrame(2);
-      this.sfx.play('crack');
+      this.sfx.play('paper');
       haptics.play('hurt');
       this.jolt(paper, 6);
       this.say('La mano aprieta el papel.');
@@ -162,7 +164,7 @@ export class IntroScene extends Phaser.Scene {
   lightning() {
     this.cameras.main.flash(90, 255, 255, 240);
     this.later(160, () => this.cameras.main.flash(60, 255, 255, 240));
-    this.sfx.play('boom');
+    this.sfx.play('thunder');
     haptics.play('doorClose');
   }
 

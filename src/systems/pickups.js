@@ -191,7 +191,8 @@ export class Pickups {
     }
     this.player.applyItem(item);
     this.events.emit('item:taken', item);
-    this.sfx.play(item.kind === 'heal' ? 'heal' : 'item');
+    if (pickup.price > 0) this.sfx.play('buy');
+    else this.sfx.play(item.kind === 'heal' ? 'heal' : 'item');
     this.haptics.play('item');
     this.events.emit('hud:toast', { title: item.name, desc: item.desc, icon: item.icon });
     if (pickup.priceLabel) pickup.priceLabel.destroy();
