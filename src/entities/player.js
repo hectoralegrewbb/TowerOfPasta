@@ -2,68 +2,21 @@
 import { Actor } from './actor.js';
 import { playerTuning as tune } from '../config/constants.js';
 import { weapons } from '../data/weapons.js';
+import { baseStats } from '../data/playerStats.js';
+import { rebuildStats } from '../systems/loadout.js';
 import { HeldWeapon } from './heldWeapon.js';
 
 export class Player extends Actor {
   constructor(scene, x, y, services) {
     super(scene, x, y, 'chef', { body: tune.hitbox });
     this.services = services;
-    this.stats = {
-      hp: tune.maxHp,
-      maxHp: tune.maxHp,
-      speedMul: 1,
-      fireRateMul: 1,
-      damageMul: 1,
-      cooldownMul: 1,
-      // efectos de items (los usa systems/perks.js)
-      pierce: false,
-      bounces: 0,
-      extraShots: 0,
-      seek: 0,
-      grow: 0,
-      critChance: 0,
-      critMul: 2.5,
-      burnChance: 0,
-      burnDamage: 0.7,
-      chillChance: 0,
-      chillBonus: 0,
-      roomShield: false,
-      clearHeal: 0,
-      coinLuck: 0,
-      coinDouble: 0,
-      magnet: 0,
-      dashFire: false,
-      swingMul: 1,
-      swingRadiusMul: 1,
-      deflectMul: 1,
-      pets: 0,
-      armor: 0, // escudo en medios corazones: se gasta antes que la vida
-      armorRegen: 0,
-      rageMul: 1, // olla a presion: multiplicador de dano con 1 corazon o menos
-      roomShieldCharges: 0,
-      floorHeal: false,
-      // alacena ampliada (los usa systems/kitchenPerks.js)
-      healEveryKills: 0,
-      killCount: 0,
-      deathBlast: 0,
-      blastBurns: false,
-      napkin: false,
-      timerShots: 0,
-      shotCount: 0,
-      dashSweep: false,
-      dashCooldownMul: 1,
-      discount: 0,
-      thorns: 0,
-      stickyStart: false,
-      doughPerRoom: 0,
-      doughBonus: 0,
-      coinPower: 0,
-      synergies: [],
-    };
+    this.stats = baseStats();
     this.shieldCharges = 0;
     this.coins = 0;
     this.weaponId = 'sarten';
     this.inventory = [];
+    this.tasted = new Set(); // items y sinergias que ya dieron su bono de entrada (ver systems/loadout.js)
+    this.busy = false; // con la mochila abierta: quieto y a salvo
     this.aimAngle = 0;
     this.nextFireAt = 0;
     this.dashUntil = 0;
@@ -109,6 +62,10 @@ export class Player extends Actor {
 
   update(input, time) {
     if (this.isDead) return;
+    if (this.busy) {
+      this.stand();
+      return;
+    }
     if (!this.held.swinging) this.aimAngle = input.aimAngle(this.centerX, this.centerY, this.aimAngle);
     if (this.isDashing) {
       this.updateDash(time);
@@ -134,6 +91,13 @@ export class Player extends Actor {
     this.setFlipX(Math.cos(this.aimAngle) < 0);
     this.updateBlink(time);
     this.updateFrost(time);
+  }
+
+  stand() {
+    this.body.setVelocity(0, 0);
+    if (!this.isFrozen(this.scene.time.now)) this.play('chefIdle', true);
+    this.held.update();
+    this.updateFrost(this.scene.time.now);
   }
 
   // Al subir la escalera o morir, update no procesa controles y el arma sigue al chef.
@@ -259,7 +223,7 @@ export class Player extends Actor {
   }
 
   isInvulnerable(time) {
-    return this.isDashing || this.isDead || time < this.invulnUntil;
+    return this.isDashing || this.isDead || this.busy || time < this.invulnUntil;
   }
 
   hurt(amount, fromX, fromY) {
@@ -294,7 +258,7 @@ export class Player extends Actor {
   powerMul() {
     const s = this.stats;
     const savings = Math.min(s.coinPower, this.coins * 0.01); // frasco de propinas
-    return s.damageMul * (this.isRaging() ? s.rageMul : 1) * (1 + s.doughBonus + savings);
+    return s.damageMul * (this.isRaging() ? s.rageMul : 1) * (1 + (s.doughPerRoom ? s.doughBonus : 0) + savings);
   }
 
   // Empujon hacia atras al pegar fuerte (sartenazo, armas pesadas). No pisa un dash.
@@ -310,10 +274,24 @@ export class Player extends Actor {
   }
 
   applyItem(item) {
+    if (item.kind === 'heal') {
+      this.heal(item.heal);
+      return;
+    }
+    if (!this.inventory.includes(item)) this.inventory.push(item);
     if (item.kind === 'weapon') this.weaponId = item.weaponId;
-    if (item.kind === 'passive') item.apply(this.stats, this);
-    if (item.kind === 'heal') this.heal(item.heal);
-    if (item.kind !== 'heal' && !this.inventory.includes(item)) this.inventory.push(item);
+    else if (this.tasted.has(item.id)) rebuildStats(this); // ya lo habia tenido: vuelve el efecto, no el bono
+    else {
+      this.tasted.add(item.id);
+      item.apply(this.stats, this);
+    }
+  }
+
+  // Suelta un item: el arma vuelve a ser la sarten; un pasivo se lleva su efecto y sus sinergias.
+  removeItem(item) {
+    this.inventory = this.inventory.filter((other) => other !== item);
+    if (item.kind === 'weapon') this.weaponId = 'sarten';
+    else rebuildStats(this);
   }
 
   die() {

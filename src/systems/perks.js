@@ -4,6 +4,7 @@
 import { depths } from '../config/constants.js';
 import { items, addArmor, maxArmor } from '../data/items.js';
 import { synergies } from '../data/synergies.js';
+import { synergyKey } from './loadout.js';
 import { KitchenPerks } from './kitchenPerks.js';
 
 const burnTickMs = 450;
@@ -27,6 +28,7 @@ export class Perks {
     this.kitchen = new KitchenPerks(scene, { player, combat, effects, sfx, events, pickups, perks: this });
     combat.perks = this;
     events.on('item:taken', () => this.onItemTaken());
+    events.on('item:dropped', () => this.onItemDropped());
     events.on('enemy:killed', (enemy) => this.onEnemyKilled(enemy));
     events.on('room:locked', () => this.rechargeShield());
     events.on('room:cleared', () => this.onRoomCleared());
@@ -184,6 +186,7 @@ export class Perks {
     synergies.forEach((syn) => {
       if (s.synergies.includes(syn.id) || !syn.needs.every((id) => owned.has(id))) return;
       s.synergies.push(syn.id);
+      this.player.tasted.add(synergyKey(syn.id));
       syn.apply(s);
       const first = items[syn.needs[0]];
       this.scene.time.delayedCall(900, () => {
@@ -193,6 +196,11 @@ export class Perks {
         this.sfx.play('item');
       });
     });
+    this.syncPets();
+  }
+
+  onItemDropped() {
+    if (!this.stats.roomShield) this.player.shieldCharges = 0;
     this.syncPets();
   }
 
@@ -227,6 +235,10 @@ export class Perks {
       const pet = this.scene.add.sprite(this.player.x, this.player.y, 'ravioliPet').play('ravioliPetBob');
       this.pets.push(pet);
     }
+    this.pets.splice(want).forEach((pet) => {
+      this.effects.poof(pet.x, pet.y);
+      pet.destroy();
+    });
   }
 
   updatePets(time, dt) {

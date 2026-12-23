@@ -89,6 +89,12 @@ export const iconArt = {
     pc.set(5, 5, pal.yellow);
     pc.outline(pal.ink);
   } },
+  bagIcon: { width: 12, height: 11, frames: 1, draw: (pc) => {
+    pc.rect(4, 1, 4, 1, pal.brownDark).set(3, 2, pal.brownDark).set(8, 2, pal.brownDark);
+    pc.rect(2, 3, 8, 7, pal.brown).rect(2, 3, 8, 1, pal.brownLight).rect(2, 6, 8, 1, pal.brownDark);
+    pc.rect(5, 6, 2, 2, pal.yellow);
+    pc.outline(pal.ink);
+  } },
   speakerOn: { width: 12, height: 10, frames: 1, draw: (pc) => {
     pc.rect(1, 3, 2, 4, pal.steel).rect(3, 2, 1, 6, pal.steel).rect(4, 1, 1, 8, pal.steel);
     pc.rect(7, 3, 1, 4, pal.steelMid).rect(9, 2, 1, 6, pal.steelMid);

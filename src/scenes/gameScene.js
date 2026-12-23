@@ -19,6 +19,7 @@ import { items } from '../data/items.js';
 import { Targeting } from '../systems/targeting.js';
 import { Telegraphs } from '../systems/telegraphs.js';
 import { Perks } from '../systems/perks.js';
+import { Backpack } from '../systems/backpack.js';
 import { SecretRooms } from '../world/secretRooms.js';
 import { decorateRooms } from '../world/roomDecor.js';
 import { Ambient } from '../systems/ambient.js';
@@ -74,6 +75,7 @@ export class GameScene extends Phaser.Scene {
       telegraphs: this.telegraphs,
     });
     if (carry) Object.assign(this.director.stats, carry.totals);
+    this.backpack = new Backpack({ player: this.player, pickups: this.pickups, director: this.director, asks: this.asks, effects: this.effects, sfx: this.sfx, events: this.bus });
     this.secrets = new SecretRooms(this, this.world, {
       events: this.bus,
       effects: this.effects,
@@ -212,6 +214,7 @@ export class GameScene extends Phaser.Scene {
       weaponId: p.weaponId,
       inventory: p.inventory.map((item) => Object.keys(items).find((id) => items[id] === item)),
       usedItems: [...this.pickups.usedItems],
+      tasted: [...p.tasted],
       totals: { ...this.director.stats },
     };
     this.cameras.main.fadeOut(350, 26, 18, 32);
@@ -229,6 +232,7 @@ export class GameScene extends Phaser.Scene {
     p.coins = carry.coins;
     p.weaponId = carry.weaponId;
     p.inventory = carry.inventory.filter(Boolean).map((id) => items[id]);
+    p.tasted = new Set(carry.tasted);
     this.pickups.usedItems = new Set(carry.usedItems);
   }
 

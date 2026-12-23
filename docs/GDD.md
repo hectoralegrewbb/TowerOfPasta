@@ -40,6 +40,7 @@ Sos el cocinero del **Fetuchinni Mamma Mia**, el gran restaurante de pasta que o
 | Marcar blanco | — | Tocá un enemigo: queda con recuadro rojo hasta que muere |
 | Dash (esquiva balas, cruza pozos) | Espacio o Shift | Botón de dash |
 | Sartenazo (golpe que devuelve balas) | Click derecho, Q o E | Botón de sartén |
+| Mochila | I o Tab | Ícono del bolso, arriba a la derecha |
 | Sonido | M o el parlante de arriba | Parlante de arriba |
 | Pantalla completa | F o el ícono de arriba | Se activa al tocar el título (Android) o con el ícono |
 
@@ -72,6 +73,8 @@ El dash te hace invulnerable mientras dura y te deja cruzar pozos (pisos rotos).
 | Sacacorchos | Lento, taladra varias veces al que toca |
 
 **Cambiar de arma:** con otra arma en la mano, el juego pregunta antes de cambiarla. La que soltás queda en el lugar.
+
+**Mochila (soltar ítems):** se abre solo con el cuarto en calma; mientras tanto el cocinero queda quieto y a salvo. Lo que soltás pierde su efecto y corta sus sinergias (la mochila avisa cuáles), y queda en el piso hasta que subas. Para volver a agarrarlo pregunta. Los bonos de entrada (curar, escudo, propinas) se dan una sola vez por partida: soltar y volver a agarrar no cura. Un ítem que resta corazones los devuelve vacíos al soltarlo. `systems/loadout.js` recalcula las stats desde el inventario, así que un ítem nuevo no necesita saber deshacerse.
 
 **Sartenazo:** siempre disponible, aparte del arma. Golpe en arco que pega fuerte y **devuelve las balas enemigas**.
 
