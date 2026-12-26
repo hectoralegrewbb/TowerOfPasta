@@ -25,6 +25,9 @@ import { decorateRooms } from '../world/roomDecor.js';
 import { Ambient } from '../systems/ambient.js';
 import { RoomLife } from '../systems/roomLife.js';
 import { AskOnTouch } from '../systems/askOnTouch.js';
+import { FlameJets } from '../systems/flameJets.js';
+import { ThinIce } from '../systems/thinIce.js';
+import { placeFloorHazards } from '../world/floorHazards.js';
 
 export class GameScene extends Phaser.Scene {
   constructor() {
@@ -53,9 +56,9 @@ export class GameScene extends Phaser.Scene {
     this.world = new FloorBuilder(this).build(this.rng, floorPlan, this.theme);
     this.roomLife = new RoomLife(this, this.world, this.theme);
     decorateRooms(this, this.world, this.theme, this.rng, this.roomLife);
-    this.ambient = new Ambient(this, this.theme.ambient);
+    this.ambients = [].concat(this.theme.ambient || []).map((spec) => new Ambient(this, spec));
     this.createActors();
-    this.placeFloorIce();
+    placeFloorHazards({ world: this.world, theme: this.theme, rng: this.rng, hazards: this.hazards, flameJets: this.flameJets, thinIce: this.thinIce });
     if (carry) this.applyCarry(carry);
     this.perks = new Perks(this, { player: this.player, combat: this.combat, effects: this.effects, sfx: this.sfx, events: this.bus, pickups: this.pickups });
     this.createColliders();
@@ -115,6 +118,9 @@ export class GameScene extends Phaser.Scene {
     this.combat.attach(this.world, this.player);
     this.hazards = new Hazards(this, this.player, { onHurt: () => this.combat.onPlayerHurt() });
     this.telegraphs = new Telegraphs(this);
+    const onHurt = () => this.combat.onPlayerHurt();
+    this.flameJets = new FlameJets(this, { player: this.player, combat: this.combat, sfx: this.sfx, onHurt });
+    this.thinIce = new ThinIce(this, { player: this.player, effects: this.effects, sfx: this.sfx, onHurt });
     this.pickups = new Pickups(this, {
       player: this.player,
       effects: this.effects,
@@ -125,22 +131,6 @@ export class GameScene extends Phaser.Scene {
       world: this.world,
       asks: this.asks,
     });
-  }
-
-  // Peligros fijos del piso en los cuartos de pelea (lejos de las puertas y del centro de entrada):
-  // piso 3 charcos de hielo, piso 4 rejillas del horno.
-  placeFloorIce() {
-    const place = (spec, make) => {
-      if (!spec) return;
-      this.world.rooms.filter((r) => r.type === 'enemy' || r.type === 'boss').forEach((room) => {
-        const cells = room.layout.openCells.filter(([x, y]) => x > 3 && x < 18 && y > 2 && y < 10 && !(x > 8 && x < 13 && y > 4 && y < 8));
-        const count = room.type === 'boss' ? spec.max : this.rng.int(spec.min, spec.max);
-        this.rng.shuffle(cells).slice(0, count).forEach(([x, y]) => make(room.originX + (x + 0.5) * 16, room.originY + (y + 0.5) * 16));
-      });
-    };
-    place(this.theme.icePatches, (x, y) => this.hazards.ice(x, y, { permanent: true }));
-    place(this.theme.heatVents, (x, y) => this.hazards.vent(x, y));
-    place(this.theme.mouseTraps, (x, y) => this.hazards.trap(x, y));
   }
 
   createColliders() {
@@ -290,9 +280,11 @@ export class GameScene extends Phaser.Scene {
     this.pickups.update();
     this.perks.update(time, delta);
     this.secrets.update(time);
-    this.ambient.update(this.director.current, delta);
+    this.ambients.forEach((ambient) => ambient.update(this.director.current, delta));
     this.roomLife.update(this.director.current, this.player, time);
     this.hazards.update(time);
+    this.flameJets.update(this.director.current, time);
+    this.thinIce.update(time);
     this.asks.update(time);
     this.targeting.update(this.inputController.autoFiring);
     const aim = this.player.isDead ? null : this.inputController.aimPoint();

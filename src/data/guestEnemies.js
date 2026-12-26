@@ -6,7 +6,7 @@ const guest = (texture, name, data) => ({ name, texture, anim: `${texture}Walk`,
 export const guestEnemies = {
   // piso 1
   aceituna: guest('aceituna', 'Aceituna Saltarina', {
-    behavior: 'hopper', hp: 3, speed: 0, jumpSpeed: 190, jumpMs: 560, windupMs: 340, shotEveryMs: 900, shotSpeed: 72, cost: 1,
+    behavior: 'pitSpitter', hp: 3, speed: 0, jumpSpeed: 150, jumpMs: 460, hopEveryMs: 1200, windupMs: 700, shotEveryMs: 1600, shotSpeed: 125, hollowMs: 1900, cost: 1,
     body: { w: 10, h: 8, offsetX: 2, offsetY: 6 }, color: 0x7fae3a,
   }),
   gruyere: guest('gruyere', 'Queso Agujereado', {
@@ -55,7 +55,7 @@ export const guestEnemies = {
   }),
   // piso 6
   pickles: guest('pickles', 'Frasco de Pickles', {
-    behavior: 'pickleTosser', hp: 5, speed: 36, windupMs: 460, shotEveryMs: 2700, shotSpeed: 105,
+    behavior: 'pickleTosser', deathSpill: 'brine', hp: 5, speed: 36, windupMs: 460, shotEveryMs: 2700, shotSpeed: 105,
     body: { w: 12, h: 8, offsetX: 2, offsetY: 12 }, color: 0x4e9a3a,
   }),
   galletita: guest('galletita', 'Galletita de Agua', {

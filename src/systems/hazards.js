@@ -12,7 +12,12 @@ const kinds = {
   bechamel: { texture: 'bechamel', rx: 14, ry: 6, lifeMs: 5000 },
   dulce: { texture: 'dulcePuddle', rx: 13, ry: 6, lifeMs: 4600 },
   fire: { texture: 'floorFire', rx: 7, ry: 5, lifeMs: 3200 },
+  // charcos que dejan los que se rompen al morir
+  brine: { texture: 'brinePuddle', rx: 13, ry: 6, lifeMs: 5200, slippery: true },
+  coffee: { texture: 'coffeePuddle', rx: 13, ry: 6, lifeMs: 4600 },
+  wine: { texture: 'winePuddle', rx: 13, ry: 6, lifeMs: 4600 },
 };
+const slowKinds = ['yolk', 'bechamel', 'dulce', 'coffee', 'wine'];
 const trapArmMs = 260;
 const trapResetMs = 2200;
 const maxTemporary = 12;
@@ -34,10 +39,22 @@ export class Hazards {
   }
 
   // fuego de grasa (piso 7): quema si lo pisas
-  fire(x, y) {
-    const entry = this.add('fire', x, y);
+  fire(x, y, { permanent = false } = {}) {
+    const entry = this.add('fire', x, y, permanent);
     entry.sprite.setOrigin(0.5, 0.75).play('floorFireBurn');
     return entry;
+  }
+
+  // Charco del que se rompio al morir (salmuera resbala; cafe y vino frenan).
+  spill(kind, x, y) {
+    if (!kinds[kind]) return null;
+    this.scene.effects.splat(x, y - 2, kind === 'brine' ? 0xb8d870 : kind === 'coffee' ? 0x6b3420 : 0x8e2a52, 8);
+    return this.add(kind, x, y);
+  }
+
+  // Cama de brasas debajo de un fuego fijo (piso 4).
+  embers(x, y) {
+    this.scene.add.sprite(x, y, 'embers', 0).setDepth(depths.decals).play('embersGlow');
   }
 
   trap(x, y) {
@@ -96,6 +113,17 @@ export class Hazards {
     });
   }
 
+  // Patinando: sueltan polvito de escarcha los pies (se nota que no frena).
+  skid(time) {
+    const p = this.player;
+    if (!p.onIce || p.isDashing || p.isDead || time < (this.nextSkidAt || 0)) return;
+    const v = p.body.velocity;
+    if (Math.abs(v.x) + Math.abs(v.y) < 40) return;
+    this.nextSkidAt = time + 110;
+    const chip = this.scene.add.image(Math.round(p.x - Math.sign(v.x) * 4), Math.round(p.y - 1), 'iceChip').setDepth(depths.decals + 2);
+    this.scene.tweens.add({ targets: chip, y: chip.y - 3, alpha: 0, duration: 260, onComplete: () => chip.destroy() });
+  }
+
   nearPlayer(v, extra) {
     const p = this.player;
     return Math.abs(p.x - v.x) < 10 + extra && Math.abs(p.y - (v.y + 4)) < 9 + extra;
@@ -146,12 +174,13 @@ export class Hazards {
       const dx = (p.x - entry.sprite.x) / entry.def.rx;
       const dy = (p.y - 2 - entry.sprite.y) / entry.def.ry;
       if (dx * dx + dy * dy > 1) return;
-      if (['yolk', 'bechamel', 'dulce'].includes(entry.kind)) slowed = true;
+      if (slowKinds.includes(entry.kind)) slowed = true;
       else if (entry.kind === 'fire') burned = true;
       else onIce = true;
     });
     p.slowed = slowed && !p.isDashing;
     p.onIce = onIce;
+    this.skid(time);
     if (burned && !p.isDead && p.hurt(1, p.x, p.y + 6) && this.onHurt) this.onHurt();
     if (this.vents.length) this.updateVents(time);
     if (this.traps.length) this.updateTraps(time);

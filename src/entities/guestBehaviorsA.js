@@ -3,30 +3,75 @@ import { angleTo, distTo, moveAngle, chaseAngle, roomCenter } from './steering.j
 import { guideLine } from './bakeryBehaviors.js';
 import { attackCycle, keepRange, ring } from './guestSteps.js';
 
-// Aceituna: se aplasta, salta hacia donde vas y al caer escupe carozos en ronda.
-// En el aire pasa por encima tuyo: el peligro es la caida.
-function hopper(enemy, ctx) {
+// Aceituna: salta de a saltitos para acomodarse. Para atacar se infla (se le ve el carozo en la
+// boca), lo escupe hacia vos y el carozo explota al chocar con algo (pared, mueble o vos).
+// Despues queda hueca un rato: se aleja a los saltos hasta que le crece otro. Es su ventana.
+function pitSpitter(enemy, ctx) {
   const { def } = enemy;
+  let hop = null;
+  let nextHopAt = enemy.scene.time.now + 500 + Math.random() * 600;
+  let hollowUntil = 0;
+  const hollow = (time) => time < hollowUntil;
+  const land = () => {
+    hop = null;
+    enemy.contactDamage = def.contactDamage;
+    enemy.body.setVelocity(0, 0);
+    ctx.effects.dust(enemy.x, enemy.y, 3);
+  };
+  const startHop = (time) => {
+    const p = ctx.player;
+    const d = distTo(enemy, p);
+    // hueca: se aleja; con carozo: se acomoda a media distancia, de costado
+    const away = hollow(time) || d < 60;
+    const a = angleTo(enemy, p) + (away ? Math.PI : d > 130 ? 0 : (Math.random() < 0.5 ? 1 : -1) * Math.PI / 2) + (Math.random() - 0.5) * 0.6;
+    const c = roomCenter(enemy);
+    const tx = Phaser.Math.Clamp(enemy.centerX + Math.cos(a) * 48, c.centerX - 140, c.centerX + 140);
+    const ty = Phaser.Math.Clamp(enemy.centerY + Math.sin(a) * 40, c.centerY - 66, c.centerY + 72);
+    moveAngle(enemy, Phaser.Math.Angle.Between(enemy.centerX, enemy.centerY, tx, ty), def.jumpSpeed);
+    enemy.contactDamage = 0; // en el aire pasa por encima tuyo
+    hop = { until: time + def.jumpMs };
+    nextHopAt = time + def.jumpMs + def.hopEveryMs * (0.7 + Math.random() * 0.6);
+    enemy.scene.tweens.add({ targets: enemy, scaleX: 0.85, scaleY: 1.3, duration: def.jumpMs / 2, yoyo: true });
+    ctx.sfx.play('scoop');
+  };
+  const regrow = () => {
+    enemy.play(def.anim, true);
+    ctx.effects.splat(enemy.centerX, enemy.y - 12, 0x7fae3a, 3);
+    ctx.sfx.play('pop');
+  };
   return attackCycle(enemy, ctx, {
-    walk: () => enemy.body.setVelocity(0, 0),
-    attack: () => {
+    walk: (time) => {
+      if (hop) {
+        if (time >= hop.until || enemy.body.blocked.left || enemy.body.blocked.right || enemy.body.blocked.up || enemy.body.blocked.down) land();
+        return;
+      }
+      enemy.body.setVelocity(0, 0);
+      if (hollowUntil && !hollow(time)) {
+        hollowUntil = 0;
+        regrow();
+      }
+      if (hollow(time)) {
+        enemy.anims.stop();
+        enemy.setFrame(3);
+      }
+      if (time > nextHopAt) startHop(time);
+    },
+    canStart: (time) => !hop && !hollow(time),
+    attack: (time) => {
       const p = ctx.player;
-      const target = { centerX: p.centerX + p.body.velocity.x * 0.25, centerY: p.centerY + p.body.velocity.y * 0.25 };
-      const speed = Math.min(def.jumpSpeed, (distTo(enemy, target) / def.jumpMs) * 1000);
-      moveAngle(enemy, angleTo(enemy, target), speed);
-      enemy.contactDamage = 0;
-      enemy.setFrame(0);
-      enemy.scene.tweens.add({ targets: enemy, scaleX: 1.25, scaleY: 1.45, duration: def.jumpMs / 2, yoyo: true });
-      ctx.sfx.play('scoop');
-      enemy.scene.time.delayedCall(def.jumpMs - 20, () => {
-        if (!enemy.active || enemy.isDead) return;
-        enemy.contactDamage = def.contactDamage;
-        enemy.body.setVelocity(0, 0);
-        ring(ctx, enemy.centerX, enemy.centerY, 6, def.shotSpeed, 'seed', { lifeMs: 1300 });
-        ctx.effects.dust(enemy.x, enemy.y, 4);
-        ctx.sfx.play('splat');
+      const aim = { centerX: p.centerX + p.body.velocity.x * 0.18, centerY: p.centerY + p.body.velocity.y * 0.18 };
+      const a = angleTo(enemy, aim);
+      ctx.combat.fireEnemy(enemy.centerX, enemy.centerY - 2, a, def.shotSpeed, 'carozo', {
+        anim: 'carozoSpin',
+        lifeMs: 1700,
+        onEnd: (x, y) => ctx.combat.enemyBlast(x, y, { radius: 16, owner: enemy, enemyDamage: 2, shards: 5 }),
       });
-      return def.jumpMs;
+      enemy.knock(a + Math.PI, 90, 160); // el escupitajo la empuja para atras
+      enemy.setFrame(3);
+      hollowUntil = time + def.hollowMs;
+      ctx.effects.splat(enemy.centerX, enemy.centerY - 2, 0x7fae3a, 4);
+      ctx.sfx.play('lunge');
+      return 220;
     },
   });
 }
@@ -230,4 +275,4 @@ function perimeter(enemy, ctx) {
   });
 }
 
-export const guestBehaviorsA = { hopper, sprinkler, dartThrower, cloveSower, sweeper, melter, syrupLine, perimeter };
+export const guestBehaviorsA = { pitSpitter, sprinkler, dartThrower, cloveSower, sweeper, melter, syrupLine, perimeter };

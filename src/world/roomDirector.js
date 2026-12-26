@@ -10,6 +10,7 @@ import { BarrelRoller } from '../systems/barrelRoller.js';
 import { Wind } from '../systems/wind.js';
 import { StampDrops } from '../systems/stampDrops.js';
 import { items } from '../data/items.js';
+import { Reinforcements } from './reinforcements.js';
 
 export class RoomDirector {
   constructor(scene, world, services) {
@@ -39,6 +40,7 @@ export class RoomDirector {
     this.roller = new BarrelRoller(scene, { world, combat: services.combat, sfx: services.sfx, player: services.player });
     this.wind = new Wind(scene, services.player, services.sfx);
     this.stamps = new StampDrops(scene, services);
+    this.backup = new Reinforcements(this, { rng: services.rng, telegraphs: services.telegraphs, effects: services.effects, sfx: services.sfx, enemyDefs });
   }
 
   get startRoom() {
@@ -73,7 +75,8 @@ export class RoomDirector {
     if (wind && this.locked) this.wind.update(r, time, wind);
     const stamps = this.s.theme.stampDrops;
     if (stamps && this.locked && r.type === roomTypes.enemy) this.stamps.update(r, time, stamps);
-    if (this.locked && r.spawned && this.aliveEnemies().length === 0) this.clear(r);
+    if (this.locked && r.spawned) this.backup.update(r, time);
+    if (this.locked && r.spawned && this.aliveEnemies().length === 0 && !this.backup.pending(r)) this.clear(r);
   }
 
   playerInside(room) {
@@ -207,6 +210,7 @@ export class RoomDirector {
       this.s.events.emit('boss:hp', { name: boss.def.name, pct: 1 });
     } else {
       const picks = this.chooseEnemies();
+      this.backup.plan(room, this.world.plan.floorNumber, this.scene.time.now);
       const spots = this.spawnSpots(room, picks.length);
       picks.forEach((id, i) => {
         const def = enemyDefs[id];
@@ -219,10 +223,11 @@ export class RoomDirector {
     room.spawned = true;
   }
 
-  chooseEnemies() {
+  // points: cuanto "cuesta" la tanda (por defecto, el presupuesto del piso).
+  chooseEnemies(points = null) {
     const rng = this.s.rng;
     const budget = roomBudget(this.world.plan.floorNumber);
-    let points = rng.int(budget.min, budget.max);
+    if (points === null) points = rng.int(budget.min, budget.max);
     const pool = this.s.theme.enemyPool;
     const picks = [];
     while (points > 0 && picks.length < budget.maxCount) {

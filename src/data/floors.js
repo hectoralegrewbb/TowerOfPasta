@@ -70,7 +70,9 @@ export const floors = {
     boss: 'pollo',
     bossTitle: 'EL POLLO CONGELADO',
     // charcos de hielo fijos por cuarto de pelea: resbalan (el cocinero patina)
-    icePatches: { min: 1, max: 3 },
+    icePatches: { min: 2, max: 4 },
+    // hielo fino: se raja al pisarlo y se rompe; si seguis encima te caes al agua
+    thinIce: { min: 2, max: 4 },
   },
   4: {
     name: 'La Panadería',
@@ -91,12 +93,16 @@ export const floors = {
     },
     decor: ['decoBread', 'decoPeel'],
     counterSparks: true, // hornos
-    ambient: { kind: 'flour', color: 0xfff6e8, count: 20 },
+    ambient: [{ kind: 'flour', color: 0xfff6e8, count: 16 }, { kind: 'embers', color: 0xff9f1c, count: 10 }],
     enemyPool: ['baguette', 'tostadora', 'bolaFraile', 'churro', 'tortita'],
     boss: 'pizza',
     bossTitle: 'LA PIZZA DE MUZZARELLA',
     // rejillas del horno en el piso: se ponen rojas y largan una llamarada
-    heatVents: { min: 1, max: 2 },
+    heatVents: { min: 2, max: 3 },
+    // brasas que arden siempre (2 o 3 baldosas seguidas)
+    fireZones: { min: 1, max: 1 },
+    // lanzallamas en las paredes: se calientan (aviso) y largan un chorro que cruza el carril
+    flameJets: { min: 1, max: 2 },
   },
   5: {
     name: 'La Bodega',
