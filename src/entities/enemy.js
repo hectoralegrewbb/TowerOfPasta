@@ -31,6 +31,20 @@ export class Enemy extends Actor {
     super.destroy(fromScene);
   }
 
+  // Cuadro 2 = cara de aviso (ver art/guestArt.js). Al ponerla quieta, sale el brillito de aviso.
+  setFrame(frame, ...rest) {
+    const result = super.setFrame(frame, ...rest);
+    const def = this.def;
+    if (frame === 2 && def && !def.isBoss && !def.hpFrames && !this.isDead && this.anims && !this.anims.isPlaying) {
+      const now = this.scene.time.now;
+      if (now > (this.nextSparkAt || 0)) {
+        this.nextSparkAt = now + 500;
+        this.ctx.effects.windup(this);
+      }
+    }
+    return result;
+  }
+
   isAwake(time) {
     return time >= this.awakeAt;
   }
@@ -85,8 +99,18 @@ export class Enemy extends Actor {
     this.ctx.events.emit('enemy:killed', this);
     this.ctx.effects.burst(this.centerX, this.centerY, this.def.color, this.def.isBoss ? 40 : 12);
     this.ctx.effects.decal(this.x, this.y - 3, this.def.color, this.def.isBoss ? 3 : 1.4);
+    // los que se rompen o se vuelcan dejan su charco (frasco de pickles, taza de cafe, copa)
+    if (this.def.deathSpill && !this.quiet) this.ctx.hazards.spill(this.def.deathSpill, this.x, this.y - 2);
     this.ctx.sfx.play(this.def.isBoss ? 'bossDie' : 'enemyDie');
     this.ctx.effects.hitStop(this.def.isBoss ? 160 : 45);
+    if (!this.def.isBoss) {
+      // se parte en pedazos de su propio dibujo
+      this.ctx.effects.shatter(this);
+      this.setAlpha(0);
+      this.shadow.setVisible(false);
+      this.scene.time.delayedCall(120, () => this.destroy());
+      return;
+    }
     this.scene.tweens.add({
       targets: this,
       scaleX: 1.5,

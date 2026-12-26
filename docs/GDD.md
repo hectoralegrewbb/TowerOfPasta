@@ -180,8 +180,9 @@ Cada enemigo tiene un ataque propio que se reconoce de lejos (estilo bullet hell
 
 **Piso 3, La Cámara Frigorífica** (chapa celeste escarchada, bloques de hielo, cajas de pescado, rejillas)
 
-El piso suma dos reglas de frío:
-- **Hielo:** charcos que resbalan (el cocinero patina y le cuesta frenar). Cada cuarto de pelea trae de 1 a 3 fijos; el helado y el jefe dejan más, que se derriten a los 7 s. El dash no patina.
+El piso suma tres reglas de frío:
+- **Hielo:** charcos que resbalan (el cocinero patina, le cuesta frenar y los pies largan escarcha). Cada cuarto de pelea trae de 2 a 4 fijos; el helado y el jefe dejan más, que se derriten a los 7 s. El dash no patina.
+- **Hielo fino:** grupitos de 2 a 4 baldosas más oscuras (se ve el agua abajo). Al pisarlas se rajan y medio segundo después se rompen: si seguís encima te caés al agua ("¡GLUP!"), perdés medio corazón y volvés a donde estabas firme. El agujero se vuelve a congelar a los 6,5 s. El dash pasa sin rajarlas. Código: `systems/thinIce.js`.
 - **Escarcha:** copos que no sacan vida pero suman frío (puntitos celestes sobre la cabeza). Tres seguidos te dejan dentro de un cubito 0,9 s: podés disparar pero no moverte. El frío baja solo si no te pegan más; un golpe rompe el hielo. El dash pasa a través de los copos.
 
 | Enemigo | Ataque propio |
@@ -193,7 +194,11 @@ El piso suma dos reglas de frío:
 
 **Piso 4, La Panadería** (baldosa de barro, hornos de ladrillo, canastos de pan, tablas enharinadas)
 
-Regla del piso: **rejillas del horno** en el piso. Cada tanto se ponen rojas y parpadean (aviso) y largan una llamarada que quema si estás encima.
+Reglas del piso (fuego), en `systems/hazards.js`, `systems/flameJets.js` y `world/floorHazards.js`:
+- **Rejillas del horno** (2 a 3 por cuarto): cada tanto se ponen rojas y parpadean (aviso) y largan una llamarada que quema si estás encima.
+- **Brasas:** 2 o 3 baldosas seguidas que arden siempre. Se rodean o se cruzan con dash.
+- **Lanzallamas** (1 a 2 por cuarto, amurados a las paredes): la boquilla titila al rojo y una línea de puntos naranja marca el carril; después larga un chorro que crece de a baldosa hasta el primer mueble. Quema al cocinero y también a los enemigos que se metan (sirve para llevarlos al fuego). Solo funcionan con el cuarto trabado.
+- Además de harina, en el aire flotan chispas.
 
 | Enemigo | Ataque propio |
 |---|---|
@@ -252,7 +257,7 @@ Regla del piso: **sellos de DESPEDIDO**. Cada tanto cae del techo un sello gigan
 
 | Piso | Enemigo | Ataque propio |
 |---|---|---|
-| 1 | Aceituna Saltarina | Salta hacia donde vas y al caer escupe carozos en ronda |
+| 1 | Aceituna Saltarina | Se acomoda a los saltitos; se infla (se le ve el carozo en la boca) y lo escupe hacia vos. El carozo explota al chocar con una pared, un mueble o vos (también lastima a los enemigos de al lado). Después queda hueca y se aleja hasta que le crece otro: es la ventana para pegarle |
 | 1 | Queso Agujereado | Se planta y tira cuatro chorros en cruz que giran |
 | 2 | Papa Frita | Van de a dos, corren de costado y tiran tres dardos |
 | 2 | Cabeza de Ajo | Siembra dientes que quedan de mina; al morir suelta tres que corren |
@@ -271,7 +276,24 @@ Regla del piso: **sellos de DESPEDIDO**. Cada tanto cae del techo un sello gigan
 
 Datos en `src/data/guestEnemies.js`, comportamientos en `src/entities/guestBehaviorsA.js` (pisos 1 a 4) y `guestBehaviorsB.js` (5 a 8). El ciclo caminar, avisar y atacar está en `guestSteps.js`.
 
-Todos los ataques se telegrafían: el enemigo tiembla, cambia de cara o de color antes de tirar.
+Todos los ataques se telegrafían: el enemigo tiembla, cambia de cara o de color antes de tirar, y le sale un brillito arriba de la cabeza (`effects.windup`, sale solo cuando el enemigo pone su cuadro 2 de aviso).
+
+### Lo que se rompe, se vuelca o se prende
+
+| Enemigo | Qué deja |
+|---|---|
+| Ají Picante | Si llega a explotar, deja el piso prendido fuego un rato (2 llamas) |
+| Copa de Vino | Al romperse vuelca el vino: charco que frena |
+| Taza de Café | Se vuelca: charco que frena |
+| Frasco de Pickles | Se rompe y queda la salmuera: resbala como el hielo |
+
+Se marca con `deathSpill` en los datos del enemigo. Los proyectiles salpican del color de lo que son (salsa roja, vino violeta, harina blanca) y los líquidos dejan una gotita en el piso (`data/projectileColors.js`). Al morir, cada enemigo se parte en cuatro pedazos de su propio dibujo que saltan y caen.
+
+### Refuerzos
+
+En algunos cuartos de pelea, cuando queda un solo enemigo, entra una tanda chica más. Antes aparecen marcas rojas en el piso donde van a salir y el cartel "¡LLEGAN MAS!" (nunca encima tuyo). Así hay más comensales sin que haya más al mismo tiempo. Chance: 28% en el piso 1, hasta 45% en el 7 y el 8. Tamaño: 1 punto de enemigos en los pisos 1 a 3, 2 del 4 al 7 y 3 en el 8. Código: `world/reinforcements.js`.
+
+Medido con un bot (6 semillas, 4 cuartos por piso): +0,5 enemigos por cuarto en promedio y el mismo pico de enemigos a la vez. Golpes recibidos por cuarto: el piso 3 pasa de 0,17 a 0,46 y el 4 de 0,71 a 0,96 por los peligros nuevos; en los pisos 7 y 8 la diferencia queda dentro de lo que varía entre semillas.
 
 ## Los 8 pisos (propuesta)
 

@@ -77,6 +77,52 @@ export class Effects {
     while (this.decals.length > maxDecals) this.decals.shift().destroy();
   }
 
+  // Gotita que queda en el piso donde reventó algo liquido (1 o 2 px, como las manchas).
+  drip(x, y, color) {
+    for (let i = 0; i < 2; i += 1) {
+      const [dx, dy] = this.scatter(5);
+      const s = i === 0 ? 2 : 1;
+      this.decals.push(this.scene.add.rectangle(Math.round(x + dx), Math.round(y + dy + 3), s, s, color, 0.7).setDepth(depths.decals));
+    }
+    while (this.decals.length > maxDecals) this.decals.shift().destroy();
+  }
+
+  // Al morir, el enemigo se parte en cuatro pedazos de su propio dibujo que saltan y caen.
+  // Sin rotar ni escalar: los pedazos siguen siendo pixeles enteros.
+  shatter(source) {
+    if (this.motion?.matches || !source.frame) return;
+    const { width, height } = source.frame;
+    const hw = Math.ceil(width / 2);
+    const hh = Math.ceil(height / 2);
+    [[0, 0], [1, 0], [0, 1], [1, 1]].forEach(([qx, qy]) => {
+      const piece = this.scene.add.image(source.x, source.y, source.texture.key, source.frame.name);
+      piece.setOrigin(source.originX, source.originY).setFlipX(source.flipX).setDepth(source.depth);
+      piece.setCrop(qx * hw, qy * hh, hw, hh);
+      const side = (source.flipX ? 1 - qx : qx) ? 1 : -1;
+      const dx = side * (6 + Math.random() * 10);
+      const rise = qy ? 4 + Math.random() * 4 : 9 + Math.random() * 6;
+      const startY = piece.y;
+      this.scene.tweens.add({ targets: piece, x: Math.round(piece.x + dx), duration: 420, ease: 'Quad.Out' });
+      this.scene.tweens.addCounter({
+        from: 0, to: 1, duration: 420,
+        onUpdate: (tw) => {
+          const t = tw.getValue();
+          piece.y = Math.round(startY - Math.sin(t * Math.PI) * rise + t * 4);
+          piece.setAlpha(t < 0.6 ? 1 : 1 - (t - 0.6) / 0.4);
+        },
+        onComplete: () => piece.destroy(),
+      });
+    });
+  }
+
+  // Brillito sobre la cabeza del que esta por atacar (se suma a su cara de aviso).
+  windup(source) {
+    if (!source.active) return;
+    const spark = this.scene.add.sprite(Math.round(source.x + (source.flipX ? -4 : 4)), Math.round(source.y - source.height - 2), 'windupSpark', 0);
+    spark.setDepth(depths.effects).play('windupSparkle');
+    spark.once('animationcomplete', () => spark.destroy());
+  }
+
   // Desplazamiento al azar dentro de un ovalo (el piso se ve en perspectiva: mas ancho que alto).
   scatter(radius) {
     const a = Math.random() * Math.PI * 2;

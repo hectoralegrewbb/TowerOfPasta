@@ -34,6 +34,8 @@ function kamikaze(enemy, ctx) {
               lifeMs: 1800,
             });
           }
+          // el picante deja el piso prendido un rato donde exploto
+          [[-7, 3], [7, 3]].forEach(([dx, dy]) => ctx.hazards.fire(enemy.x + dx, enemy.y + dy));
           ctx.effects.shake(0.006, 140);
           ctx.sfx.play('boom');
           enemy.selfDestruct();

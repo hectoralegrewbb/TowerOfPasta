@@ -21,10 +21,11 @@ import { heartItemArt } from './heartItemArt.js';
 import { weaponArt } from './weaponArt.js';
 import { pantryItemArt } from './pantryItemArt.js';
 import { guestArt, guestAnims } from './guestArt.js';
+import { hazardArt, hazardAnims } from './hazardArt.js';
 
 // Sets de arte de pisos y escenas nuevas (se agregan aca para que la carga los incluya).
-const extraArt = [introArt, finaleArt, itemIconArt, decorArt, fxArt, bakeryArt, cellarArt, pantryArt, terraceArt, officeArt, heartItemArt, weaponArt, pantryItemArt, guestArt];
-const extraAnims = [...introAnims, ...bakeryAnims, ...cellarAnims, ...pantryAnims, ...terraceAnims, ...officeAnims, ...itemIconAnims, ...decorAnims, ...guestAnims];
+const extraArt = [introArt, finaleArt, itemIconArt, decorArt, fxArt, bakeryArt, cellarArt, pantryArt, terraceArt, officeArt, heartItemArt, weaponArt, pantryItemArt, guestArt, hazardArt];
+const extraAnims = [...introAnims, ...bakeryAnims, ...cellarAnims, ...pantryAnims, ...terraceAnims, ...officeAnims, ...itemIconAnims, ...decorAnims, ...guestAnims, ...hazardAnims];
 import { tileSize, tileCount } from '../config/constants.js';
 import { floors } from '../data/floors.js';
 

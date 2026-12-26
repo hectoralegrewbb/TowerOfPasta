@@ -302,6 +302,7 @@ Object.assign(enemies, {
     texture: 'racimo',
     anim: 'racimoIdle',
     behavior: 'grapes',
+    hpFrames: true, // los cuadros muestran cuantas uvas le quedan, no el aviso
     hp: 7,
     speed: 28,
     shotEveryMs: 3000,
@@ -315,6 +316,7 @@ Object.assign(enemies, {
     texture: 'copa',
     anim: 'copaSway',
     behavior: 'waveShooter',
+    deathSpill: 'wine', // se rompe y vuelca el vino: frena
     hp: 4,
     speed: 40,
     shotSpeed: 80,
@@ -501,6 +503,7 @@ Object.assign(enemies, {
     texture: 'taza',
     anim: 'tazaHop',
     behavior: 'coffeeSpitter',
+    deathSpill: 'coffee', // se vuelca: charco que frena
     hp: 4,
     speed: 46,
     shotEveryMs: 2300,
