@@ -1,6 +1,7 @@
 // Balas del jugador y de los enemigos, el sartenazo (que tambien devuelve balas) y los choques.
 import { depths, playerTuning as tune } from '../config/constants.js';
 import { shotAngles, dressBullet } from './shotPatterns.js';
+import { projectileLook } from '../data/projectileColors.js';
 
 export class Combat {
   constructor(scene, { effects, sfx, haptics, events }) {
@@ -90,6 +91,7 @@ export class Combat {
     bullet.rehitMs = 0;
     bullet.face = false;
     bullet.heavy = false;
+    bullet.look = null;
     bullet.expiresAt = this.scene.time.now + lifeMs;
     bullet.setScale(0.5);
     this.scene.tweens.add({ targets: bullet, scale: 1, duration: 80 });
@@ -159,6 +161,27 @@ export class Combat {
     });
   }
 
+  // Explosion del lado de los enemigos (el carozo de la aceituna): lastima al cocinero si esta cerca,
+  // tambien a los enemigos de al lado (menos al que la tiro) y larga esquirlas en ronda.
+  enemyBlast(x, y, { radius = 16, owner = null, enemyDamage = 0, shards = 0, shardTexture = 'pitShard', shardSpeed = 70 } = {}) {
+    this.effects.boom(x, y, radius);
+    this.sfx.play('blast');
+    const p = this.player;
+    const reach = radius + 4;
+    if (!p.isDead && Phaser.Math.Distance.Between(x, y, p.centerX, p.centerY - 2) < reach && p.hurt(1, x, y)) this.onPlayerHurt();
+    if (enemyDamage) {
+      this.enemies.getChildren().slice().forEach((enemy) => {
+        if (enemy === owner || enemy.isDead || !enemy.body || !enemy.body.enable) return;
+        if (Phaser.Math.Distance.Between(x, y, enemy.centerX, enemy.centerY) > reach + enemy.body.width / 2) return;
+        enemy.takeDamage(enemyDamage, Phaser.Math.Angle.Between(x, y, enemy.centerX, enemy.centerY), 160, 'enemyBlast');
+      });
+    }
+    const offset = Math.random() * Math.PI;
+    for (let i = 0; i < shards; i += 1) {
+      this.fireEnemy(x, y, offset + (i / shards) * Math.PI * 2, shardSpeed, shardTexture, { lifeMs: 520, motion: { accel: -90, minSpeed: 20 } });
+    }
+  }
+
   // Bala enemiga. opts.motion define trayectorias de "bullet hell":
   //   curve (rad/s, gira la direccion), accel (px/s2, + acelera / - frena hasta minSpeed),
   //   boomerang ({ owner, turnMs }: vuelve a quien la tiro), spin (rad/s, solo visual).
@@ -181,6 +204,8 @@ export class Combat {
     bullet.bounces = opts.bounces || 0;
     bullet.effect = opts.effect || null;
     bullet.onTouch = opts.onTouch || null;
+    bullet.look = projectileLook(texture);
+    if (opts.anim) bullet.play(opts.anim);
     if (bullet.bounces) bullet.body.setBounce(1, 1);
     return bullet;
   }
@@ -302,8 +327,11 @@ export class Combat {
       end(bullet.x, bullet.y);
     }
     if (splash) {
-      this.effects.splat(bullet.x, bullet.y, 0xfff6e8, 3);
+      // salpica del color de lo que era (salsa, vino, harina); los liquidos dejan una gotita
+      const look = bullet.look || { color: 0xfff6e8 };
+      this.effects.splat(bullet.x, bullet.y, look.color, 3);
       this.effects.impact(bullet.x, bullet.y);
+      if (look.liquid) this.effects.drip(bullet.x, bullet.y, look.color);
     }
     bullet.setActive(false).setVisible(false);
     bullet.body.enable = false;

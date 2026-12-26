@@ -10,7 +10,9 @@ const motion = {
   flour: () => ({ vx: (Math.random() - 0.5) * 4, vy: 6 + Math.random() * 6, size: 1 }),
   leaves: () => ({ vx: 18 + Math.random() * 12, vy: 4 + Math.random() * 4, size: 2 }),
   paper: () => ({ vx: (Math.random() - 0.5) * 8, vy: 8 + Math.random() * 4, size: 2 }),
+  embers: () => ({ vx: (Math.random() - 0.5) * 10, vy: -14 - Math.random() * 12, size: 1 }),
 };
+const emberColors = [0xff9f1c, 0xffd23f, 0xff4d4d];
 
 const leafColors = [0x5bd16a, 0xff9f1c, 0x2e8f4a];
 
@@ -32,7 +34,8 @@ export class Ambient {
       else p.y = roomHeight - tileSize;
       if (this.spec.kind === 'leaves') p.x = tileSize;
     }
-    p.color = this.spec.kind === 'leaves' ? leafColors[Math.floor(Math.random() * leafColors.length)] : this.spec.color;
+    const palette = this.spec.kind === 'leaves' ? leafColors : this.spec.kind === 'embers' ? emberColors : null;
+    p.color = palette ? palette[Math.floor(Math.random() * palette.length)] : this.spec.color;
     return p;
   }
 

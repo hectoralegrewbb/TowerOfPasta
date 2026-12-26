@@ -25,13 +25,7 @@ const glaze = '#4a2a20';
 
 export const guestArt = {
   // --- piso 1 ---
-  aceituna: actor(15, 16, (pc, f) => {
-    const squash = f === 2 ? 2 : f;
-    pc.ball(7.5, 8 + squash * 0.7, 5.5 + squash * 0.4, 6 - squash * 0.8, { base: '#7fae3a', dark: '#4e7a22', light: '#c8e87a' });
-    pc.ellipse(9, 3.5 + squash, 2, 1.6, pal.red);
-    eyes(pc, 4, 8, 7 + squash);
-    feet(pc, 4, 9, 14, f);
-  }),
+  // aceituna: ver hazardArt.js (tiene un cuadro mas: hueca, sin carozo)
   gruyere: actor(21, 19, (pc, f) => {
     for (let y = 0; y < 13; y += 1) pc.rect(2, 3 + y, Math.min(17, 7 + y), 1, y < 2 ? cheese.light : cheese.base);
     pc.rect(2, 15, 17, 1, cheese.dark);
